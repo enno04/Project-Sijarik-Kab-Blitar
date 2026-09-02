@@ -157,27 +157,42 @@ class QuestionnaireForm extends Component
     public function submit()
     {
         if ($this->validateStep()) {
+            // === DUPLICATE SUBMISSION CHECK ===
+            // Generate a unique hash from: name (lowercase, trimmed) + dob + village_id
+            $uniqueHash = hash('sha256',
+                strtolower(trim($this->name)) .
+                '|' . $this->dob .
+                '|' . $this->village_id
+            );
+
+            // Check if this combination has already submitted
+            if (Respondent::where('session_hash', $uniqueHash)->exists()) {
+                $this->dispatch('show-error', message: 'Data dengan nama, tanggal lahir, dan desa yang sama sudah pernah mengisi kuesioner ini. Setiap orang hanya dapat mengisi satu kali.');
+                return;
+            }
+
             $respondent = Respondent::create([
-                'name' => $this->name,
-                'dob' => $this->dob,
-                'gender' => $this->gender,
-                'district_id' => $this->district_id,
-                'village_id' => $this->village_id,
-                'age' => $this->age,
+                'name'         => $this->name,
+                'dob'          => $this->dob,
+                'gender'       => $this->gender,
+                'district_id'  => $this->district_id,
+                'village_id'   => $this->village_id,
+                'age'          => $this->age,
+                'session_hash' => $uniqueHash,
             ]);
 
             $this->education_and_culture['profile_status'] = $this->profile;
 
             Aspiration::create([
-                'respondent_id' => $respondent->id,
-                'civil_rights' => $this->civil_rights,
-                'child_participation' => $this->child_participation,
-                'family_environment' => $this->family_environment,
-                'early_marriage_prevention' => $this->early_marriage_prevention,
-                'child_friendly_public_space' => $this->child_friendly_public_space,
-                'health_and_welfare' => $this->health_and_welfare,
-                'education_and_culture' => $this->education_and_culture,
-                'special_protection' => $this->special_protection,
+                'respondent_id'              => $respondent->id,
+                'civil_rights'               => $this->civil_rights,
+                'child_participation'        => $this->child_participation,
+                'family_environment'         => $this->family_environment,
+                'early_marriage_prevention'  => $this->early_marriage_prevention,
+                'child_friendly_public_space'=> $this->child_friendly_public_space,
+                'health_and_welfare'         => $this->health_and_welfare,
+                'education_and_culture'      => $this->education_and_culture,
+                'special_protection'         => $this->special_protection,
             ]);
 
             session()->flash('success', 'Terima kasih! Aspirasimu berhasil disimpan dan akan menjadi bahan evaluasi pembangunan daerah.');

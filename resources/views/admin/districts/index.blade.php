@@ -11,10 +11,30 @@
         </a>
     </div>
 
-    @include('admin.partials.alert')
+    
+
+
+    <!-- Fitur Search -->
+    <div class="mb-5 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
+        <form method="GET" action="{{ route('admin.districts.index') }}" class="flex flex-col md:flex-row gap-3">
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama kecamatan..." class="w-full md:w-64 bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-gray-400 focus:ring-2 focus:ring-gray-200 transition-all">
+            <select name="sort" class="w-full md:w-48 bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-gray-400 focus:ring-2 focus:ring-gray-200 transition-all">
+                <option value="name_asc" {{ request('sort') == 'name_asc' ? 'selected' : '' }}>Sesuai Abjad (A-Z)</option>
+                <option value="newest" {{ request('sort') == 'newest' ? 'selected' : '' }}>Terbaru Dibuat</option>
+                <option value="oldest" {{ request('sort') == 'oldest' ? 'selected' : '' }}>Terlama Dibuat</option>
+            </select>
+            <div class="flex gap-2">
+                <button type="submit" class="px-5 py-2.5 bg-gray-900 text-white text-sm font-medium rounded-xl hover:bg-gray-800 transition-colors">Cari</button>
+                @if(request('search') || request('sort') && request('sort') != 'name_asc')
+                    <a href="{{ route('admin.districts.index') }}" class="px-5 py-2.5 bg-gray-100 text-gray-700 text-sm font-medium rounded-xl hover:bg-gray-200 transition-colors flex items-center justify-center">Reset</a>
+                @endif
+            </div>
+        </form>
+    </div>
 
     <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden">
-        <table class="w-full text-sm">
+        <div class="overflow-x-auto">
+        <table class="w-full text-sm whitespace-nowrap">
             <thead class="bg-gray-50 border-b border-gray-100">
                 <tr>
                     <th class="px-5 py-3 text-left font-semibold text-gray-600">#</th>
@@ -31,7 +51,7 @@
                     <td class="px-5 py-3 text-gray-600">{{ $d->villages_count }} desa</td>
                     <td class="px-5 py-3 flex items-center gap-3">
                         <a href="{{ route('admin.districts.edit', $d) }}" class="text-sm text-gray-600 hover:text-gray-900 underline">Ubah</a>
-                        <form method="POST" action="{{ route('admin.districts.destroy', $d) }}" onsubmit="return confirm('Hapus kecamatan ini?')">
+                        <form method="POST" action="{{ route('admin.districts.destroy', $d) }}" class="delete-form m-0" data-confirm="Hapus kecamatan ini?">
                             @csrf @method('DELETE')
                             <button type="submit" class="text-sm text-red-500 hover:text-red-700 underline">Hapus</button>
                         </form>
@@ -42,6 +62,7 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
     </div>
     <div class="mt-4">{{ $districts->links() }}</div>
 </x-admin-layout>

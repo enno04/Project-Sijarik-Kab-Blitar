@@ -11,10 +11,11 @@
         </a>
     </div>
 
-    @include('admin.partials.alert')
+    
 
     <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden">
-        <table class="w-full text-sm">
+        <div class="overflow-x-auto">
+        <table class="w-full text-sm whitespace-nowrap">
             <thead class="bg-gray-50 border-b border-gray-100">
                 <tr>
                     <th class="px-5 py-3 text-left font-semibold text-gray-600">#</th>
@@ -44,7 +45,7 @@
                     <td class="px-5 py-3 flex items-center gap-3">
                         <a href="{{ route('admin.users.edit', $u) }}" class="text-sm text-gray-600 hover:text-gray-900 underline">Ubah</a>
                         @if($u->id !== auth()->id())
-                        <form method="POST" action="{{ route('admin.users.destroy', $u) }}" onsubmit="return confirm('Hapus pengguna ini?')">
+                        <form method="POST" action="{{ route('admin.users.destroy', $u) }}" class="delete-form m-0" data-confirm="Hapus pengguna ini?">
                             @csrf @method('DELETE')
                             <button type="submit" class="text-sm text-red-500 hover:text-red-700 underline">Hapus</button>
                         </form>
@@ -56,6 +57,7 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
     </div>
     <div class="mt-4">{{ $users->links() }}</div>
 </x-admin-layout>

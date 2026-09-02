@@ -6,7 +6,7 @@
         </div>
     </div>
 
-    @include('admin.partials.alert')
+    
 
     <form method="GET" class="mb-5 flex flex-wrap gap-3">
         <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama responden..."
@@ -18,10 +18,11 @@
     </form>
 
     <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden">
-        <table class="w-full text-sm">
+        <div class="overflow-x-auto">
+        <table class="w-full text-sm whitespace-nowrap">
             <thead class="bg-gray-50 border-b border-gray-100">
                 <tr>
-                    <th class="px-5 py-3 text-left font-semibold text-gray-600">#</th>
+                    <th class="px-5 py-3 text-left font-semibold text-gray-600">No</th>
                     <th class="px-5 py-3 text-left font-semibold text-gray-600">Nama Responden</th>
                     <th class="px-5 py-3 text-left font-semibold text-gray-600">Kecamatan</th>
                     <th class="px-5 py-3 text-left font-semibold text-gray-600">Tanggal Isi</th>
@@ -44,6 +45,7 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
     </div>
     <div class="mt-4">{{ $aspirations->links() }}</div>
 </x-admin-layout>

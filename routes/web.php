@@ -25,8 +25,13 @@ Route::prefix('sijarik')->name('admin.')->group(function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
         Route::resource('/respondents', RespondentController::class);
         Route::resource('/aspirations', AspirationController::class);
+        Route::get('/wilayah', [\App\Http\Controllers\Admin\WilayahController::class, 'index'])->name('wilayah.index');
         Route::resource('/districts', DistrictController::class);
         Route::resource('/villages', VillageController::class);
         Route::resource('/users', UserController::class);
+        Route::get('/settings', [\App\Http\Controllers\Admin\SettingController::class, 'index'])->name('settings.index');
+        Route::post('/settings', [\App\Http\Controllers\Admin\SettingController::class, 'store'])->name('settings.store');
+        Route::get('/password', [AdminAuthController::class, 'showChangePassword'])->name('password');
+        Route::post('/password', [AdminAuthController::class, 'updatePassword'])->name('password.update');
     });
 });

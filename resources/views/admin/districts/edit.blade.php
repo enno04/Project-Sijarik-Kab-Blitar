@@ -1,7 +1,7 @@
 <x-admin-layout title="Ubah Kecamatan">
     <div class="max-w-lg">
         <div class="mb-5">
-            <a href="{{ route('admin.districts.index') }}" class="text-sm text-gray-500 hover:text-gray-900">← Kembali</a>
+            <a href="{{ route('admin.wilayah.index', ['tab' => 'kecamatan']) }}" class="text-sm text-gray-500 hover:text-gray-900">← Kembali</a>
             <h2 class="text-lg font-semibold text-gray-900 mt-1">Ubah Kecamatan</h2>
         </div>
         <div class="bg-white rounded-2xl border border-gray-100 p-6">
@@ -15,7 +15,7 @@
                 </div>
                 <div class="flex gap-3">
                     <button type="submit" class="rounded-xl bg-gray-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-gray-700 transition">Simpan Perubahan</button>
-                    <a href="{{ route('admin.districts.index') }}" class="rounded-xl border border-gray-200 px-5 py-2.5 text-sm text-gray-600 hover:bg-gray-50 transition">Batal</a>
+                    <a href="{{ route('admin.wilayah.index', ['tab' => 'kecamatan']) }}" class="rounded-xl border border-gray-200 px-5 py-2.5 text-sm text-gray-600 hover:bg-gray-50 transition">Batal</a>
                 </div>
             </form>
         </div>

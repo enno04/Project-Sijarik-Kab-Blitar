@@ -1,10 +1,23 @@
-@if(session('success'))
-<div class="mb-4 rounded-xl bg-green-50 border border-green-200 text-green-700 text-sm px-4 py-3">
-    {{ session('success') }}
-</div>
-@endif
-@if(session('error'))
-<div class="mb-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3">
-    {{ session('error') }}
-</div>
-@endif
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        @if(session('success'))
+        Swal.fire({
+            icon: 'success',
+            title: 'Berhasil!',
+            text: '{{ session('success') }}',
+            confirmButtonColor: '#1E715B',
+            timer: 3000,
+            timerProgressBar: true
+        });
+        @endif
+
+        @if(session('error'))
+        Swal.fire({
+            icon: 'error',
+            title: 'Oops...',
+            text: '{{ session('error') }}',
+            confirmButtonColor: '#1C1917'
+        });
+        @endif
+    });
+</script>

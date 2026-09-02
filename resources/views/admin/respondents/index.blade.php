@@ -6,7 +6,7 @@
         </div>
     </div>
 
-    @include('admin.partials.alert')
+    
 
     {{-- Filter --}}
     <form method="GET" class="mb-5 flex flex-wrap gap-3">
@@ -32,10 +32,11 @@
 
     {{-- Table --}}
     <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden">
-        <table class="w-full text-sm">
+        <div class="overflow-x-auto">
+        <table class="w-full text-sm whitespace-nowrap">
             <thead class="bg-gray-50 border-b border-gray-100">
                 <tr>
-                    <th class="px-5 py-3 text-left font-semibold text-gray-600">#</th>
+                    <th class="px-5 py-3 text-left font-semibold text-gray-600">No</th>
                     <th class="px-5 py-3 text-left font-semibold text-gray-600">Nama</th>
                     <th class="px-5 py-3 text-left font-semibold text-gray-600">Kecamatan</th>
                     <th class="px-5 py-3 text-left font-semibold text-gray-600">Status Pendidikan</th>
@@ -69,6 +70,7 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
     </div>
 
     <div class="mt-4">{{ $respondents->links() }}</div>

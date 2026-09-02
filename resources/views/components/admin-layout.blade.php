@@ -21,6 +21,7 @@
             opacity: 0.05;
         }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body class="bg-[#FDFCF8] text-[#1C1917] min-h-screen overflow-hidden" x-data="{ sidebarOpen: false }">
 
@@ -29,7 +30,7 @@
     <div class="absolute inset-0 bg-pattern z-0 pointer-events-none"></div>
 
     <!-- Sidebar Desktop & Mobile -->
-    <aside class="fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-[#EAE5D9] flex flex-col transition-transform duration-300 lg:static lg:translate-x-0"
+    <aside class="fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-[#EAE5D9] flex flex-col transition-transform duration-300 lg:static lg:translate-x-0 -translate-x-full"
            :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
         
         <!-- Top: Logo -->
@@ -77,20 +78,15 @@
             @hasrole('Super Admin')
             <div>
                 <div class="px-2 mb-3">
-                    <span class="text-[10px] font-bold text-[#1C1917] uppercase tracking-widest bg-[#F9F8F6] px-2 py-1 border border-[#EAE5D9] rounded-xl shadow-sm">MASTER WILAYAH</span>
+                    <span class="text-[10px] font-bold text-[#1C1917] uppercase tracking-widest bg-[#F9F8F6] px-2 py-1 border border-[#EAE5D9] rounded-xl shadow-sm">DATA WILAYAH</span>
                 </div>
                 <div class="space-y-2">
-                    <a href="{{ route('admin.districts.index') }}"
-                       class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-bold transition-all border-2 {{ request()->routeIs('admin.districts.*') ? 'bg-[#1E715B] text-white border-[#EAE5D9] shadow-sm' : 'border-transparent text-[#1C1917] hover:bg-[#FDFCF8] hover:border-[#EAE5D9] hover:shadow-sm' }}">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-                        Kecamatan
-                    </a>
-                    <a href="{{ route('admin.villages.index') }}"
-                       class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-bold transition-all border-2 {{ request()->routeIs('admin.villages.*') ? 'bg-[#1E715B] text-white border-[#EAE5D9] shadow-sm' : 'border-transparent text-[#1C1917] hover:bg-[#FDFCF8] hover:border-[#EAE5D9] hover:shadow-sm' }}">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                        Desa / Kelurahan
-                    </a>
-                </div>
+                      <a href="{{ route('admin.wilayah.index') }}"
+                        class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-bold transition-all border-2 {{ request()->routeIs('admin.wilayah.*') || request()->routeIs('admin.districts.*') || request()->routeIs('admin.villages.*') ? 'bg-[#1E715B] text-white border-[#EAE5D9] shadow-sm' : 'border-transparent text-[#1C1917] hover:bg-[#FDFCF8] hover:border-[#EAE5D9] hover:shadow-sm' }}">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                          Data Wilayah
+                      </a>
+                  </div>
             </div>
 
             <div>
@@ -102,6 +98,11 @@
                        class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-bold transition-all border-2 {{ request()->routeIs('admin.users.*') ? 'bg-[#1E715B] text-white border-[#EAE5D9] shadow-sm' : 'border-transparent text-[#1C1917] hover:bg-[#FDFCF8] hover:border-[#EAE5D9] hover:shadow-sm' }}">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="8" r="4"/><path d="M4 20v-1a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v1"/></svg>
                         Pengguna
+                    </a>
+                    <a href="{{ route('admin.settings.index') }}"
+                       class="sidebar-link flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-bold transition-all border-2 {{ request()->routeIs('admin.settings.*') ? 'bg-[#1E715B] text-white border-[#EAE5D9] shadow-sm' : 'border-transparent text-[#1C1917] hover:bg-[#FDFCF8] hover:border-[#EAE5D9] hover:shadow-sm' }}">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                        Pengaturan Web
                     </a>
                 </div>
             </div>
@@ -157,7 +158,11 @@
                             <div class="text-xs text-gray-500 mb-0.5">Masuk sebagai:</div>
                             <div class="text-sm font-bold text-[#1E715B] truncate">{{ auth()->user()->name ?? 'Admin' }}</div>
                         </div>
-                        <form method="POST" action="{{ route('admin.logout') }}">
+                                                  <a href="{{ route('admin.password') }}" class="w-full text-left px-4 py-2.5 text-sm text-gray-700 font-bold hover:bg-gray-100 flex items-center gap-3 transition-colors border-b border-gray-100">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                              Ganti Password
+                          </a>
+                          <form method="POST" action="{{ route('admin.logout') }}">
                             @csrf
                             <button type="submit" class="w-full text-left px-4 py-2.5 text-sm text-red-600 font-bold hover:bg-red-50 flex items-center gap-3 transition-colors">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
@@ -176,5 +181,67 @@
     </div>
 </div>
 
+        
+        <!-- Global Notifications -->
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                @if(session('success'))
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: '{!! session('success') !!}',
+                    confirmButtonColor: '#1E715B',
+                    timer: 3000,
+                    timerProgressBar: true
+                });
+                @endif
+
+                @if(session('error'))
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: '{!! session('error') !!}',
+                    confirmButtonColor: '#1C1917'
+                });
+                @endif
+                
+                @if($errors->any())
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Data Tidak Valid',
+                    html: '<div class="text-sm text-red-600 text-left"><ul>@foreach($errors->all() as $error)<li>&bull; {{ $error }}</li>@endforeach</ul></div>',
+                    confirmButtonColor: '#1C1917'
+                });
+                @endif
+            });
+        </script>
+        
+        <!-- Global Delete Confirmation -->
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const deleteForms = document.querySelectorAll('form.delete-form');
+                deleteForms.forEach(form => {
+                    form.addEventListener('submit', function(e) {
+                        e.preventDefault();
+                        const message = form.getAttribute('data-confirm') || 'Apakah Anda yakin ingin menghapus data ini?';
+                        Swal.fire({
+                            title: 'Konfirmasi Hapus',
+                            text: message,
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonColor: '#ef4444',
+                            cancelButtonColor: '#1C1917',
+                            confirmButtonText: 'Ya, Hapus!',
+                            cancelButtonText: 'Batal',
+                            reverseButtons: true
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                form.submit();
+                            }
+                        });
+                    });
+                });
+            });
+        </script>
 </body>
 </html>

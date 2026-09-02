@@ -11,13 +11,8 @@ class VillageController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Village::with('district');
-        if ($request->filled('district_id')) {
-            $query->where('district_id', $request->district_id);
-        }
-        $villages = $query->orderBy('name')->paginate(20)->withQueryString();
-        $districts = District::orderBy('name')->get();
-        return view('admin.villages.index', compact('villages', 'districts'));
+        return redirect()->route('admin.wilayah.index', ['tab' => 'desa']);
+        // 
     }
 
     public function create()
@@ -31,9 +26,14 @@ class VillageController extends Controller
         $request->validate([
             'district_id' => 'required|exists:districts,id',
             'name' => 'required|string|max:255',
+        ], [
+            'district_id.required' => 'Silakan pilih kecamatan terlebih dahulu.',
+            'district_id.exists' => 'Kecamatan yang dipilih tidak valid.',
+            'name.required' => 'Nama desa/kelurahan wajib diisi.',
+            'name.max' => 'Nama desa/kelurahan terlalu panjang.'
         ]);
         Village::create($request->only('district_id', 'name'));
-        return redirect()->route('admin.villages.index')->with('success', 'Desa berhasil ditambahkan.');
+        return redirect()->route('admin.wilayah.index', ['tab' => 'desa'])->with('success', 'Desa berhasil ditambahkan.');
     }
 
     public function edit(Village $village)
@@ -47,9 +47,14 @@ class VillageController extends Controller
         $request->validate([
             'district_id' => 'required|exists:districts,id',
             'name' => 'required|string|max:255',
+        ], [
+            'district_id.required' => 'Silakan pilih kecamatan terlebih dahulu.',
+            'district_id.exists' => 'Kecamatan yang dipilih tidak valid.',
+            'name.required' => 'Nama desa/kelurahan wajib diisi.',
+            'name.max' => 'Nama desa/kelurahan terlalu panjang.'
         ]);
         $village->update($request->only('district_id', 'name'));
-        return redirect()->route('admin.villages.index')->with('success', 'Desa berhasil diperbarui.');
+        return redirect()->route('admin.wilayah.index', ['tab' => 'desa'])->with('success', 'Desa berhasil diperbarui.');
     }
 
     public function destroy(Village $village)

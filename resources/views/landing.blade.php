@@ -68,6 +68,22 @@
             transform: translateY(-5px) translateZ(0) !important;
             box-shadow: 8px 8px 0px 0px #1C1917, 0 16px 30px -10px rgba(0, 0, 0, 0.1) !important;
         }
+
+        /* Scroll Reveal Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
     </style>
     <script>
         function toggleMobileMenu() {
@@ -127,6 +143,7 @@
             });
         });
     </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
 <body class="antialiased min-h-screen flex flex-col selection:bg-[#1E715B] selection:text-white w-full max-w-full overflow-x-hidden m-0 p-0">
 
@@ -148,18 +165,39 @@
             <div class="flex items-center gap-4">
                 <!-- Desktop Navigation -->
                 <div class="hidden md:flex items-center gap-1.5 text-xs font-mono font-medium text-gray-600">
+                    @if(\App\Models\SiteSetting::get('show_fokus', true))
                     <a href="#fokus" onclick="scrollToSection(event, 'fokus')" class="px-2.5 py-1.5 rounded-sm hover:text-[#1E715B] hover:bg-[#EAE5D9] transition-all">Fokus Hak</a>
+                    @endif
+                    @if(\App\Models\SiteSetting::get('show_alur', true))
                     <a href="#alur" onclick="scrollToSection(event, 'alur')" class="px-2.5 py-1.5 rounded-sm hover:text-[#1E715B] hover:bg-[#EAE5D9] transition-all">Alur Pengisian</a>
+                    @endif
                     <div class="h-4 w-px bg-[#D4CFC6] mx-2"></div>
+                    @if(\App\Models\SiteSetting::get('questionnaire_status', true))
                     <a href="#mulai-isi" onclick="scrollToSection(event, 'mulai-isi')" class="px-4 py-2 bg-[#1E715B] text-white rounded-sm font-sans font-bold text-xs border-2 border-[#1C1917] shadow-[3px_3px_0px_0px_#1C1917] hover:shadow-[4px_4px_0px_0px_#1C1917] hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_0px_#1C1917] transition-all duration-200 flex items-center gap-2">
                         <span>Isi Kuesioner</span>
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
                     </a>
+                    @endif
                     @auth
-                    <a href="{{ route('admin.dashboard') }}" class="px-4 py-2 bg-gray-900 text-white rounded-sm font-sans font-bold text-xs border-2 border-gray-900 shadow-[3px_3px_0px_0px_#1C1917] hover:shadow-[4px_4px_0px_0px_#1C1917] hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_0px_#1C1917] transition-all duration-200 flex items-center gap-2 ml-1">
-                        <span>Admin</span>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 25s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                    </a>
+                    <div x-data="{ open: false }" class="relative ml-1">
+                        <button @click="open = !open" type="button" class="px-4 py-2 bg-gray-900 text-white rounded-sm font-sans font-bold text-xs border-2 border-gray-900 shadow-[3px_3px_0px_0px_#1C1917] hover:shadow-[4px_4px_0px_0px_#1C1917] hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_0px_#1C1917] transition-all duration-200 flex items-center gap-2">
+                            <span>Admin</span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div x-show="open" @click.away="open = false" style="display: none;" class="absolute right-0 mt-2 w-48 bg-white border-2 border-[#1C1917] rounded-sm shadow-[4px_4px_0px_0px_#1C1917] overflow-hidden flex flex-col z-50">
+                            <a href="{{ route('admin.dashboard') }}" class="px-4 py-3 text-xs font-bold text-[#1C1917] hover:bg-[#F9F8F6] hover:text-[#1E715B] border-b border-gray-100 flex items-center gap-2">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                                Masuk Dashboard
+                            </a>
+                                                          <form method="POST" action="{{ route('admin.logout') }}" class="m-0">
+                                @csrf
+                                <button type="submit" class="w-full text-left px-4 py-3 text-xs font-bold text-red-600 hover:bg-red-50 flex items-center gap-2">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                                    Keluar Admin
+                                </button>
+                            </form>
+                        </div>
+                    </div>
                     @endauth
                 </div>
 
@@ -177,28 +215,57 @@
 
         <!-- Mobile Dropdown Menu -->
         <div id="mobile-menu" class="hidden md:hidden border-t border-[#EAE5D9] bg-[#F2ECE4] px-6 py-4 space-y-3 font-mono text-xs shadow-lg">
+            @if(\App\Models\SiteSetting::get('show_fokus', true))
             <a href="#fokus" onclick="scrollToSection(event, 'fokus'); toggleMobileMenu();" class="block text-gray-700 py-1.5 hover:text-[#1E715B] transition-colors">Fokus & Hak Anak</a>
+            @endif
+            @if(\App\Models\SiteSetting::get('show_alur', true))
             <a href="#alur" onclick="scrollToSection(event, 'alur'); toggleMobileMenu();" class="block text-gray-700 py-1.5 hover:text-[#1E715B] transition-colors">Alur Kuesioner</a>
+            @endif
             <div class="pt-2 border-t border-[#EAE5D9]">
                 <a href="#mulai-isi" onclick="scrollToSection(event, 'mulai-isi'); toggleMobileMenu();" class="block w-full text-center px-4 py-2.5 bg-[#1E715B] text-white rounded-sm font-sans font-bold text-xs border-2 border-[#1C1917] shadow-[3px_3px_0px_0px_#1C1917] hover:shadow-[4px_4px_0px_0px_#1C1917] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_0px_#1C1917] transition-all">
                     Mulai Isi Kuesioner &darr;
                 </a>
                 @auth
-                <a href="{{ route('admin.dashboard') }}" class="block w-full mt-3 text-center px-4 py-2.5 bg-gray-900 text-white rounded-sm font-sans font-bold text-xs border-2 border-gray-900 shadow-[3px_3px_0px_0px_#1C1917] hover:shadow-[4px_4px_0px_0px_#1C1917] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_0px_#1C1917] transition-all">
-                    Panel Admin &rarr;
-                </a>
+                <div x-data="{ open: false }" class="mt-3 relative w-full text-left">
+                    <button @click="open = !open" type="button" class="flex justify-between items-center w-full text-center px-4 py-2.5 bg-gray-900 text-white rounded-sm font-sans font-bold text-xs border-2 border-gray-900 shadow-[3px_3px_0px_0px_#1C1917] hover:shadow-[4px_4px_0px_0px_#1C1917] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_0px_#1C1917] transition-all">
+                        <span>Panel Admin</span>
+                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <div x-show="open" @click.away="open = false" style="display: none;" class="mt-2 w-full bg-white border-2 border-[#1C1917] rounded-sm shadow-[3px_3px_0px_0px_#1C1917] overflow-hidden flex flex-col z-50 relative text-left">
+                        <a href="{{ route('admin.dashboard') }}" class="block px-4 py-3 text-xs font-bold text-[#1C1917] hover:bg-[#F9F8F6] hover:text-[#1E715B] border-b border-gray-100">
+                            Masuk ke Dashboard
+                        </a>
+                                                      <form method="POST" action="{{ route('admin.logout') }}" class="m-0">
+                            @csrf
+                            <button type="submit" class="block w-full text-left px-4 py-3 text-xs font-bold text-red-600 hover:bg-red-50">
+                                Keluar Admin
+                            </button>
+                        </form>
+                    </div>
+                </div>
                 @endauth
             </div>
         </div>
     </nav>
 
     <!-- Banner -->
-    <div class="w-full bg-[#FFFBF0] border-b border-[#F3E8C3] py-3 px-4 text-center text-sm text-[#927F43]">
-        <span class="inline-block mr-1">&bull;</span> Kuesioner penjaringan aspirasi anak dibuka hingga <strong>31 Desember 2026</strong>. Ayo suarakan pendapatmu!
-    </div>
+    @if(\App\Models\SiteSetting::get('questionnaire_status', true))
+        <div class="w-full bg-[#FFFBF0] border-b border-[#F3E8C3] py-3 px-4 text-center text-sm text-[#927F43]">
+            <span class="inline-block mr-1">&bull;</span> 
+            @if(\App\Models\SiteSetting::get('questionnaire_deadline'))
+                Kuesioner dibuka hingga <strong>{{ \Carbon\Carbon::parse(\App\Models\SiteSetting::get('questionnaire_deadline'))->translatedFormat('d F Y') }}</strong>. Ayo suarakan pendapatmu!
+            @else
+                Kuesioner penjaringan aspirasi anak sedang dibuka. Ayo suarakan pendapatmu untuk masa depan Blitar Raya!
+            @endif
+        </div>
+    @else
+        <div class="w-full bg-red-50 border-b border-red-200 py-3 px-4 text-center text-sm text-red-600">
+            <span class="inline-block mr-1">&bull;</span> <strong>Kuesioner Saat Ini Sedang Ditutup.</strong> Terima kasih atas partisipasi Anda.
+        </div>
+    @endif
 
     <!-- Main Content -->
-    <main class="flex-1 w-full max-w-5xl mx-auto px-6 pt-8 md:pt-10 pb-16 md:pb-24">
+    <main class="flex-1 w-full max-w-5xl mx-auto px-6 pt-8 md:pt-10 pb-16 md:pb-24 flex flex-col gap-12 md:gap-16">
         
         <!-- Pre-title separator -->
         <div class="flex items-center justify-center gap-6 mb-8 md:mb-10 opacity-80">
@@ -210,13 +277,11 @@
         <!-- Hero Section -->
         <div class="max-w-4xl">
             <h1 class="text-5xl md:text-[4rem] font-black leading-[1.1] tracking-tight mb-8 text-[#1C1917]">
-                Bantu rancang ulang <br>
-                <span class="text-[#1E715B] italic font-serif">Masa Depan</span> untuk <br>
-                Blitar Raya
+                {!! \App\Models\SiteSetting::get('hero_title', 'Bantu rancang ulang <br> <span class="text-[#1E715B] italic font-serif">Masa Depan</span> untuk <br> Blitar Raya') !!}
             </h1>
 
             <p class="text-lg md:text-xl text-gray-600 leading-relaxed max-w-2xl mb-14 font-medium">
-                SI JARIK adalah wadah khusus untuk mendengarkan suara anak usia 10-18 tahun. Ceritakan pengalamanmu tentang sekolah, keluarga, kesehatan, hingga ruang bermain yang ramah anak.
+                {{ \App\Models\SiteSetting::get('hero_subtitle', 'SI JARIK adalah wadah khusus untuk mendengarkan suara anak usia 10-18 tahun. Ceritakan pengalamanmu tentang sekolah, keluarga, kesehatan, hingga ruang bermain yang ramah anak.') }}
             </p>
         </div>
 
@@ -240,68 +305,80 @@
             </div>
         </div>
 
+        @if(\App\Models\SiteSetting::get('show_fokus', true))
         <!-- Section 01: Core Values -->
-        <div id="fokus" class="flex items-center gap-6 mb-8 relative pt-20 -mt-20">
-            <div class="text-sm font-mono text-gray-400 font-bold tracking-widest">01</div>
-            <div class="h-[1px] bg-[#EAE5D9] flex-1"></div>
+        <div class="relative">
+            <span id="fokus" class="absolute -top-16"></span>
+            <hr class="border-[#EAE5D9] border-t">
         </div>
 
-        <div class="grid md:grid-cols-2 gap-8 mb-24">
-            <div class="bg-white border border-[#EAE5D9] shadow-[4px_4px_0px_0px_#EAE5D9] rounded-sm p-8 md:p-10 transition-transform hover:-translate-y-1 duration-300">
+        <div class="grid md:grid-cols-2 gap-8 ">
+            <div class="bg-white border border-[#EAE5D9] shadow-[4px_4px_0px_0px_#EAE5D9] rounded-sm p-8 md:p-10 transition-transform hover:-translate-y-1 duration-300 reveal">
                 <div class="text-[11px] font-bold tracking-[0.2em] text-[#1E715B] uppercase mb-5">Fokus 01</div>
-                <h3 class="text-2xl font-bold font-serif mb-4 text-[#1C1917]">Pemenuhan Hak Anak</h3>
+                <h3 class="text-2xl font-bold font-serif mb-4 text-[#1C1917]">{{ \App\Models\SiteSetting::get('fokus_01_title', 'Pemenuhan Hak Anak') }}</h3>
                 <p class="text-gray-500 text-sm leading-relaxed">
-                    Kami ingin memastikan setiap anak memiliki hak identitas (Akta Kelahiran), hak untuk berpartisipasi dan didengar pendapatnya, serta mendapatkan fasilitas pendidikan yang aman dan nyaman.
+                    {{ \App\Models\SiteSetting::get('fokus_01_desc', 'Kami ingin memastikan setiap anak memiliki hak identitas, hak berpartisipasi, serta pendidikan yang aman.') }}
                 </p>
             </div>
-            <div class="bg-[#F2ECE4]/60 border border-[#EAE5D9] shadow-[4px_4px_0px_0px_#EAE5D9] rounded-sm p-8 md:p-10 transition-transform hover:-translate-y-1 duration-300">
+            <div class="bg-[#F2ECE4]/60 border border-[#EAE5D9] shadow-[4px_4px_0px_0px_#EAE5D9] rounded-sm p-8 md:p-10 transition-transform hover:-translate-y-1 duration-300 reveal reveal-delay-2">
                 <div class="text-[11px] font-bold tracking-[0.2em] text-[#1E715B] uppercase mb-5">Fokus 02</div>
-                <h3 class="text-2xl font-bold font-serif mb-4 text-[#1C1917]">Perlindungan & Kesejahteraan</h3>
+                <h3 class="text-2xl font-bold font-serif mb-4 text-[#1C1917]">{{ \App\Models\SiteSetting::get('fokus_02_title', 'Perlindungan & Kesejahteraan') }}</h3>
                 <p class="text-gray-500 text-sm leading-relaxed">
-                    Menjaring masukan secara langsung terkait isu kesehatan anak, pola asuh di lingkungan keluarga, pencegahan perkawinan dini, dan keamanan ruang publik maupun aktivitas di internet.
+                    {{ \App\Models\SiteSetting::get('fokus_02_desc', 'Menjaring masukan secara langsung terkait isu kesehatan anak, pola asuh, dan keamanan ruang publik.') }}
                 </p>
             </div>
         </div>
 
+        @endif
+
+
+
+        @if(\App\Models\SiteSetting::get('show_latar_belakang', true))
         <!-- Section 02: Fokus & Latar Belakang -->
-        <div class="bg-[#FCF5F5] border border-[#F3E6E6] rounded-sm p-8 md:p-10 mb-24 shadow-sm">
-            <div class="text-[11px] font-bold tracking-[0.2em] text-[#9B5C5C] uppercase mb-8">Latar Belakang Penjaringan</div>
+        <div class="bg-[#FCF5F5] border border-[#F3E6E6] rounded-sm p-8 md:p-10 shadow-sm reveal">
+            <div class="text-[11px] font-bold tracking-[0.2em] text-[#9B5C5C] uppercase mb-8">{{ \App\Models\SiteSetting::get('latar_belakang_title', 'Latar Belakang Penjaringan') }}</div>
             <ul class="space-y-5 text-[#7A4B4B] text-base">
                 <li class="flex items-start gap-4">
                     <span class="text-[#D4A3A3] font-sans font-bold text-xl mt-[-4px]">&bull;</span> 
-                    <span>Pentingnya mendengar langsung suara dan partisipasi anak-anak dari 25 kecamatan di seluruh Blitar Raya.</span>
+                    <span>{{ \App\Models\SiteSetting::get('latar_belakang_1', 'Pentingnya mendengar langsung suara dan partisipasi anak-anak dari 25 kecamatan di seluruh Blitar Raya.') }}</span>
                 </li>
                 <li class="flex items-start gap-4">
                     <span class="text-[#D4A3A3] font-sans font-bold text-xl mt-[-4px]">&bull;</span> 
-                    <span>Mengidentifikasi kendala nyata terkait akses pendidikan, angka putus sekolah, dan kurangnya ruang bermain yang aman.</span>
+                    <span>{{ \App\Models\SiteSetting::get('latar_belakang_2', 'Mengidentifikasi kendala nyata terkait akses pendidikan, angka putus sekolah, dan kurangnya ruang bermain yang aman.') }}</span>
                 </li>
                 <li class="flex items-start gap-4">
                     <span class="text-[#D4A3A3] font-sans font-bold text-xl mt-[-4px]">&bull;</span> 
-                    <span>Mengevaluasi jangkauan program hak perlindungan sipil, kesejahteraan mental, dan pencegahan kekerasan/perundungan pada anak.</span>
+                    <span>{{ \App\Models\SiteSetting::get('latar_belakang_3', 'Mengevaluasi jangkauan program hak perlindungan sipil, kesejahteraan mental, dan pencegahan kekerasan/perundungan pada anak.') }}</span>
                 </li>
             </ul>
         </div>
+        @endif
 
+
+
+
+        @if(\App\Models\SiteSetting::get('show_alur', true))
         <!-- Section 03: Peran & Tata Cara -->
-        <div id="alur" class="flex items-center gap-6 mb-8 relative pt-20 -mt-20">
-            <div class="text-sm font-mono text-gray-400 font-bold tracking-widest">02</div>
-            <div class="h-[1px] bg-[#EAE5D9] flex-1"></div>
+        <div class="relative">
+            <span id="alur" class="absolute -top-16"></span>
+            <hr class="border-[#EAE5D9] border-t">
         </div>
 
-        <div class="max-w-3xl mb-12">
-            <h2 class="text-3xl md:text-4xl font-bold mb-6 text-[#1c1917]">Bagaimana kuesioner ini bekerja?</h2>
-            <p class="text-gray-600 leading-relaxed text-lg">
-                Masukan yang kamu berikan akan direkam dan dipelajari untuk memperbaiki fasilitas dan kebijakan yang berkaitan dengan keseharianmu.
-            </p>
-        </div>
+        <div class="flex flex-col gap-8 reveal">
+            <div class="max-w-3xl">
+                <h2 class="text-3xl md:text-4xl font-bold mb-3 text-[#1c1917]">Bagaimana kuesioner ini bekerja?</h2>
+                <p class="text-gray-600 leading-relaxed text-base">
+                    Masukan yang kamu berikan akan direkam dan dipelajari untuk memperbaiki fasilitas dan kebijakan yang berkaitan dengan keseharianmu.
+                </p>
+            </div>
 
-        <div class="bg-white border border-[#EAE5D9] rounded-sm mb-16 shadow-sm">
+            <div class="bg-white border border-[#EAE5D9] rounded-sm shadow-sm">
             <!-- Step 1 -->
             <div class="p-6 md:p-8 border-b border-[#EAE5D9] flex gap-6 md:gap-8 items-start">
                 <div class="text-sm font-mono text-gray-300 font-bold mt-1">01</div>
                 <div>
-                    <h4 class="text-lg font-bold font-serif mb-2">Ceritakan Profilmu</h4>
-                    <p class="text-gray-500 text-sm leading-relaxed">Sistem akan meminta data dasar seperti asal kecamatan dan desa, usia, serta status sekolahmu saat ini (bersekolah, putus sekolah, atau belum sekolah).</p>
+                    <h4 class="text-lg font-bold font-serif mb-2">{{ \App\Models\SiteSetting::get('alur_01_title', 'Ceritakan Profilmu') }}</h4>
+                    <p class="text-gray-500 text-sm leading-relaxed">{{ \App\Models\SiteSetting::get('alur_01_desc', 'Sistem akan meminta data dasar seperti asal kecamatan dan desa, usia, serta status sekolahmu saat ini (bersekolah, putus sekolah, atau belum sekolah).') }}</p>
                 </div>
             </div>
             <!-- Step 2 -->
@@ -309,28 +386,31 @@
                 <div class="text-sm font-mono text-[#1E715B]/50 font-bold mt-1">02</div>
                 <div>
                     <h4 class="text-lg font-bold font-serif mb-2 text-[#1E715B] flex items-center gap-3">
-                        Bagikan Pengalamanmu <span class="text-[9px] bg-[#1E715B] text-white px-2 py-1 rounded-sm uppercase tracking-widest font-sans font-bold">Mulai Dari Sini</span>
+                        {{ \App\Models\SiteSetting::get('alur_02_title', 'Bagikan Pengalamanmu') }} <span class="text-[9px] bg-[#1E715B] text-white px-2 py-1 rounded-sm uppercase tracking-widest font-sans font-bold">Mulai Dari Sini</span>
                     </h4>
-                    <p class="text-gray-600 text-sm leading-relaxed">Jawab dengan jujur tentang keseharianmu. Apakah kamu merasa aman di internet? Apakah ada fasilitas bermain di sekitarmu? Semua pertanyaan didesain sesuai hak-hak anak.</p>
+                    <p class="text-gray-600 text-sm leading-relaxed">{{ \App\Models\SiteSetting::get('alur_02_desc', 'Jawab dengan jujur tentang keseharianmu. Apakah kamu merasa aman di internet? Apakah ada fasilitas bermain di sekitarmu? Semua pertanyaan didesain sesuai hak-hak anak.') }}</p>
                 </div>
             </div>
             <!-- Step 3 -->
             <div class="p-6 md:p-8 flex gap-6 md:gap-8 items-start">
                 <div class="text-sm font-mono text-gray-300 font-bold mt-1">03</div>
                 <div>
-                    <h4 class="text-lg font-bold font-serif mb-2">Evaluasi Pemerintah</h4>
-                    <p class="text-gray-500 text-sm leading-relaxed">Hasil survei akan digunakan oleh Bappeda Kabupaten dan Kota Blitar sebagai rujukan kuat dalam merancang program pembangunan daerah di masa mendatang.</p>
+                    <h4 class="text-lg font-bold font-serif mb-2">{{ \App\Models\SiteSetting::get('alur_03_title', 'Evaluasi Pemerintah') }}</h4>
+                    <p class="text-gray-500 text-sm leading-relaxed">{{ \App\Models\SiteSetting::get('alur_03_desc', 'Hasil survei akan digunakan oleh Bappeda Kabupaten dan Kota Blitar sebagai rujukan kuat dalam merancang program pembangunan daerah di masa mendatang.') }}</p>
                 </div>
             </div>
         </div>
+        </div>
+        @endif
 
-        <!-- Large CTA Section -->
-        <div id="mulai-isi" class="flex items-center gap-6 mb-6 mt-8 relative pt-20 -mt-20">
-            <div class="text-sm font-mono text-gray-400 font-bold tracking-widest">03</div>
-            <div class="h-[1px] bg-[#EAE5D9] flex-1"></div>
+
+
+        <div class="relative">
+            <span id="mulai-isi" class="absolute -top-16"></span>
+            <hr class="border-[#EAE5D9] border-t">
         </div>
 
-        <div class="bg-white border-2 border-[#1C1917] shadow-[8px_8px_0px_0px_#1C1917] rounded-sm p-10 md:p-16 flex flex-col md:flex-row items-center justify-between gap-12 mt-2 transition-transform hover:-translate-y-1 duration-300">
+        <div class="bg-white border-2 border-[#1C1917] shadow-[8px_8px_0px_0px_#1C1917] rounded-sm p-10 md:p-16 flex flex-col md:flex-row items-center justify-between gap-12 transition-transform hover:-translate-y-1 duration-300 reveal">
             <div class="flex-1">
                 <div class="flex items-center gap-4 mb-6">
                     <div class="h-[2px] bg-[#1E715B] w-12"></div>
@@ -340,67 +420,38 @@
                     Siap membagikan <br><span class="text-[#1E715B] font-serif italic">ceritamu?</span>
                 </h2>
                 <p class="text-gray-600 text-base mb-8 max-w-md leading-relaxed">
-                    Luangkan sekitar 5-10 menit saja. Ingat, tidak ada jawaban yang salah. Jawabanmu dijaga kerahasiaannya dengan sangat aman oleh sistem.
+                    {{ \App\Models\SiteSetting::get('cta_desc', 'Luangkan sekitar 5-10 menit saja. Ingat, tidak ada jawaban yang salah. Jawabanmu dijaga kerahasiaannya dengan sangat aman oleh sistem.') }}
                 </p>
                 
                 <div class="flex flex-wrap gap-3 mb-10">
-                    <span class="px-3 py-1.5 bg-gray-50 border border-gray-200 text-xs font-mono text-gray-600 rounded-sm">Hanya 5 Menit</span>
-                    <span class="px-3 py-1.5 bg-gray-50 border border-gray-200 text-xs font-mono text-gray-600 rounded-sm">Kerahasiaan Data Terjamin</span>
+                    <span class="px-3 py-1.5 bg-gray-50 border border-gray-200 text-xs font-mono text-gray-600 rounded-sm">{{ \App\Models\SiteSetting::get('cta_badge_1', 'Hanya 5 Menit') }}</span>
+                    <span class="px-3 py-1.5 bg-gray-50 border border-gray-200 text-xs font-mono text-gray-600 rounded-sm">{{ \App\Models\SiteSetting::get('cta_badge_2', 'Kerahasiaan Data Terjamin') }}</span>
                 </div>
 
+                @if(\App\Models\SiteSetting::get('questionnaire_status', true))
                 <a href="/kuesioner" class="group inline-flex items-center justify-center gap-2 sm:gap-3 px-5 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base bg-[#1E715B] text-white font-bold hover:bg-[#155a47] transition-all rounded-sm shadow-md whitespace-nowrap w-full sm:w-auto">
                     Buka Kuesioner Sekarang
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="group-hover:translate-x-1 transition-transform"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                 </a>
+                @else
+                <div class="inline-flex items-center justify-center gap-2 sm:gap-3 px-5 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base bg-gray-200 text-gray-500 font-bold rounded-sm border-2 border-gray-300 w-full sm:w-auto cursor-not-allowed">
+                    Kuesioner Ditutup
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </div>
+                @endif
             </div>
             
             <div class="hidden md:block w-px h-64 bg-gray-200"></div>
 
             <div class="w-full md:w-1/3 bg-gray-50 p-6 border border-gray-200 rounded-sm text-sm text-gray-500 leading-relaxed font-mono">
                 <strong class="text-gray-800 block mb-2 font-sans">Perhatian Khusus:</strong>
-                Kuesioner ini dibuat agar Bappeda bisa mendengarkan langsung permasalahan yang dialami anak di rumah, sekolah, maupun di lingkungan masyarakat. Sistem Jaring Aspirasi Anak ini ditujukan semata-mata untuk merancang kebijakan daerah yang benar-benar ramah anak.
+                {{ \App\Models\SiteSetting::get('cta_attention', 'Kuesioner ini dibuat agar Bappeda bisa mendengarkan langsung permasalahan yang dialami anak di rumah, sekolah, maupun di lingkungan masyarakat. Sistem Jaring Aspirasi Anak ini ditujukan semata-mata untuk merancang kebijakan daerah yang benar-benar ramah anak.') }}
             </div>
         </div>
 
     </main>
 
-    <!-- Footer -->
-    <footer class="w-full border-t border-[#EAE5D9] bg-[#F2ECE4]/90 mt-auto py-8 md:py-6">
-        <div class="max-w-5xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6 md:gap-4 text-xs text-gray-500 font-mono">
-            
-            <!-- Branding Section -->
-            <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-4 flex-wrap justify-center text-center sm:text-left">
-                <!-- Logos -->
-                <div class="flex items-center justify-center gap-4">
-                    <img src="{{ asset('logos/bappeda.png') }}" alt="Bappeda" class="h-9 sm:h-10 w-auto object-contain drop-shadow-sm">
-                    <img src="{{ asset('logos/kota-blitar.png') }}" alt="Blitar Raya" class="h-9 sm:h-10 w-auto object-contain drop-shadow-sm">
-                </div>
-                
-                <!-- Divider (Desktop Only) -->
-                <div class="h-8 w-px bg-[#D4CFC6] mx-2 hidden sm:block"></div>
-                
-                <!-- Text -->
-                <div class="flex flex-col">
-                    <span class="font-serif italic text-gray-800 font-bold text-base leading-tight">SI JARIK</span> 
-                    <span class="text-[11px] font-sans tracking-wide mt-0.5">Bappeda Kabupaten & Kota Blitar</span>
-                </div>
-            </div>
-            
-            <!-- Contact Section -->
-            <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-6 text-center w-full md:w-auto pt-6 border-t border-[#D4CFC6]/50 md:border-0 md:pt-0">
-                <a href="mailto:bappeda@blitarkab.go.id" class="hover:text-[#1E715B] transition-colors flex items-center justify-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                    bappeda@blitarkab.go.id
-                </a>
-                <span class="text-[#D4CFC6] hidden sm:inline">|</span> 
-                <a href="#" class="hover:text-[#1E715B] transition-colors flex items-center justify-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
-                    Hubungi +62 9999-9999-9999
-                </a>
-            </div>
-            
-        </div>
-    </footer>
+    <x-public-footer />
 
     <!-- Mobile Floating Action Button -->
     <div id="mobile-fab-wrapper" class="md:hidden fixed bottom-6 right-6 z-50 transition-all duration-500 ease-in-out opacity-100 translate-y-0">
@@ -435,6 +486,44 @@
         });
     </script>
 
+
+    <script>
+        // Scroll Reveal via Intersection Observer
+        (function() {
+            const revealEls = document.querySelectorAll('.reveal');
+            if (!revealEls.length) return;
+
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target); // animate once only
+                    }
+                });
+            }, {
+                threshold: 0.08,
+                rootMargin: '0px 0px -40px 0px'
+            });
+
+            revealEls.forEach(function(el) {
+                observer.observe(el);
+            });
+        })();
+    </script>
+
+    <!-- SweetAlert2 for Livewire Errors -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        window.addEventListener('show-error', event => {
+            Swal.fire({
+                icon: 'error',
+                title: 'Data Tidak Valid',
+                text: event.detail.message || event.detail[0]?.message || 'Pastikan semua kolom yang wajib sudah terisi.',
+                confirmButtonColor: '#1C1917',
+                confirmButtonText: 'Periksa Kembali'
+            });
+        });
+    </script>
 </body>
 </html>
 

@@ -1,12 +1,18 @@
 <div class="w-full min-h-screen flex flex-col">
     <!-- Top Nav -->
-    <nav class="w-full bg-[#F2ECE4]/95 backdrop-blur-md border-b border-[#EAE5D9] sticky top-0 z-50">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-2.5 flex justify-between items-center">
-            <div class="font-bold font-serif text-base sm:text-lg tracking-tight text-[#1c1917] flex items-center gap-2 sm:gap-3">
-                <x-lucide-clipboard-list class="w-4 h-4 sm:w-5 sm:h-5 text-[#1E715B]" /> SI JARIK
+    <nav class="w-full bg-white/95 backdrop-blur-md border-b border-[#EAE5D9] sticky top-0 z-50 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-2 sm:gap-3">
+                <img src="{{ asset('logos/bappeda.png') }}" alt="Bappeda" class="h-8 sm:h-9 w-auto object-contain">
+                <div class="h-6 w-px bg-[#D4CFC6] mx-0.5"></div>
+                <div class="flex flex-col">
+                    <span class="font-bold font-serif text-sm sm:text-base tracking-tight text-[#1C1917] leading-none">SI JARIK</span>
+                    <span class="text-[9px] sm:text-[10px] text-gray-500 font-sans leading-tight mt-0.5 hidden sm:block">Kuesioner Aspirasi</span>
+                </div>
             </div>
-            <a href="/" class="text-[10px] sm:text-xs font-mono text-gray-500 hover:text-gray-900 transition-colors uppercase tracking-widest flex items-center gap-1 sm:gap-2 border border-gray-200 px-2 sm:px-3 py-1 sm:py-1.5 rounded-sm bg-white shadow-sm">
-                <x-lucide-arrow-left class="w-3 h-3"/> Beranda
+            <a href="/" class="text-xs font-bold text-[#1C1917] hover:text-[#1E715B] transition-colors flex items-center gap-2 px-3 py-2 rounded-xl border border-[#EAE5D9] bg-[#FDFCF8] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
+                Kembali
             </a>
         </div>
         <!-- Progress Bar -->
@@ -28,6 +34,7 @@
             </div>
         @endif
 
+        @if(\App\Models\SiteSetting::get('questionnaire_status', true))
         <form wire:submit.prevent="submit" class="relative">
             
             <!-- STEP 1: PROFIL RESPONDEN -->
@@ -329,37 +336,23 @@
             </div>
 
         </form>
-    </main>
-    <!-- Footer -->
-    <!-- Footer -->
-    <!-- Footer -->
-    <footer class="w-full border-t border-[#EAE5D9] bg-[#F2ECE4]/95 mt-auto py-5 md:py-6">
-        <div class="max-w-5xl mx-auto px-4 md:px-6 flex flex-row justify-between items-center gap-3 sm:gap-6 text-xs text-gray-500 font-mono">
-            <!-- Left Side: Logos & Branding -->
-            <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-                <div class="flex items-center gap-1.5 sm:gap-2">
-                    <img src="{{ asset('logos/bappeda.png') }}" alt="Bappeda" class="h-8 sm:h-10 md:h-11 w-auto object-contain">
-                    <img src="{{ asset('logos/kota-blitar.png') }}" alt="Kabupaten Blitar" class="h-8 sm:h-10 md:h-11 w-auto object-contain">
-                </div>
-                <div class="h-6 w-px bg-[#D4CFC6] mx-0.5 hidden sm:block"></div>
-                <div class="flex flex-col text-left">
-                    <span class="font-serif italic text-gray-800 font-bold text-xs sm:text-sm leading-tight">SI JARIK</span> 
-                    <span class="text-[9px] sm:text-[10px] text-gray-500 font-sans leading-tight">Sistem Informasi Jaring Aspirasi Anak</span>
-                </div>
+        @else
+        <div class="bg-white p-10 md:p-16 border-2 border-gray-200 shadow-sm rounded-xl text-center flex flex-col items-center justify-center min-h-[40vh]">
+            <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-6">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-gray-400"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             </div>
-
-            <!-- Right Side: Contacts (Aligned to Right) -->
-            <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1 sm:gap-6 text-right">
-                <a href="mailto:bappeda@blitarkab.go.id" class="hover:text-[#1E715B] transition-colors text-[10px] sm:text-xs">
-                    bappeda@blitarkab.go.id
-                </a>
-                <span class="text-gray-300 hidden sm:inline">|</span> 
-                <a href="tel:+6299999999999" class="hover:text-[#1E715B] transition-colors text-[10px] sm:text-xs">
-                    +62 9999-9999-9999
-                </a>
-            </div>
+            <h2 class="text-3xl md:text-4xl font-black font-serif text-[#1C1917] mb-4">Kuesioner Telah Ditutup</h2>
+            <p class="text-gray-500 max-w-lg leading-relaxed text-lg">
+                Mohon maaf, periode pengisian jaring aspirasi anak saat ini telah berakhir. Terima kasih atas partisipasi dan antusiasme Anda.
+            </p>
+            <a href="/" class="mt-8 px-8 py-3 bg-[#1E715B] text-white font-bold rounded-xl shadow-md hover:bg-[#155a47] transition-colors flex items-center gap-2">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
+                Kembali ke Beranda
+            </a>
         </div>
-    </footer>
+        @endif
+    </main>
+    <x-public-footer />
 </div>
 
 

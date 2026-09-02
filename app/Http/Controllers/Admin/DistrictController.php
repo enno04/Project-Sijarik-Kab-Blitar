@@ -8,10 +8,10 @@ use Illuminate\Http\Request;
 
 class DistrictController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $districts = District::withCount('villages')->orderBy('name')->paginate(20);
-        return view('admin.districts.index', compact('districts'));
+        return redirect()->route('admin.wilayah.index', ['tab' => 'kecamatan']);
+        // 
     }
 
     public function create()
@@ -21,9 +21,16 @@ class DistrictController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate(['name' => 'required|string|max:255|unique:districts,name']);
+        $request->validate(
+            ['name' => 'required|string|max:255|unique:districts,name'],
+            [
+                'name.required' => 'Nama kecamatan wajib diisi.',
+                'name.unique' => 'Nama kecamatan ini sudah ada di sistem.',
+                'name.max' => 'Nama kecamatan terlalu panjang.'
+            ]
+        );
         District::create(['name' => $request->name]);
-        return redirect()->route('admin.districts.index')->with('success', 'Kecamatan berhasil ditambahkan.');
+        return redirect()->route('admin.wilayah.index', ['tab' => 'kecamatan'])->with('success', 'Kecamatan berhasil ditambahkan.');
     }
 
     public function edit(District $district)
@@ -33,9 +40,16 @@ class DistrictController extends Controller
 
     public function update(Request $request, District $district)
     {
-        $request->validate(['name' => 'required|string|max:255|unique:districts,name,' . $district->id]);
+        $request->validate(
+            ['name' => 'required|string|max:255|unique:districts,name,' . $district->id],
+            [
+                'name.required' => 'Nama kecamatan wajib diisi.',
+                'name.unique' => 'Nama kecamatan ini sudah ada di sistem.',
+                'name.max' => 'Nama kecamatan terlalu panjang.'
+            ]
+        );
         $district->update(['name' => $request->name]);
-        return redirect()->route('admin.districts.index')->with('success', 'Kecamatan berhasil diperbarui.');
+        return redirect()->route('admin.wilayah.index', ['tab' => 'kecamatan'])->with('success', 'Kecamatan berhasil diperbarui.');
     }
 
     public function destroy(District $district)
