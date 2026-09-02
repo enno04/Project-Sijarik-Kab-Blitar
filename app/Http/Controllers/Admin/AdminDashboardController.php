@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Respondent;
+use App\Models\District;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
+
+class AdminDashboardController extends Controller
+{
+    public function index()
+    {
+        $total = Respondent::count();
+
+        // Status Pendidikan
+        $bersekolah  = Respondent::where('education_status', 'Bersekolah')->count();
+        $putus       = Respondent::where('education_status', 'Putus Sekolah')->count();
+        $belumPernah = Respondent::where('education_status', 'Belum pernah bersekolah')->count();
+
+        $bersekolahPct  = $total > 0 ? round(($bersekolah  / $total) * 100) : 0;
+        $putusPct       = $total > 0 ? round(($putus       / $total) * 100) : 0;
+        $belumPernahPct = $total > 0 ? round(($belumPernah / $total) * 100) : 0;
+
+        // Sebaran Kecamatan (top 6)
+        $districts = DB::table('respondents')
+            ->join('districts', 'respondents.district_id', '=', 'districts.id')
+            ->select('districts.name', DB::raw('count(*) as total'))
+            ->groupBy('districts.name')
+            ->orderByDesc('total')
+            ->limit(6)
+            ->get();
+
+        $maxDistrict = $districts->max('total') ?: 1;
+
+        // Gender
+        $males   = Respondent::where('gender', 'Laki-laki')->count();
+        $females = Respondent::where('gender', 'Perempuan')->count();
+        $malePct   = $total > 0 ? round(($males   / $total) * 100) : 0;
+        $femalePct = $total > 0 ? round(($females / $total) * 100) : 0;
+
+        // Usia
+        $ageGroups = ['10_12' => 0, '13_15' => 0, '16_18' => 0];
+        foreach (Respondent::pluck('dob') as $dob) {
+            $age = Carbon::parse($dob)->age;
+            if ($age >= 10 && $age <= 12) $ageGroups['10_12']++;
+            elseif ($age >= 13 && $age <= 15) $ageGroups['13_15']++;
+            elseif ($age >= 16 && $age <= 18) $ageGroups['16_18']++;
+        }
+        $age10Pct = $total > 0 ? round(($ageGroups['10_12'] / $total) * 100) : 0;
+        $age13Pct = $total > 0 ? round(($ageGroups['13_15'] / $total) * 100) : 0;
+        $age16Pct = $total > 0 ? round(($ageGroups['16_18'] / $total) * 100) : 0;
+
+        // Putus Sekolah: alasan
+        $dropoutReasons = Respondent::whereNotNull('reason_dropout')
+            ->where('reason_dropout', '!=', '')
+            ->select('reason_dropout', DB::raw('count(*) as total'))
+            ->groupBy('reason_dropout')
+            ->orderByDesc('total')
+            ->limit(4)
+            ->get();
+
+        return view('admin.dashboard', compact(
+            'total', 'bersekolahPct', 'putusPct', 'belumPernahPct',
+            'districts', 'maxDistrict',
+            'malePct', 'femalePct',
+            'age10Pct', 'age13Pct', 'age16Pct',
+            'dropoutReasons'
+        ));
+    }
+}

@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@layer base {
+    * {
+        font-family: 'Inter', system-ui, sans-serif;
+    }
+    
+    body {
+        @apply bg-gray-50 text-gray-900 antialiased;
+    }
+}
+
+/* Scrollbar Custom */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Sidebar active state */
+.sidebar-link.active {
+    @apply bg-gray-900 text-white;
+}
+
+/* Card hover */
+.stat-card {
+    @apply transition-all duration-200 hover:shadow-sm;
+}
+
+/* Progress bar animation */
+.progress-fill {
+    transition: width 0.8s ease-in-out;
+}
