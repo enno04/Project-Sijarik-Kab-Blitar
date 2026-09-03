@@ -10,10 +10,12 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800,900|merriweather:400,400i,700,700i,900&display=swap" rel="stylesheet" />
     
+    <!-- Alpine Plugins -->
+    <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/persist@3.x.x/dist/cdn.min.js"></script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         html, body {
-            overflow-x: clip !important;
+            overflow-x: hidden !important;
             max-width: 100% !important;
             width: 100% !important;
             scroll-behavior: smooth;
@@ -168,7 +170,7 @@
                     @if(\App\Models\SiteSetting::get('show_fokus', true))
                     <a href="#fokus" onclick="scrollToSection(event, 'fokus')" class="px-2.5 py-1.5 rounded-sm hover:text-[#1E715B] hover:bg-[#EAE5D9] transition-all">Fokus Hak</a>
                     @endif
-                    @if(\App\Models\SiteSetting::get('show_alur', true))
+                    @if(\App\Models\SiteSetting::get('show_alur', false))
                     <a href="#alur" onclick="scrollToSection(event, 'alur')" class="px-2.5 py-1.5 rounded-sm hover:text-[#1E715B] hover:bg-[#EAE5D9] transition-all">Alur Pengisian</a>
                     @endif
                     <div class="h-4 w-px bg-[#D4CFC6] mx-2"></div>
@@ -218,7 +220,7 @@
             @if(\App\Models\SiteSetting::get('show_fokus', true))
             <a href="#fokus" onclick="scrollToSection(event, 'fokus'); toggleMobileMenu();" class="block text-gray-700 py-1.5 hover:text-[#1E715B] transition-colors">Fokus & Hak Anak</a>
             @endif
-            @if(\App\Models\SiteSetting::get('show_alur', true))
+            @if(\App\Models\SiteSetting::get('show_alur', false))
             <a href="#alur" onclick="scrollToSection(event, 'alur'); toggleMobileMenu();" class="block text-gray-700 py-1.5 hover:text-[#1E715B] transition-colors">Alur Kuesioner</a>
             @endif
             <div class="pt-2 border-t border-[#EAE5D9]">
@@ -276,7 +278,7 @@
 
         <!-- Hero Section -->
         <div class="max-w-4xl">
-            <h1 class="text-5xl md:text-[4rem] font-black leading-[1.1] tracking-tight mb-8 text-[#1C1917]">
+            <h1 class="text-3xl sm:text-5xl md:text-[4rem] font-black leading-[1.1] tracking-tight mb-6 sm:mb-8 text-[#1C1917] break-words">
                 {!! \App\Models\SiteSetting::get('hero_title', 'Bantu rancang ulang <br> <span class="text-[#1E715B] italic font-serif">Masa Depan</span> untuk <br> Blitar Raya') !!}
             </h1>
 
@@ -340,7 +342,7 @@
             <ul class="space-y-5 text-[#7A4B4B] text-base">
                 <li class="flex items-start gap-4">
                     <span class="text-[#D4A3A3] font-sans font-bold text-xl mt-[-4px]">&bull;</span> 
-                    <span>{{ \App\Models\SiteSetting::get('latar_belakang_1', 'Pentingnya mendengar langsung suara dan partisipasi anak-anak dari 25 kecamatan di seluruh Blitar Raya.') }}</span>
+                    <span>{{ \App\Models\SiteSetting::get('latar_belakang_1', 'Pentingnya mendengar langsung suara dan partisipasi anak-anak dari 22 kecamatan di seluruh Kabupaten Blitar.') }}</span>
                 </li>
                 <li class="flex items-start gap-4">
                     <span class="text-[#D4A3A3] font-sans font-bold text-xl mt-[-4px]">&bull;</span> 
@@ -357,7 +359,7 @@
 
 
 
-        @if(\App\Models\SiteSetting::get('show_alur', true))
+        @if(\App\Models\SiteSetting::get('show_alur', false))
         <!-- Section 03: Peran & Tata Cara -->
         <div class="relative">
             <span id="alur" class="absolute -top-16"></span>
@@ -410,7 +412,7 @@
             <hr class="border-[#EAE5D9] border-t">
         </div>
 
-        <div class="bg-white border-2 border-[#1C1917] shadow-[8px_8px_0px_0px_#1C1917] rounded-sm p-10 md:p-16 flex flex-col md:flex-row items-center justify-between gap-12 transition-transform hover:-translate-y-1 duration-300 reveal">
+        <div class="bg-white border-2 border-[#1C1917] shadow-[4px_4px_0px_0px_#1C1917] sm:shadow-[8px_8px_0px_0px_#1C1917] rounded-sm p-6 sm:p-10 md:p-16 flex flex-col md:flex-row items-center justify-between gap-8 md:gap-12 transition-transform hover:-translate-y-1 duration-300 reveal">
             <div class="flex-1">
                 <div class="flex items-center gap-4 mb-6">
                     <div class="h-[2px] bg-[#1E715B] w-12"></div>

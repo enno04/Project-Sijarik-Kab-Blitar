@@ -12,36 +12,222 @@ use Illuminate\Validation\ValidationException;
 
 class QuestionnaireForm extends Component
 {
-    public $step = 1;
+        public $step = 1;
     public $maxSteps = 5;
+    public $isSubmitted = false;
+    public $maxStepReached = 1;
+    public $allFormsReset = false;
 
     // Data Diri
-    public $name;
-    public $dob;
-    public $gender;
-    public $district_id;
-    public $village_id;
+        public $name;
+        public $dob;
+        public $gender;
+        public $district_id;
+        public $village_id;
 
     // Arrays untuk menyimpan jawaban per kategori
-    public $profile = [];
-    public $civil_rights = [];
-    public $child_participation = [];
-    public $family_environment = [];
-    public $early_marriage_prevention = [];
-    public $child_friendly_public_space = [];
-    public $health_and_welfare = [];
-    public $education_and_culture = [];
-    public $special_protection = [];
+        public $profile = [];
+        public $civil_rights = [];
+        public $child_participation = [];
+        public $family_environment = [];
+        public $early_marriage_prevention = [];
+        public $child_friendly_public_space = [];
+        public $health_and_welfare = [];
+        public $education_and_culture = [];
+        public $special_protection = [];
 
     public function mount()
     {
-        $this->profile['education_status'] = '';
-        $this->civil_rights['has_akta'] = '';
-        $this->child_participation['heard_forum'] = '';
-        $this->child_friendly_public_space['is_friendly'] = '';
-        $this->health_and_welfare['access_easy'] = '';
-        $this->education_and_culture['feel_safe'] = '';
-        $this->special_protection['feel_safe'] = '';
+        $this->step = (int) session('questionnaire_step', 1);
+        if ($this->step < 1 || $this->step > $this->maxSteps) {
+            $this->step = 1;
+        }
+
+        $this->profile = array_merge([
+            'education_status' => '',
+            'education_type' => '',
+            'formal_level' => '',
+            'school_name' => '',
+            'equality_program' => '',
+            'reason_never_school' => '',
+            'last_level' => '',
+            'last_class' => '',
+            'reason_dropout' => '',
+        ], $this->profile ?? []);
+
+        $this->civil_rights = array_merge([
+            'has_akta' => '',
+            'id_card' => '',
+            'reason_no_id' => '',
+            'importance_level' => '',
+            'benefit' => '',
+            'got_explanation' => '',
+            'who_explained' => '',
+        ], $this->civil_rights ?? []);
+
+        $this->child_participation = array_merge([
+            'knows_forum_anak' => '',
+            'active_in_org' => '',
+            'where_involved' => '',
+            'org_field' => '',
+            'org_name' => '',
+            'opinion_opportunity' => '',
+            'desired_media' => '',
+            'priority_improvement' => '',
+            'is_disabled' => '',
+            'public_access_good' => '',
+            'facility_to_improve' => '',
+            'info_facility_used' => '',
+            'facility_condition' => '',
+            'info_needed' => '',
+            'info_source' => '',
+        ], $this->child_participation ?? []);
+
+        $this->family_environment = array_merge([
+            'lives_with' => '',
+            'feel_comfortable' => '',
+            'confide_to' => '',
+            'parent_knowledge_needed' => '',
+        ], $this->family_environment ?? []);
+
+        $this->early_marriage_prevention = array_merge([
+            'ideal_marriage_age' => '',
+            'cause_child_marriage' => '',
+            'knows_2p' => '',
+            'involved_in_2p' => '',
+            'activity_2p' => '',
+        ], $this->early_marriage_prevention ?? []);
+
+        $this->child_friendly_public_space = array_merge([
+            'is_play_space_friendly' => '',
+            'play_space_condition' => '',
+            'play_space_input' => '',
+            'transport_to_school' => '',
+            'has_crossing_officer' => '',
+            'has_safe_sidewalk' => '',
+        ], $this->child_friendly_public_space ?? []);
+
+        $this->health_and_welfare = array_merge([
+            'access_easy' => '',
+            'main_issue' => '',
+            'service_to_improve' => '',
+            'clean_habit_reminded' => '',
+            'smokes' => '',
+            'study_support' => '',
+            'leisure_support' => '',
+            'support_types' => [],
+            'worship_encouraged' => '',
+            'opinion_encouraged' => '',
+            'chores_encouraged' => '',
+        ], $this->health_and_welfare ?? []);
+
+        $this->education_and_culture = array_merge([
+            'comfortable_at_school' => '',
+            'school_facility_to_improve' => '',
+            'gadget_allowed' => '',
+            'gadget_ownership' => '',
+            'frequent_leisure_activity' => '',
+            'gadget_main_usage' => '',
+            'game_genres' => [],
+            'gov_activity_desired' => '',
+        ], $this->education_and_culture ?? []);
+
+        $this->special_protection = array_merge([
+            'feel_safe' => '',
+            'unsafe_place' => '',
+            'has_gadget_rules' => '',
+            'gadget_usage_duration' => '',
+            'internet_experiences' => [],
+            'experienced_violence' => '',
+            'physical_violence' => [],
+            'violence_actors' => [],
+            'psychological_violence' => [],
+            'current_situation' => '',
+            'report_to' => '',
+            'wishes' => '',
+        ], $this->special_protection ?? []);
+
+        // Restore data isian yang tersimpan di sesi perangkat
+        $savedData = session('questionnaire_form_data', []);
+        if (!empty($savedData)) {
+            $this->name = $savedData['name'] ?? $this->name;
+            $this->dob = $savedData['dob'] ?? $this->dob;
+            $this->gender = $savedData['gender'] ?? $this->gender;
+            $this->district_id = $savedData['district_id'] ?? $this->district_id;
+            if (!empty($this->district_id)) {
+                $this->villages = \App\Models\Village::where('district_id', $this->district_id)->orderBy('name')->get();
+            }
+            $this->village_id = $savedData['village_id'] ?? $this->village_id;
+
+            foreach (['profile', 'civil_rights', 'child_participation', 'family_environment', 'early_marriage_prevention', 'child_friendly_public_space', 'health_and_welfare', 'education_and_culture', 'special_protection'] as $key) {
+                if (!empty($savedData[$key]) && is_array($savedData[$key])) {
+                    $this->{$key} = array_merge($this->{$key}, $savedData[$key]);
+                }
+            }
+        }
+    }
+public function updatedStep($value)
+    {
+        session(['questionnaire_step' => (int) $value]);
+    }
+
+    public function updated($propertyName, $value = null)
+    {
+        // Bersihkan error secara menyeluruh untuk setiap field yang sudah memiliki isian
+        $this->resetValidation($propertyName);
+        $this->cleanFilledErrors();
+        $this->saveFormDataToSession();
+
+        // Sanitasi nama// Sanitasi nama secara realtime (hanya huruf dan spasi)
+        if ($propertyName === 'name') {
+            $cleaned = preg_replace('/[^a-zA-Z\s]/', '', $value ?? '');
+            if ($cleaned !== $value) {
+                $this->name = $cleaned;
+            }
+            if (!empty($this->name) && !empty($this->dob) && !empty($this->village_id)) {
+                $this->validateDuplicateRealtime();
+            }
+        }
+
+        // Pengecekan realtime duplikasi desa
+        if ($propertyName === 'village_id') {
+            if (!empty($this->village_id) && !empty($this->name) && !empty($this->dob)) {
+                $this->validateDuplicateRealtime();
+            }
+        }
+    }
+
+    public function updatedProfileEducationStatus($value)
+    {
+        // Reset seluruh pilihan turunan ketika status pendidikan diubah
+        $this->profile['education_type'] = '';
+        $this->profile['formal_level'] = '';
+        $this->profile['school_name'] = '';
+        $this->profile['equality_program'] = '';
+        $this->profile['reason_never_school'] = '';
+        $this->profile['last_level'] = '';
+        $this->profile['last_class'] = '';
+        $this->profile['reason_dropout'] = '';
+        $this->resetValidation([
+            'profile.education_status', 'profile.education_type', 'profile.formal_level',
+            'profile.school_name', 'profile.equality_program', 'profile.reason_never_school',
+            'profile.last_level', 'profile.last_class', 'profile.reason_dropout'
+        ]);
+    }
+
+    public function updatedProfileEducationType($value)
+    {
+        $this->profile['formal_level'] = '';
+        $this->profile['school_name'] = '';
+        $this->profile['equality_program'] = '';
+        $this->resetValidation(['profile.formal_level', 'profile.school_name', 'profile.equality_program']);
+    }
+
+    public function updatedProfileLastLevel($value)
+    {
+        // KUNCI: Kosongkan kelas terakhir jika jenjang diganti, agar responden WAJIB memilih ulang kelas!
+        $this->profile['last_class'] = '';
+        $this->resetValidation(['profile.last_class']);
     }
 
     public function getAgeProperty()
@@ -50,53 +236,356 @@ class QuestionnaireForm extends Component
         return Carbon::parse($this->dob)->age;
     }
 
+    public function stepHasErrors($s = null)
+    {
+        $s = $s ?? $this->step;
+        $errors = $this->getErrorBag();
+        if ($errors->isEmpty()) {
+            return false;
+        }
+
+        $stepFieldPrefixes = [
+            1 => ['name', 'dob', 'gender', 'district_id', 'village_id', 'profile'],
+            2 => ['civil_rights', 'child_participation'],
+            3 => ['family_environment', 'early_marriage_prevention', 'child_friendly_public_space'],
+            4 => ['health_and_welfare'],
+            5 => ['education_and_culture', 'special_protection'],
+        ];
+
+        $prefixes = $stepFieldPrefixes[$s] ?? [];
+        foreach ($errors->keys() as $key) {
+            foreach ($prefixes as $prefix) {
+                if ($key === $prefix || str_starts_with($key, $prefix . '.')) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     public function nextStep()
     {
         if ($this->validateStep()) {
             if ($this->step < $this->maxSteps) {
+                $this->resetValidation(); // Bersihkan pesan error saat berhasil berpindah halaman
                 $this->step++;
+                session(['questionnaire_step' => $this->step]);
+                if ($this->step > $this->maxStepReached) {
+                    $this->maxStepReached = $this->step;
+                }
+                $this->dispatch('step-changed');
             }
         }
     }
 
     public function prevStep()
     {
+        $this->resetValidation(); // Bersihkan pesan error saat kembali ke halaman sebelumnya
+        // Jika seluruh form dikosongkan (reset all), tombol kembali akan melompat jauh langsung ke Halaman 1 (Profil)!
+        if ($this->allFormsReset) {
+            $this->step = 1;
+            $this->allFormsReset = false;
+            session(['questionnaire_step' => 1]);
+            $this->dispatch('step-changed');
+            return;
+        }
+
         if ($this->step > 1) {
             $this->step--;
+            session(['questionnaire_step' => $this->step]);
+            $this->dispatch('step-changed');
         }
     }
 
-    private function validateStep()
+    public function resetCurrentStep()
     {
+        if ($this->step === 1) {
+            $this->name = '';
+            $this->dob = '';
+            $this->gender = '';
+            $this->district_id = '';
+            $this->village_id = '';
+            $this->profile = ['education_status' => ''];
+            $this->resetErrorBag([
+                'name', 'dob', 'gender', 'district_id', 'village_id', 'profile',
+                'profile.education_status', 'profile.education_type', 'profile.formal_level',
+                'profile.school_name', 'profile.equality_program', 'profile.reason_never_school',
+                'profile.last_level', 'profile.last_class', 'profile.reason_dropout'
+            ]);
+        } elseif ($this->step === 2) {
+            $this->civil_rights = ['has_akta' => ''];
+            $this->child_participation = [];
+            $this->resetErrorBag(['civil_rights', 'child_participation']);
+        } elseif ($this->step === 3) {
+            $this->family_environment = [];
+            $this->early_marriage_prevention = [];
+            $this->child_friendly_public_space = [];
+            $this->resetErrorBag(['family_environment', 'early_marriage_prevention', 'child_friendly_public_space']);
+        } elseif ($this->step === 4) {
+            $this->health_and_welfare = [];
+            $this->resetErrorBag(['health_and_welfare']);
+        } elseif ($this->step === 5) {
+            $this->education_and_culture = [];
+            $this->special_protection = [];
+            $this->resetErrorBag(['education_and_culture', 'special_protection']);
+        }
+        $this->dispatch('step-changed');
+    }
+
+    public function resetAllForm()
+    {
+        $currentStep = $this->step;
+        $this->reset();
+        session()->forget('questionnaire_form_data');
+        $this->mount();
+        $this->step = $currentStep;
+        session(['questionnaire_step' => $this->step]);
+        $this->maxStepReached = 1;
+        $this->allFormsReset = true;
+        $this->resetValidation();
+        $this->dispatch('step-changed');
+    }
+
+    public function updatedVillageId($value)
+    {
+        if (!empty($value) && !empty($this->name) && !empty($this->dob)) {
+            $this->validateDuplicateRealtime();
+        }
+    }
+
+    public function updatedName($value)
+    {
+        // Sanitasi otomatis: hapus karakter non-huruf dan simbol jika ter-paste
+        $cleaned = preg_replace('/[^a-zA-Z\s]/', '', $value ?? '');
+        if ($cleaned !== $value) {
+            $this->name = $cleaned;
+        }
+
+        if (!empty($this->name) && !empty($this->dob) && !empty($this->village_id)) {
+            $this->validateDuplicateRealtime();
+        }
+    }
+
+    public function isStepCompleted($s)
+    {
+        $kelasMap = [
+            'SD/MI' => ['Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5', 'Kelas 6'],
+            'SMP/MTs' => ['Kelas 7', 'Kelas 8', 'Kelas 9'],
+            'SMA/SMK/MA' => ['Kelas 10', 'Kelas 11', 'Kelas 12'],
+            'Paket A' => ['Kelas 5', 'Kelas 6'],
+            'Paket B' => ['Kelas 7', 'Kelas 8', 'Kelas 9'],
+            'Paket C' => ['Kelas 10', 'Kelas 11', 'Kelas 12'],
+            'PAUD/ TK' => ['PAUD/ TK'],
+        ];
+
+        if ($s == 1) {
+            $status = $this->profile['education_status'] ?? '';
+            if (empty($this->name) || empty($this->dob) || empty($this->gender) || empty($this->district_id) || empty($this->village_id) || empty($status)) {
+                return false;
+            }
+            if ($status === 'Bersekolah') {
+                $type = $this->profile['education_type'] ?? '';
+                if (empty($type)) return false;
+                if ($type === 'Formal') {
+                    if (empty($this->profile['formal_level']) || empty($this->profile['school_name'])) return false;
+                } elseif ($type === 'Pendidikan Kesetaraan') {
+                    if (empty($this->profile['equality_program'])) return false;
+                }
+            } elseif ($status === 'Belum pernah bersekolah') {
+                if (empty($this->profile['reason_never_school'])) return false;
+            } elseif ($status === 'Putus sekolah') {
+                $lastLevel = $this->profile['last_level'] ?? '';
+                $validClasses = $kelasMap[$lastLevel] ?? [];
+                $lastClass = $this->profile['last_class'] ?? '';
+                if (empty($lastLevel) || empty($lastClass) || !in_array($lastClass, $validClasses) || empty($this->profile['reason_dropout'])) {
+                    return false;
+                }
+            }
+            return true;
+        } elseif ($s == 2) {
+            $cr = $this->civil_rights ?? [];
+            $cp = $this->child_participation ?? [];
+            if (empty($cr['has_akta']) || empty($cr['id_card']) || empty($cr['importance_level']) || empty($cr['benefit']) || empty($cr['got_explanation'])) return false;
+            if (($cr['id_card'] === 'Tidak memiliki keduanya' || $cr['has_akta'] === 'Tidak') && empty($cr['reason_no_id'])) return false;
+            if ($cr['got_explanation'] === 'Ya' && empty($cr['who_explained'])) return false;
+            if (empty($cp['knows_forum_anak']) || empty($cp['active_in_org']) || empty($cp['opinion_opportunity']) || empty($cp['desired_media']) || empty($cp['priority_improvement']) || empty($cp['is_disabled']) || empty($cp['info_facility_used']) || empty($cp['info_needed']) || empty($cp['info_source'])) return false;
+            if ($cp['active_in_org'] === 'Ya' && (empty($cp['where_involved']) || empty($cp['org_field']) || empty($cp['org_name']))) return false;
+            if ($cp['is_disabled'] === 'Ya' && empty($cp['public_access_good'])) return false;
+            if (($cp['public_access_good'] ?? '') === 'Tidak' && empty($cp['facility_to_improve'])) return false;
+            if ($cp['info_facility_used'] !== 'Tidak ada satupun' && empty($cp['facility_condition'])) return false;
+            return true;
+        } elseif ($s == 3) {
+            $fe = $this->family_environment ?? [];
+            $em = $this->early_marriage_prevention ?? [];
+            $ps = $this->child_friendly_public_space ?? [];
+            if (empty($fe['lives_with']) || empty($fe['feel_comfortable']) || empty($fe['confide_to']) || empty($fe['parent_knowledge_needed'])) return false;
+            if (empty($em['ideal_marriage_age']) || empty($em['cause_child_marriage']) || empty($em['knows_2p'])) return false;
+            if ($em['knows_2p'] === 'Ya' && empty($em['involved_in_2p'])) return false;
+            if (($em['involved_in_2p'] ?? '') === 'Ya' && empty($em['activity_2p'])) return false;
+            if (empty($ps['is_play_space_friendly']) || empty($ps['play_space_condition']) || empty($ps['play_space_input']) || empty($ps['transport_to_school']) || empty($ps['has_crossing_officer']) || empty($ps['has_safe_sidewalk'])) return false;
+            return true;
+        } elseif ($s == 4) {
+            $hw = $this->health_and_welfare ?? [];
+            if (empty($hw['access_easy']) || empty($hw['main_issue']) || empty($hw['service_to_improve']) || empty($hw['clean_habit_reminded']) || empty($hw['smokes']) || empty($hw['study_support']) || empty($hw['leisure_support']) || empty($hw['worship_encouraged']) || empty($hw['opinion_encouraged']) || empty($hw['chores_encouraged'])) return false;
+            if (empty($hw['support_types']) || !is_array($hw['support_types']) || count($hw['support_types']) === 0) return false;
+            return true;
+        } elseif ($s == 5) {
+            $ec = $this->education_and_culture ?? [];
+            $sp = $this->special_protection ?? [];
+            if (empty($ec['comfortable_at_school']) || empty($ec['school_facility_to_improve']) || empty($ec['gadget_allowed']) || empty($ec['frequent_leisure_activity']) || empty($ec['gadget_main_usage']) || empty($ec['gov_activity_desired'])) return false;
+            if ($ec['gadget_allowed'] === 'Ya' && empty($ec['gadget_ownership'])) return false;
+            if ($ec['gadget_main_usage'] === 'Main game online' && (empty($ec['game_genres']) || !is_array($ec['game_genres']) || count($ec['game_genres']) === 0)) return false;
+            if (empty($sp['feel_safe']) || empty($sp['unsafe_place']) || empty($sp['has_gadget_rules']) || empty($sp['gadget_usage_duration']) || empty($sp['experienced_violence']) || empty($sp['current_situation']) || empty($sp['report_to'])) return false;
+            return true;
+        }
+        return false;
+    }
+
+    public function goToStep($targetStep)
+    {
+        $targetStep = (int) $targetStep;
+        if ($targetStep < 1 || $targetStep > $this->maxSteps || $targetStep === $this->step) {
+            return;
+        }
+
+        // Mundur ke belakang: SELALU IZINKAN
+        if ($targetStep < $this->step) {
+            $this->resetValidation();
+            $this->step = $targetStep;
+            session(['questionnaire_step' => $this->step]);
+            $this->dispatch('step-changed');
+            return;
+        }
+
+        // Maju ke depan: WAJIB validasi langkah saat ini terlebih dahulu!
+        $this->validateStep();
+
+        // Jika melompati langkah perantara, pastikan semua langkah sebelum targetStep sudah terisi!
+        for ($k = $this->step + 1; $k < $targetStep; $k++) {
+            if (!$this->isStepCompleted($k)) {
+                $this->dispatch('show-error', message: "Langkah {$k} belum diisi lengkap. Silakan lengkapi formulir secara berurutan.");
+                return;
+            }
+        }
+
+        $this->resetValidation();
+        $this->step = $targetStep;
+        session(['questionnaire_step' => $this->step]);
+        if ($this->step > $this->maxStepReached) {
+            $this->maxStepReached = $this->step;
+        }
+        $this->dispatch('step-changed');
+    }
+
+    public function validateStep()
+    {
+        $kelasMap = [
+            'SD/MI' => ['Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5', 'Kelas 6'],
+            'SMP/MTs' => ['Kelas 7', 'Kelas 8', 'Kelas 9'],
+            'SMA/SMK/MA' => ['Kelas 10', 'Kelas 11', 'Kelas 12'],
+            'Paket A' => ['Kelas 5', 'Kelas 6'],
+            'Paket B' => ['Kelas 7', 'Kelas 8', 'Kelas 9'],
+            'Paket C' => ['Kelas 10', 'Kelas 11', 'Kelas 12'],
+            'PAUD/ TK' => ['PAUD/ TK'],
+        ];
+
+        $messages = [
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'name.regex' => 'Nama lengkap hanya boleh berisi huruf (A-Z) dan spasi tanpa simbol atau angka.',
+            'name.min' => 'Nama lengkap minimal terdiri dari 2 karakter.',
+            'dob.required' => 'Tanggal lahir wajib diisi.',
+            'gender.required' => 'Jenis kelamin wajib dipilih.',
+            'district_id.required' => 'Kecamatan wajib dipilih.',
+            'village_id.required' => 'Desa/Kelurahan wajib dipilih.',
+            'profile.education_status.required' => 'Status pendidikan wajib dipilih.',
+            'profile.education_type.required' => 'Jenis pendidikan wajib dipilih.',
+            'profile.formal_level.required' => 'Jenjang pendidikan formal wajib dipilih.',
+            'profile.school_name.required' => 'Nama sekolah wajib diisi.',
+            'profile.equality_program.required' => 'Program pendidikan kesetaraan wajib dipilih.',
+            'profile.reason_never_school.required' => 'Alasan belum pernah bersekolah wajib dipilih.',
+            'profile.last_level.required' => 'Jenjang terakhir yang pernah ditempuh wajib dipilih.',
+            'profile.last_class.required' => 'Kelas terakhir yang pernah ditempuh wajib dipilih.',
+            'profile.reason_dropout.required' => 'Alasan berhenti sekolah wajib dipilih.',
+
+            // Step 2
+            'civil_rights.has_akta.required' => 'Kepemilikan akta kelahiran wajib dipilih.',
+            'civil_rights.id_card.required' => 'Kartu identitas anak wajib dipilih.',
+            'civil_rights.reason_no_id.required' => 'Alasan belum memiliki akta/KIA wajib dipilih.',
+            'civil_rights.importance_level.required' => 'Tingkat kepentingan akta & KIA wajib dipilih.',
+            'civil_rights.benefit.required' => 'Manfaat akta & KIA wajib dipilih.',
+            'civil_rights.got_explanation.required' => 'Pertanyaan penjelasan akta & KIA wajib dipilih.',
+            'civil_rights.who_explained.required' => 'Pihak yang pernah menjelaskan wajib dipilih.',
+            'child_participation.knows_forum_anak.required' => 'Pertanyaan Forum Anak wajib dipilih.',
+            'child_participation.active_in_org.required' => 'Keaktifan organisasi anak wajib dipilih.',
+            'child_participation.where_involved.required' => 'Lingkungan keterlibatan organisasi wajib dipilih.',
+            'child_participation.org_field.required' => 'Bidang organisasi wajib dipilih.',
+            'child_participation.org_name.required' => 'Nama organisasi wajib diisi.',
+            'child_participation.opinion_opportunity.required' => 'Kesempatan menyampaikan pendapat wajib dipilih.',
+            'child_participation.desired_media.required' => 'Media usulan ke pemerintah wajib dipilih.',
+            'child_participation.priority_improvement.required' => 'Prioritas perbaikan wajib dipilih.',
+            'child_participation.is_disabled.required' => 'Pertanyaan disabilitas wajib dipilih.',
+            'child_participation.public_access_good.required' => 'Penilaian pemanfaatan akses publik wajib dipilih.',
+            'child_participation.facility_to_improve.required' => 'Fasilitas yang perlu diperbaiki wajib dipilih.',
+            'child_participation.info_facility_used.required' => 'Fasilitas informasi yang dimanfaatkan wajib dipilih.',
+            'child_participation.facility_condition.required' => 'Kondisi sarana prasarana wajib dipilih.',
+            'child_participation.info_needed.required' => 'Informasi yang paling dibutuhkan wajib dipilih.',
+            'child_participation.info_source.required' => 'Sumber perolehan informasi wajib dipilih.',
+
+            // Step 3
+            'family_environment.lives_with.required' => 'Tempat tinggal saat ini wajib dipilih.',
+            'family_environment.feel_comfortable.required' => 'Rasa nyaman di keluarga wajib dipilih.',
+            'family_environment.confide_to.required' => 'Teman bercerita masalah wajib dipilih.',
+            'family_environment.parent_knowledge_needed.required' => 'Pengetahuan orang tua yang dibutuhkan wajib dipilih.',
+            'early_marriage_prevention.ideal_marriage_age.required' => 'Usia ideal menikah wajib dipilih.',
+            'early_marriage_prevention.cause_child_marriage.required' => 'Penyebab pernikahan usia anak wajib dipilih.',
+            'early_marriage_prevention.knows_2p.required' => 'Pertanyaan pelopor dan pelapor (2P) wajib dipilih.',
+            'early_marriage_prevention.involved_in_2p.required' => 'Keterlibatan sebagai 2P wajib dipilih.',
+            'early_marriage_prevention.activity_2p.required' => 'Bentuk kegiatan 2P wajib dipilih.',
+            'child_friendly_public_space.is_play_space_friendly.required' => 'Kelayakan ruang bermain wajib dipilih.',
+            'child_friendly_public_space.play_space_condition.required' => 'Kondisi ruang bermain wajib dipilih.',
+            'child_friendly_public_space.play_space_input.required' => 'Masukan ruang bermain wajib dipilih.',
+            'child_friendly_public_space.transport_to_school.required' => 'Transportasi ke sekolah wajib dipilih.',
+            'child_friendly_public_space.has_crossing_officer.required' => 'Fasilitas penyeberangan sekolah wajib dipilih.',
+            'child_friendly_public_space.has_safe_sidewalk.required' => 'Fasilitas trotoar pejalan kaki wajib dipilih.',
+
+            // Step 4
+            'health_and_welfare.access_easy.required' => 'Kemudahan akses layanan kesehatan wajib dipilih.',
+            'health_and_welfare.main_issue.required' => 'Isu kesehatan utama wajib dipilih.',
+            'health_and_welfare.service_to_improve.required' => 'Layanan yang perlu ditingkatkan wajib dipilih.',
+            'health_and_welfare.clean_habit_reminded.required' => 'Kebiasaan perilaku hidup bersih dan sehat wajib dipilih.',
+            'health_and_welfare.smokes.required' => 'Perilaku merokok wajib dipilih.',
+            'health_and_welfare.study_support.required' => 'Dukungan belajar wajib dipilih.',
+            'health_and_welfare.leisure_support.required' => 'Dukungan waktu luang/bakat wajib dipilih.',
+            'health_and_welfare.support_types.required' => 'Bentuk dukungan yang diterima wajib dipilih.',
+            'health_and_welfare.worship_encouraged.required' => 'Dorongan beribadah wajib dipilih.',
+            'health_and_welfare.opinion_encouraged.required' => 'Kesempatan bersuara urusan anak wajib dipilih.',
+            'health_and_welfare.chores_encouraged.required' => 'Membantu pekerjaan rumah wajib dipilih.',
+
+            // Step 5
+            'education_and_culture.comfortable_at_school.required' => 'Kenyamanan belajar di sekolah wajib dipilih.',
+            'education_and_culture.school_facility_to_improve.required' => 'Fasilitas sekolah yang perlu dibenahi wajib dipilih.',
+            'education_and_culture.gadget_allowed.required' => 'Izin penggunaan gadget wajib dipilih.',
+            'education_and_culture.gadget_ownership.required' => 'Kepemilikan gadget wajib dipilih.',
+            'education_and_culture.frequent_leisure_activity.required' => 'Aktivitas selain belajar wajib dipilih.',
+            'education_and_culture.gadget_main_usage.required' => 'Tujuan utama penggunaan gadget wajib dipilih.',
+            'education_and_culture.game_genres.required' => 'Jenis game online wajib dipilih.',
+            'education_and_culture.gov_activity_desired.required' => 'Kegiatan yang ingin difasilitasi pemkab wajib dipilih.',
+            'special_protection.feel_safe.required' => 'Rasa aman sehari-hari wajib dipilih.',
+            'special_protection.unsafe_place.required' => 'Lokasi paling tidak aman wajib dipilih.',
+            'special_protection.has_gadget_rules.required' => 'Aturan penggunaan gadget wajib dipilih.',
+            'special_protection.gadget_usage_duration.required' => 'Durasi penggunaan gadget wajib dipilih.',
+            'special_protection.experienced_violence.required' => 'Pengalaman perlakuan kekerasan/bullying wajib dipilih.',
+            'special_protection.current_situation.required' => 'Situasi yang dialami saat ini wajib dipilih.',
+            'special_protection.report_to.required' => 'Tujuan pelaporan pertolongan wajib dipilih.',
+        ];
+
         try {
             $rules = [];
-            $messages = [
-                'required' => 'Kolom ini wajib diisi.',
-                'date' => 'Format tanggal tidak valid.',
-                'name.required' => 'Nama lengkap wajib diisi.',
-                'dob.required' => 'Tanggal lahir wajib diisi.',
-                'gender.required' => 'Jenis kelamin wajib dipilih.',
-                'district_id.required' => 'Kecamatan wajib dipilih.',
-                'village_id.required' => 'Desa/Kelurahan wajib dipilih.',
-                'profile.education_status.required' => 'Status pendidikan wajib dipilih.',
-                'profile.education_type.required' => 'Jenis pendidikan wajib dipilih.',
-                'profile.formal_level.required' => 'Jenjang wajib dipilih.',
-                'profile.equality_program.required' => 'Program kesetaraan wajib dipilih.',
-                'profile.reason_never_school.required' => 'Alasan wajib dipilih.',
-                'profile.last_level.required' => 'Jenjang terakhir wajib dipilih.',
-                'profile.last_class.required' => 'Kelas terakhir wajib dipilih.',
-                'profile.reason_dropout.required' => 'Alasan berhenti sekolah wajib dipilih.',
-                'civil_rights.has_akta.required' => 'Status akta wajib dipilih.',
-                'civil_rights.id_card.required' => 'Kartu identitas wajib dipilih.',
-                'civil_rights.reason_no_id.required' => 'Alasan wajib dipilih.',
-                'family_environment.lives_with.required' => 'Tempat tinggal wajib dipilih.',
-                'health_and_welfare.main_issue.required' => 'Isu kesehatan wajib dipilih.',
-                'special_protection.unsafe_place.required' => 'Tempat tidak aman wajib dipilih.',
-            ];
 
             if ($this->step == 1) {
                 $rules = [
-                    'name' => 'required',
+                    'name' => ['required', 'regex:/^[a-zA-Z\s]+$/', 'min:2'],
                     'dob' => 'required|date',
                     'gender' => 'required',
                     'district_id' => 'required',
@@ -110,6 +599,7 @@ class QuestionnaireForm extends Component
                     $type = $this->profile['education_type'] ?? '';
                     if ($type === 'Formal') {
                         $rules['profile.formal_level'] = 'required';
+                        $rules['profile.school_name'] = 'required';
                     } elseif ($type === 'Pendidikan Kesetaraan') {
                         $rules['profile.equality_program'] = 'required';
                     }
@@ -117,40 +607,195 @@ class QuestionnaireForm extends Component
                     $rules['profile.reason_never_school'] = 'required';
                 } elseif ($status === 'Putus sekolah') {
                     $rules['profile.last_level'] = 'required';
-                    $rules['profile.last_class'] = 'required';
                     $rules['profile.reason_dropout'] = 'required';
+
+                    $lastLevel = $this->profile['last_level'] ?? '';
+                    $validClasses = $kelasMap[$lastLevel] ?? [];
+                    $lastClass = $this->profile['last_class'] ?? '';
+
+                    // STRICT CHECK: Jika last_class kosong atau tidak cocok dengan last_level, reset dan wajibkan!
+                    if (empty($lastClass) || !in_array($lastClass, $validClasses)) {
+                        $this->profile['last_class'] = '';
+                        $rules['profile.last_class'] = 'required';
+                    } else {
+                        $rules['profile.last_class'] = 'required';
+                    }
                 }
             } elseif ($this->step == 2) {
                 $rules = [
                     'civil_rights.has_akta' => 'required',
                     'civil_rights.id_card' => 'required',
+                    'civil_rights.importance_level' => 'required',
+                    'civil_rights.benefit' => 'required',
+                    'civil_rights.got_explanation' => 'required',
+                    'child_participation.knows_forum_anak' => 'required',
+                    'child_participation.active_in_org' => 'required',
+                    'child_participation.opinion_opportunity' => 'required',
+                    'child_participation.desired_media' => 'required',
+                    'child_participation.priority_improvement' => 'required',
+                    'child_participation.is_disabled' => 'required',
+                    'child_participation.info_facility_used' => 'required',
+                    'child_participation.info_needed' => 'required',
+                    'child_participation.info_source' => 'required',
                 ];
-                if (($this->civil_rights['id_card'] ?? '') === 'Tidak memiliki keduanya') {
+
+                if (($this->civil_rights['id_card'] ?? '') === 'Tidak memiliki keduanya' || ($this->civil_rights['has_akta'] ?? '') === 'Tidak') {
                     $rules['civil_rights.reason_no_id'] = 'required';
+                }
+                if (($this->civil_rights['got_explanation'] ?? '') === 'Ya') {
+                    $rules['civil_rights.who_explained'] = 'required';
+                }
+                if (($this->child_participation['active_in_org'] ?? '') === 'Ya') {
+                    $rules['child_participation.where_involved'] = 'required';
+                    $rules['child_participation.org_field'] = 'required';
+                    $rules['child_participation.org_name'] = 'required';
+                }
+                if (($this->child_participation['is_disabled'] ?? '') === 'Ya') {
+                    $rules['child_participation.public_access_good'] = 'required';
+                    if (($this->child_participation['public_access_good'] ?? '') === 'Tidak') {
+                        $rules['child_participation.facility_to_improve'] = 'required';
+                    }
+                }
+                if (!empty($this->child_participation['info_facility_used']) && $this->child_participation['info_facility_used'] !== 'Tidak ada satupun') {
+                    $rules['child_participation.facility_condition'] = 'required';
                 }
             } elseif ($this->step == 3) {
                 $rules = [
                     'family_environment.lives_with' => 'required',
+                    'family_environment.feel_comfortable' => 'required',
+                    'family_environment.confide_to' => 'required',
+                    'family_environment.parent_knowledge_needed' => 'required',
+                    'early_marriage_prevention.ideal_marriage_age' => 'required',
+                    'early_marriage_prevention.cause_child_marriage' => 'required',
+                    'early_marriage_prevention.knows_2p' => 'required',
+                    'child_friendly_public_space.is_play_space_friendly' => 'required',
+                    'child_friendly_public_space.play_space_condition' => 'required',
+                    'child_friendly_public_space.play_space_input' => 'required',
+                    'child_friendly_public_space.transport_to_school' => 'required',
+                    'child_friendly_public_space.has_crossing_officer' => 'required',
+                    'child_friendly_public_space.has_safe_sidewalk' => 'required',
                 ];
+
+                if (($this->early_marriage_prevention['knows_2p'] ?? '') === 'Ya') {
+                    $rules['early_marriage_prevention.involved_in_2p'] = 'required';
+                    if (($this->early_marriage_prevention['involved_in_2p'] ?? '') === 'Ya') {
+                        $rules['early_marriage_prevention.activity_2p'] = 'required';
+                    }
+                }
             } elseif ($this->step == 4) {
                 $rules = [
+                    'health_and_welfare.access_easy' => 'required',
                     'health_and_welfare.main_issue' => 'required',
+                    'health_and_welfare.service_to_improve' => 'required',
+                    'health_and_welfare.clean_habit_reminded' => 'required',
+                    'health_and_welfare.smokes' => 'required',
+                    'health_and_welfare.study_support' => 'required',
+                    'health_and_welfare.leisure_support' => 'required',
+                    'health_and_welfare.support_types' => 'required|array|min:1',
+                    'health_and_welfare.worship_encouraged' => 'required',
+                    'health_and_welfare.opinion_encouraged' => 'required',
+                    'health_and_welfare.chores_encouraged' => 'required',
                 ];
             } elseif ($this->step == 5) {
                 $rules = [
+                    'education_and_culture.comfortable_at_school' => 'required',
+                    'education_and_culture.school_facility_to_improve' => 'required',
+                    'education_and_culture.gadget_allowed' => 'required',
+                    'education_and_culture.frequent_leisure_activity' => 'required',
+                    'education_and_culture.gadget_main_usage' => 'required',
+                    'education_and_culture.gov_activity_desired' => 'required',
+                    'special_protection.feel_safe' => 'required',
                     'special_protection.unsafe_place' => 'required',
+                    'special_protection.has_gadget_rules' => 'required',
+                    'special_protection.gadget_usage_duration' => 'required',
+                    'special_protection.experienced_violence' => 'required',
+                    'special_protection.current_situation' => 'required',
+                    'special_protection.report_to' => 'required',
                 ];
+
+                if (($this->education_and_culture['gadget_allowed'] ?? '') === 'Ya') {
+                    $rules['education_and_culture.gadget_ownership'] = 'required';
+                }
+                if (($this->education_and_culture['gadget_main_usage'] ?? '') === 'Main game online') {
+                    $rules['education_and_culture.game_genres'] = 'required|array|min:1';
+                }
             }
 
             if (!empty($rules)) {
                 $this->validate($rules, $messages);
             }
+
+            // CEK DUPLIKASI KETAT DI LANGKAH 1
+            if ($this->step == 1 && $this->checkDuplicateRespondent()) {
+                $this->addError('village_id', 'Data anak dengan nama, tanggal lahir, dan wilayah ini sudah pernah didaftarkan sebelumnya.');
+                $this->addError('name', 'Nama anak ini sudah terdaftar.');
+
+                $villageName = Village::find($this->village_id)?->name ?? 'Desa terpilih';
+                $districtName = District::find($this->district_id)?->name ?? 'Kecamatan terpilih';
+                $formattedDob = !empty($this->dob) ? \Carbon\Carbon::parse($this->dob)->translatedFormat('d F Y') : '-';
+
+                $this->dispatch('show-duplicate-error', [
+                    'name' => $this->name,
+                    'dob' => $formattedDob,
+                    'location' => "{$villageName}, Kec. {$districtName}",
+                    'message' => "Data anak atas nama {$this->name} (Lahir: {$formattedDob}) di {$villageName}, Kec. {$districtName} sudah pernah mengisi kuesioner ini sebelumnya. Setiap anak hanya dapat mengisi 1 kali."
+                ]);
+
+                throw ValidationException::withMessages([
+                    'village_id' => 'Data anak dengan nama, tanggal lahir, dan wilayah ini sudah pernah mengisi kuesioner.',
+                ]);
+            }
             
             return true;
 
         } catch (ValidationException $e) {
-            $this->dispatch('show-error', message: 'Terdapat isian wajib yang belum Anda lengkapi. Silakan periksa kembali tanda merah pada form.');
+            $this->setErrorBag($e->validator->getMessageBag());
+            $this->dispatch('show-error', message: 'Terdapat isian wajib yang belum Anda pilih atau lengkapi pada halaman ini. Silakan periksa tanda merah.');
             throw $e;
+        }
+    }
+
+    public function checkDuplicateRespondent()
+    {
+        if (empty($this->name) || empty($this->dob) || empty($this->village_id)) {
+            return false;
+        }
+
+        $cleanName = strtolower(trim(preg_replace('/\s+/', ' ', $this->name)));
+        $cleanDob = trim($this->dob);
+        $villageId = $this->village_id;
+
+        // 1. Cek berdasarkan session_hash (nama + tanggal lahir + desa yang sama)
+        $uniqueHash = hash('sha256', $cleanName . '|' . $cleanDob . '|' . $villageId);
+        if (Respondent::where('session_hash', $uniqueHash)->exists()) {
+            return true;
+        }
+
+        // 2. Cek kecocokan nama, tanggal lahir, dan desa/kelurahan yang sama persis
+        $existsInVillage = Respondent::whereRaw('LOWER(TRIM(name)) = ?', [$cleanName])
+            ->where('dob', $cleanDob)
+            ->where('village_id', $villageId)
+            ->exists();
+
+        return (bool) $existsInVillage;
+    }
+
+    public function validateDuplicateRealtime()
+    {
+        if ($this->checkDuplicateRespondent()) {
+            $this->addError('village_id', 'Data anak dengan nama, tanggal lahir, dan wilayah ini sudah pernah mengisi kuesioner.');
+            $this->addError('name', 'Nama anak ini sudah terdaftar.');
+
+            $villageName = Village::find($this->village_id)?->name ?? 'Desa terpilih';
+            $districtName = District::find($this->district_id)?->name ?? 'Kecamatan terpilih';
+            $formattedDob = !empty($this->dob) ? \Carbon\Carbon::parse($this->dob)->translatedFormat('d F Y') : '-';
+
+            $this->dispatch('show-duplicate-error', [
+                'name' => $this->name,
+                'dob' => $formattedDob,
+                'location' => "{$villageName}, Kec. {$districtName}",
+                'message' => "Data anak atas nama {$this->name} (Lahir: {$formattedDob}) di {$villageName}, Kec. {$districtName} sudah pernah mengisi kuesioner ini sebelumnya. Setiap anak hanya dapat mengisi 1 kali."
+            ]);
         }
     }
 
@@ -172,13 +817,20 @@ class QuestionnaireForm extends Component
             }
 
             $respondent = Respondent::create([
-                'name'         => $this->name,
-                'dob'          => $this->dob,
-                'gender'       => $this->gender,
-                'district_id'  => $this->district_id,
-                'village_id'   => $this->village_id,
-                'age'          => $this->age,
-                'session_hash' => $uniqueHash,
+                'name'                => $this->name,
+                'dob'                 => $this->dob,
+                'gender'              => $this->gender,
+                'district_id'         => $this->district_id,
+                'village_id'          => $this->village_id,
+                'education_status'    => $this->profile['education_status'] ?? '',
+                'education_type'      => $this->profile['education_type'] ?? null,
+                'formal_level'        => $this->profile['formal_level'] ?? null,
+                'non_formal_level'    => $this->profile['equality_program'] ?? null,
+                'reason_never_school' => $this->profile['reason_never_school'] ?? null,
+                'last_level'          => $this->profile['last_level'] ?? null,
+                'last_grade'          => $this->profile['last_class'] ?? null,
+                'reason_dropout'      => $this->profile['reason_dropout'] ?? null,
+                'session_hash'        => $uniqueHash,
             ]);
 
             $this->education_and_culture['profile_status'] = $this->profile;
@@ -198,15 +850,81 @@ class QuestionnaireForm extends Component
             session()->flash('success', 'Terima kasih! Aspirasimu berhasil disimpan dan akan menjadi bahan evaluasi pembangunan daerah.');
             
             $this->reset();
-            $this->step = 1;
+        session()->forget('questionnaire_form_data');
+            $this->isSubmitted = true;
+            $this->dispatch('form-submitted');
+            $this->dispatch('step-changed');
+        }
+    }
+
+    public function saveFormDataToSession()
+    {
+        session(['questionnaire_form_data' => [
+            'name' => $this->name,
+            'dob' => $this->dob,
+            'gender' => $this->gender,
+            'district_id' => $this->district_id,
+            'village_id' => $this->village_id,
+            'profile' => $this->profile,
+            'civil_rights' => $this->civil_rights,
+            'child_participation' => $this->child_participation,
+            'family_environment' => $this->family_environment,
+            'early_marriage_prevention' => $this->early_marriage_prevention,
+            'child_friendly_public_space' => $this->child_friendly_public_space,
+            'health_and_welfare' => $this->health_and_welfare,
+            'education_and_culture' => $this->education_and_culture,
+            'special_protection' => $this->special_protection,
+        ]]);
+    }
+
+    public function cleanFilledErrors()
+    {
+        $errorBag = $this->getErrorBag();
+        if ($errorBag->isEmpty()) {
+            return;
+        }
+
+        // Field data diri primitif
+        foreach (['name', 'dob', 'gender', 'district_id', 'village_id'] as $f) {
+            if (!empty($this->{$f})) {
+                $errorBag->forget($f);
+            }
+        }
+
+        // Seluruh array pertanyaan kuesioner
+        $arrayProps = [
+            'profile', 'civil_rights', 'child_participation',
+            'family_environment', 'early_marriage_prevention', 'child_friendly_public_space',
+            'health_and_welfare', 'education_and_culture', 'special_protection'
+        ];
+
+        foreach ($arrayProps as $prop) {
+            if (is_array($this->{$prop})) {
+                foreach ($this->{$prop} as $k => $val) {
+                    if (!empty($val)) {
+                        $errorBag->forget("{$prop}.{$k}");
+                        $errorBag->forget("{$prop}.{$k}.*");
+                    }
+                }
+            }
         }
     }
 
     public function render()
     {
+        $this->cleanFilledErrors();
+        $stepTitles = [
+            1 => 'Profil Responden',
+            2 => 'I. Hak Sipil dan Kebebasan',
+            3 => 'II. Lingkungan Keluarga & Pengasuhan',
+            4 => 'III. Kesehatan & Kesejahteraan',
+            5 => 'IV. Pendidikan & V. Perlindungan Khusus',
+        ];
+
         return view('livewire.questionnaire-form', [
             'districts' => District::orderBy('name')->get(),
             'villages' => $this->district_id ? Village::where('district_id', $this->district_id)->orderBy('name')->get() : [],
+            'stepTitles' => $stepTitles,
         ])->layout('components.layouts.app');
     }
 }

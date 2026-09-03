@@ -25,7 +25,7 @@ class SettingController extends Controller
                         'show_contact' => SiteSetting::get('show_contact', true),
             'show_fokus' => SiteSetting::get('show_fokus', true),
             'show_latar_belakang' => SiteSetting::get('show_latar_belakang', true),
-            'show_alur' => SiteSetting::get('show_alur', true),
+            'show_alur' => SiteSetting::get('show_alur', false),
                                     'footer_text' => SiteSetting::get('footer_text'),
             
             'fokus_01_title' => SiteSetting::get('fokus_01_title', 'Pemenuhan Hak Anak'),
@@ -34,7 +34,7 @@ class SettingController extends Controller
             'fokus_02_desc' => SiteSetting::get('fokus_02_desc', 'Menjaring masukan secara langsung terkait isu kesehatan anak, pola asuh, dan keamanan ruang publik.'),
             
             'latar_belakang_title' => SiteSetting::get('latar_belakang_title', 'Latar Belakang Penjaringan'),
-            'latar_belakang_1' => SiteSetting::get('latar_belakang_1', 'Pentingnya mendengar langsung suara dan partisipasi anak-anak dari 25 kecamatan.'),
+            'latar_belakang_1' => SiteSetting::get('latar_belakang_1', 'Pentingnya mendengar langsung suara dan partisipasi anak-anak dari 22 kecamatan.'),
             'latar_belakang_2' => SiteSetting::get('latar_belakang_2', 'Mengidentifikasi kendala nyata terkait akses pendidikan dan kurangnya ruang bermain yang aman.'),
             'latar_belakang_3' => SiteSetting::get('latar_belakang_3', 'Mengevaluasi jangkauan program hak perlindungan sipil dan pencegahan kekerasan pada anak.'),
             

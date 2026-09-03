@@ -17,6 +17,14 @@ class AspirationController extends Controller
             $query->whereHas('respondent', fn($q) => $q->where('name', 'like', '%' . $request->search . '%'));
         }
 
+        if ($request->filled('district_id')) {
+            $query->whereHas('respondent', fn($q) => $q->where('district_id', $request->district_id));
+        }
+
+        if ($request->filled('has_akta')) {
+            $query->where('civil_rights->has_akta', $request->has_akta);
+        }
+
         $aspirations = $query->latest()->paginate(20)->withQueryString();
         $districts = District::orderBy('name')->get();
 
@@ -26,7 +34,8 @@ class AspirationController extends Controller
     public function show(Aspiration $aspiration)
     {
         $aspiration->load('respondent.district', 'respondent.village');
-        return view('admin.aspirations.show', compact('aspiration'));
+        $respondent = $aspiration->respondent;
+        return view('admin.aspirations.show', compact('aspiration', 'respondent'));
     }
 
     public function destroy(Aspiration $aspiration)

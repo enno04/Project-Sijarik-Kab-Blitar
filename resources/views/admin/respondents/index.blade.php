@@ -1,77 +1,120 @@
 <x-admin-layout title="Data Responden">
-    <div class="mb-5 flex items-center justify-between">
+    <div class="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <h2 class="text-lg font-semibold text-gray-900">Data Responden</h2>
-            <p class="text-sm text-gray-500">Total {{ $respondents->total() }} responden terdaftar</p>
+            <h2 class="text-xl font-bold font-serif text-[#1C1917]">Data Responden</h2>
+            <p class="text-xs sm:text-sm text-gray-500 font-normal mt-1 leading-relaxed">Daftar profil demografi seluruh anak yang telah mengisi kuesioner</p>
+        </div>
+        <div class="px-3 py-1 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-mono font-bold text-[#1E715B]">
+            Total: {{ $respondents->total() }} Responden Terdaftar
         </div>
     </div>
 
-    
-
-    {{-- Filter --}}
-    <form method="GET" class="mb-5 flex flex-wrap gap-3">
-        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama..."
-            class="rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm focus:outline-none focus:border-gray-900 w-48">
-        <select name="district_id" class="rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm focus:outline-none focus:border-gray-900">
+    {{-- Filter Profil Demografi --}}
+    <form method="GET" class="mb-5 flex flex-wrap items-center gap-3">
+        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama responden..."
+            class="rounded-xl border border-gray-200 bg-white px-4 py-2 text-xs focus:outline-none focus:border-[#1E715B] w-52 sm:w-60 shadow-xs">
+        
+        <select name="district_id" class="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs focus:outline-none focus:border-[#1E715B] shadow-xs">
             <option value="">Semua Kecamatan</option>
             @foreach($districts as $d)
             <option value="{{ $d->id }}" {{ request('district_id') == $d->id ? 'selected' : '' }}>{{ $d->name }}</option>
             @endforeach
         </select>
-        <select name="education_status" class="rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm focus:outline-none focus:border-gray-900">
-            <option value="">Semua Status</option>
+
+        <select name="education_status" class="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs focus:outline-none focus:border-[#1E715B] shadow-xs">
+            <option value="">Semua Status Sekolah</option>
             <option value="Bersekolah" {{ request('education_status') == 'Bersekolah' ? 'selected' : '' }}>Bersekolah</option>
-            <option value="Putus Sekolah" {{ request('education_status') == 'Putus Sekolah' ? 'selected' : '' }}>Putus Sekolah</option>
+            <option value="Putus sekolah" {{ request('education_status') == 'Putus sekolah' ? 'selected' : '' }}>Putus Sekolah</option>
             <option value="Belum pernah bersekolah" {{ request('education_status') == 'Belum pernah bersekolah' ? 'selected' : '' }}>Belum Pernah</option>
         </select>
-        <button type="submit" class="rounded-xl bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 transition">Cari</button>
-        @if(request()->anyFilled(['search','district_id','education_status']))
-        <a href="{{ route('admin.respondents.index') }}" class="rounded-xl border border-gray-200 px-4 py-2 text-sm text-gray-600 hover:bg-gray-50 transition">Reset</a>
+
+        <button type="submit" class="rounded-xl bg-[#1E715B] hover:bg-[#165b49] px-4 py-2 text-xs font-bold text-white shadow-xs transition cursor-pointer">
+            Filter Data
+        </button>
+
+        @if(request()->anyFilled(['search', 'district_id', 'education_status']))
+        <a href="{{ route('admin.respondents.index') }}" class="rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs text-gray-600 hover:bg-gray-50 transition">
+            Reset
+        </a>
         @endif
     </form>
 
-    {{-- Table --}}
-    <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+    {{-- Table Khusus Profil Demografi --}}
+    <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-xs">
         <div class="overflow-x-auto">
-        <table class="w-full text-sm whitespace-nowrap">
-            <thead class="bg-gray-50 border-b border-gray-100">
-                <tr>
-                    <th class="px-5 py-3 text-left font-semibold text-gray-600">No</th>
-                    <th class="px-5 py-3 text-left font-semibold text-gray-600">Nama</th>
-                    <th class="px-5 py-3 text-left font-semibold text-gray-600">Kecamatan</th>
-                    <th class="px-5 py-3 text-left font-semibold text-gray-600">Status Pendidikan</th>
-                    <th class="px-5 py-3 text-left font-semibold text-gray-600">Tanggal</th>
-                    <th class="px-5 py-3 text-left font-semibold text-gray-600">Aksi</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-50">
-                @forelse($respondents as $r)
-                <tr class="hover:bg-gray-50 transition">
-                    <td class="px-5 py-3 text-gray-400">{{ $respondents->firstItem() + $loop->index }}</td>
-                    <td class="px-5 py-3 font-medium text-gray-900">{{ $r->name }}</td>
-                    <td class="px-5 py-3 text-gray-600">{{ $r->district->name ?? '-' }}</td>
-                    <td class="px-5 py-3">
-                        <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium
-                            {{ $r->education_status === 'Bersekolah' ? 'bg-green-50 text-green-700' : ($r->education_status === 'Putus Sekolah' ? 'bg-red-50 text-red-700' : 'bg-gray-100 text-gray-600') }}">
-                            {{ $r->education_status }}
-                        </span>
-                    </td>
-                    <td class="px-5 py-3 text-gray-400">{{ $r->created_at->format('d M Y') }}</td>
-                    <td class="px-5 py-3">
-                        <a href="{{ route('admin.respondents.show', $r) }}" class="text-sm text-gray-600 hover:text-gray-900 underline">Detail</a>
-                    </td>
-                </tr>
-                @empty
-                <tr>
-                    <td colspan="6" class="px-5 py-16 text-center text-gray-400">
-                        <p class="text-sm">Belum ada data responden</p>
-                    </td>
-                </tr>
-                @endforelse
-            </tbody>
-        </table>
+            <table class="w-full text-xs text-left border-collapse">
+                <thead class="bg-[#FDFCF8] border-b border-gray-200 font-mono text-gray-500 uppercase">
+                    <tr>
+                        <th class="px-4 py-3.5 w-12 text-center">No</th>
+                        <th class="px-4 py-3.5 font-bold text-gray-800">Nama Lengkap</th>
+                        <th class="px-4 py-3.5 font-bold text-gray-800">Usia & Gender</th>
+                        <th class="px-4 py-3.5 font-bold text-gray-800">Wilayah</th>
+                        <th class="px-4 py-3.5 font-bold text-gray-800">Status Pendidikan</th>
+                        <th class="px-4 py-3.5 font-bold text-gray-800">Jenjang / Jalur</th>
+                        <th class="px-4 py-3.5 font-bold text-gray-800">Tanggal Terdaftar</th>
+                        <th class="px-4 py-3.5 text-center font-bold text-gray-800 w-28">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @forelse($respondents as $r)
+                    @php
+                        $age = !empty($r->dob) ? \Carbon\Carbon::parse($r->dob)->age : null;
+                    @endphp
+                    <tr class="hover:bg-[#FDFCF8] transition-colors">
+                        <td class="px-4 py-3 text-center text-gray-400 font-mono">{{ $respondents->firstItem() + $loop->index }}</td>
+                        <td class="px-4 py-3 font-bold text-gray-900 text-sm">
+                            {{ $r->name }}
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="font-medium text-gray-800">{{ $age ? $age . ' Tahun' : '-' }}</div>
+                            <div class="text-[11px] text-gray-500 font-mono">
+                                {{ $r->gender ?? '-' }} &bull; {{ !empty($r->dob) ? \Carbon\Carbon::parse($r->dob)->format('d/m/Y') : '-' }}
+                            </div>
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="font-medium text-gray-800">{{ $r->village->name ?? '-' }}</div>
+                            <div class="text-[11px] text-gray-500 font-mono">Kec. {{ $r->district->name ?? '-' }}</div>
+                        </td>
+                        <td class="px-4 py-3">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold border
+                                {{ $r->education_status === 'Bersekolah' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : ($r->education_status === 'Putus sekolah' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-gray-100 text-gray-700 border-gray-200') }}">
+                                {{ $r->education_status }}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="font-medium text-gray-800">{{ $r->formal_level ?? $r->non_formal_level ?? '-' }}</div>
+                            <div class="text-[11px] text-gray-500 font-mono">{{ $r->education_type ?? '-' }}</div>
+                        </td>
+                        <td class="px-4 py-3 text-gray-500 font-mono text-[11px] whitespace-nowrap">
+                            {{ $r->created_at->translatedFormat('d M Y') }}
+                        </td>
+                        <td class="px-4 py-3 text-center whitespace-nowrap">
+                            <div class="flex items-center justify-center gap-2">
+                                <a href="{{ route('admin.respondents.show', $r) }}" 
+                                   class="px-2.5 py-1 bg-white hover:bg-gray-100 border border-gray-200 rounded-lg text-gray-700 font-bold text-[11px] transition shadow-2xs">
+                                    Detail
+                                </a>
+                                <form action="{{ route('admin.respondents.destroy', $r) }}" method="POST" onsubmit="return confirm('Hapus data responden ini? Tindakan ini juga akan menghapus aspirasi terkait.');" class="inline">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="p-1 text-gray-400 hover:text-rose-600 transition" title="Hapus">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="8" class="px-6 py-16 text-center text-gray-400">
+                            <svg class="w-10 h-10 mx-auto text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                            <p class="text-xs font-mono">Belum ada data responden yang terdaftar</p>
+                        </td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
-    </div>
-
     <div class="mt-4">{{ $respondents->links() }}</div>
 </x-admin-layout>

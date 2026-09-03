@@ -1,64 +1,203 @@
 <div class="w-full min-h-screen flex flex-col">
+    <script>
+    window.clearErrorBadge = function(event) {
+        const input = event.target;
+        if (!input) return;
+
+        // Jika text input/date/textarea, hanya bersihkan jika nilainya tidak kosong
+        if ((input.type === 'text' || input.type === 'date' || input.tagName === 'TEXTAREA') && input.value.trim() === '') {
+            return;
+        }
+        // Jika select dropdown, hanya bersihkan jika opsi yang dipilih bukan kosong
+        if (input.tagName === 'SELECT' && input.value === '') {
+            return;
+        }
+
+        // Hapus border merah langsung dari input/select itu sendiri
+        input.classList.remove('border-red-500', 'border-red-300');
+
+        // Cari container pertanyaan terdekat yang memiliki styling error merah
+        let container = input.closest('.p-3, .pt-6, .p-3\\.5, .p-4, .p-2, label, div');
+        while (container && container !== document.body && container.tagName !== 'FORM') {
+            const hasRedBorder = container.classList.contains('border-red-300') || 
+                                 container.classList.contains('border-red-500') || 
+                                 container.classList.contains('border-red-400') || 
+                                 container.classList.contains('bg-rose-50/50');
+            const errorSpans = container.querySelectorAll('.text-red-500');
+
+            if (hasRedBorder || errorSpans.length > 0) {
+                // Hapus kelas merah pada container
+                container.classList.remove('bg-rose-50/50', 'border-red-300', 'border-red-500', 'border-red-400');
+                
+                // Hapus kelas merah pada semua elemen di dalam container
+                container.querySelectorAll('.border-red-500, .border-red-300, .border-red-400').forEach(el => {
+                    el.classList.remove('border-red-500', 'border-red-300', 'border-red-400');
+                });
+
+                // Sembunyikan pesan error teks merah seketika
+                errorSpans.forEach(el => {
+                    el.style.display = 'none';
+                    el.setAttribute('data-cleared', 'true');
+                });
+                break;
+            }
+            container = container.parentElement;
+        }
+
+        // Cek apakah masih ada isian bertanda merah yang tersisa di halaman aktif
+        setTimeout(() => {
+            const activeStep = document.querySelector('div[x-show*="step === 1"]:not([style*="display: none"]), div[x-show*="step === 2"]:not([style*="display: none"]), div[x-show*="step === 3"]:not([style*="display: none"]), div[x-show*="step === 4"]:not([style*="display: none"]), div[x-show*="step === 5"]:not([style*="display: none"])') || document.querySelector('form');
+
+            if (activeStep) {
+                const remainingErrors = activeStep.querySelectorAll('.text-red-500:not([style*="display: none"]):not([data-cleared="true"])');
+                if (remainingErrors.length === 0) {
+                    document.querySelectorAll('.step-error-banner, .nav-error-banner').forEach(b => {
+                        b.style.display = 'none';
+                    });
+                }
+            }
+        }, 30);
+    };
+
+    // Pasang capturing event listener agar menangkap interaksi secara instan tanpa hambatan
+    document.addEventListener('change', function(e) {
+        if (e.target && e.target.closest('form')) {
+            window.clearErrorBadge(e);
+        }
+    }, true);
+
+    document.addEventListener('input', function(e) {
+        if (e.target && e.target.closest('form')) {
+            window.clearErrorBadge(e);
+        }
+    }, true);
+</script>
     <!-- Top Nav -->
     <nav class="w-full bg-white/95 backdrop-blur-md border-b border-[#EAE5D9] sticky top-0 z-50 shadow-sm">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex justify-between items-center">
             <div class="flex items-center gap-2 sm:gap-3">
-                <img src="{{ asset('logos/bappeda.png') }}" alt="Bappeda" class="h-8 sm:h-9 w-auto object-contain">
-                <div class="h-6 w-px bg-[#D4CFC6] mx-0.5"></div>
+                <img src="{{ asset('logos/bappeda.png') }}" alt="Bappeda" class="h-7 sm:h-9 w-auto object-contain">
+                <div class="h-5 sm:h-6 w-px bg-[#D4CFC6] mx-0.5"></div>
                 <div class="flex flex-col">
-                    <span class="font-bold font-serif text-sm sm:text-base tracking-tight text-[#1C1917] leading-none">SI JARIK</span>
+                    <span class="font-bold font-serif text-xs sm:text-base tracking-tight text-[#1C1917] leading-none">SI JARIK</span>
                     <span class="text-[9px] sm:text-[10px] text-gray-500 font-sans leading-tight mt-0.5 hidden sm:block">Kuesioner Aspirasi</span>
                 </div>
+
             </div>
-            <a href="/" class="text-xs font-bold text-[#1C1917] hover:text-[#1E715B] transition-colors flex items-center gap-2 px-3 py-2 rounded-xl border border-[#EAE5D9] bg-[#FDFCF8] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
-                Kembali
+            <a href="/" onclick="confirmLeavePage(event)" class="group text-xs font-bold text-[#1C1917] hover:text-[#1E715B] transition-all flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-sm border-2 border-[#1C1917] bg-[#FDFCF8] shadow-[2px_2px_0px_0px_#1C1917] hover:shadow-[3px_3px_0px_0px_#1C1917] hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none duration-150 cursor-pointer shrink-0">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="group-hover:-translate-x-0.5 transition-transform duration-150"><path d="m15 18-6-6 6-6"/></svg>
+                <span class="hidden sm:inline">Kembali ke Halaman</span>
+                <span class="sm:hidden">Kembali</span>
             </a>
         </div>
+        @if(!$isSubmitted && !session()->has('success'))
         <!-- Progress Bar -->
         <div class="w-full h-1 bg-[#EAE5D9]">
-            <div class="h-full bg-[#1E715B] transition-all duration-500 ease-out" :style="'width: ' + ($wire.step / 5) * 100 + '%'"></div>
+            <div class="h-full bg-[#1E715B] transition-all duration-300 ease-out" style="width: {{ ($step / $maxSteps) * 100 }}%;" :style="'width: ' + (step / {{ $maxSteps }}) * 100 + '%'"></div>
         </div>
+        @endif
     </nav>
 
-    <main class="w-full max-w-4xl mx-auto px-4 sm:px-6 py-10 md:py-16">
+    <main class="w-full max-w-4xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10 md:py-16">
         
-        @if (session()->has('success'))
-            <div class="mb-10 p-6 bg-white border border-[#1E715B]/30 shadow-md rounded-sm text-center">
-                <div class="w-16 h-16 bg-[#1E715B]/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <x-lucide-check-circle class="w-8 h-8 text-[#1E715B]" />
+        @if ($isSubmitted || session()->has('success'))
+            <!-- HALAMAN KHUSUS SUKSES PENGISIAN FORMULIR -->
+            <div class="max-w-2xl mx-auto my-6 sm:my-12 p-8 sm:p-12 bg-white border-2 border-[#1C1917] shadow-[8px_8px_0px_0px_#1C1917] rounded-sm text-center animate-in fade-in zoom-in-95 duration-400">
+                <!-- Big Badge with Animated Checkmark -->
+                <div class="w-20 h-20 sm:w-24 sm:h-24 bg-emerald-100 border-2 border-[#1C1917] shadow-[4px_4px_0px_0px_#1C1917] rounded-full flex items-center justify-center mx-auto mb-6">
+                    <x-lucide-check-circle class="w-10 h-10 sm:w-12 sm:h-12 text-[#1E715B]" />
                 </div>
-                <h3 class="text-2xl font-bold font-serif text-[#1C1917] mb-2">Terima Kasih!</h3>
-                <p class="text-gray-600">{{ session('success') }}</p>
-                <button wire:click="$set('step', 1)" class="mt-6 px-6 py-2 border border-gray-300 rounded-sm text-sm font-semibold text-gray-700 hover:bg-gray-50">Isi Kuesioner Baru</button>
+                
+                <div class="inline-block px-3.5 py-1 bg-emerald-50 border border-emerald-300 text-[#1E715B] text-xs font-mono font-bold uppercase tracking-wider rounded-sm mb-3">
+                    Pengisian Selesai & Terverifikasi
+                </div>
+
+                <h2 class="text-3xl sm:text-4xl font-black font-serif text-[#1C1917] mb-4">
+                    Aspirasimu Berhasil Dikirim!
+                </h2>
+                
+                <p class="text-gray-600 max-w-lg mx-auto text-sm sm:text-base leading-relaxed mb-6">
+                    Terima kasih banyak atas partisipasimu dalam jaring aspirasi anak. Suara dan pandanganmu sangat berharga dan akan menjadi bahan evaluasi penting bagi pembangunan daerah Kabupaten Blitar yang ramah anak.
+                </p>
+
+                <!-- HANYA SATU TOMBOL: KEMBALI KE HALAMAN BERANDA -->
+                <div class="mt-8">
+                    <a href="/" class="group inline-flex items-center justify-center gap-2.5 px-8 py-3.5 bg-[#1E715B] text-white font-bold text-sm sm:text-base border-2 border-[#1C1917] rounded-sm shadow-[4px_4px_0px_0px_#1C1917] hover:bg-[#165b49] hover:shadow-[5px_5px_0px_0px_#1C1917] hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all duration-150 cursor-pointer">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="group-hover:-translate-x-1 transition-transform duration-200"><path d="m15 18-6-6 6-6"/></svg>
+                        <span>Kembali ke Halaman Beranda</span>
+                    </a>
+                </div>
             </div>
-        @endif
 
-        @if(\App\Models\SiteSetting::get('questionnaire_status', true))
-        <form wire:submit.prevent="submit" class="relative">
-            
+            <!-- Catatan Keamanan Sistem di Luar Card (Paling Bawah) -->
+            <div class="mt-6 sm:mt-8 max-w-lg mx-auto px-4 py-3 bg-[#FDFCF8] border border-[#EAE5D9] rounded-sm text-center shadow-xs flex items-center justify-center gap-2.5 text-xs text-gray-500 font-mono">
+                <svg class="w-4 h-4 text-[#1E715B] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span>Data telah terkunci dan tersimpan aman. Setiap anak hanya dapat melakukan pengisian kuesioner sebanyak 1 kali.</span>
+            </div>
+        @elseif(\App\Models\SiteSetting::get('questionnaire_status', true))
+        <form wire:submit.prevent="submit" class="relative"
+    x-data="{
+        step: @entangle('step').live,
+        name: $persist(@entangle('name').live),
+        dob: $persist(@entangle('dob').live),
+        gender: $persist(@entangle('gender').live),
+        district_id: $persist(@entangle('district_id').live),
+        village_id: $persist(@entangle('village_id').live),
+        profile: $persist(@entangle('profile').live),
+        civil_rights: $persist(@entangle('civil_rights').live),
+        child_participation: $persist(@entangle('child_participation').live),
+        family_environment: $persist(@entangle('family_environment').live),
+        early_marriage_prevention: $persist(@entangle('early_marriage_prevention').live),
+        child_friendly_public_space: $persist(@entangle('child_friendly_public_space').live),
+        health_and_welfare: $persist(@entangle('health_and_welfare').live),
+        education_and_culture: $persist(@entangle('education_and_culture').live),
+        special_protection: $persist(@entangle('special_protection').live)
+    }">
             <!-- STEP 1: PROFIL RESPONDEN -->
-            <div x-show="$wire.step === 1" x-transition:enter="transition ease-out duration-500" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0">
+            <div x-show="step === 1" style="{{ $step === 1 ? '' : 'display: none;' }}">
                 <div class="mb-6 border-b border-[#EAE5D9] pb-4">
-                    <div class="text-xs font-mono text-[#1E715B] font-bold tracking-[0.2em] uppercase mb-3">Langkah 1 dari 5</div>
-                    <h2 class="text-3xl md:text-4xl font-bold font-serif text-[#1C1917]">Profil Responden</h2>
-                    <p class="text-gray-500 mt-3 font-medium leading-relaxed">Sistem akan membatasi pengisian hanya satu kali per data. Ditujukan untuk anak usia 10-18 tahun.</p>
+                    <div class="text-xs font-mono text-[#1E715B] font-bold tracking-[0.2em] uppercase mb-1 sm:mb-2">Langkah 1 dari {{ $maxSteps }}</div>
+                    <div class="text-xs sm:text-sm font-semibold tracking-wide text-gray-500 font-sans mb-1">Sistem Jaring Aspirasi Anak Blitar (SI JARIK)</div>
+                    <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold font-serif text-[#1C1917]">Profil Responden</h2>
+                    <p class="text-gray-500 mt-2 sm:mt-3 text-xs sm:text-sm font-medium leading-relaxed">Sistem akan membatasi pengisian hanya satu kali per data. Ditujukan untuk anak usia 10-18 tahun.</p>
                 </div>
 
-                <div class="space-y-8 bg-white p-8 md:p-10 border border-[#EAE5D9] shadow-sm rounded-sm">
+                @if($this->stepHasErrors(1))
+                <div class="step-error-banner mb-6 p-4 bg-rose-50 border-2 border-rose-300 rounded-sm text-rose-900 animate-in fade-in flex items-start gap-3 shadow-xs">
+                    <x-lucide-alert-triangle class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+                    <div>
+                        <h4 class="font-bold text-sm text-rose-900">Perhatian: Formulir Belum Lengkap</h4>
+                        <p class="text-xs text-rose-700 mt-0.5 leading-relaxed font-medium">
+                            Lengkapi isian bertanda merah di bawah ini sebelum berpindah ke halaman selanjutnya.
+                        </p>
+                    </div>
+                </div>
+                @endif
+
+                <div class="space-y-6 sm:space-y-8 bg-white p-4 sm:p-6 md:p-10 border border-[#EAE5D9] shadow-sm rounded-sm">
                     <!-- Nama & TTL -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                         <div>
                             <label class="block text-sm font-bold text-gray-800 mb-2">1. Nama Lengkap</label>
-                            <input type="text" wire:model="name" class="w-full px-4 py-3 bg-[#FDFCF8] border rounded-sm focus:outline-none focus:ring-1 transition-all @error('name') border-red-500 focus:border-red-500 focus:ring-red-500 @else border-[#EAE5D9] focus:border-[#1E715B] focus:ring-[#1E715B] @enderror">
-                            @error('name') <span class="text-xs text-red-500 mt-2 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> @enderror
+                            <input type="text" 
+                                wire:model.live="name"
+                                oninput="this.value = this.value.replace(/[^a-zA-Z\s]/g, '')"
+                                placeholder="Contoh: Muhammad Rizki"
+                                class="w-full min-w-0 max-w-full px-3.5 sm:px-4 py-2.5 sm:py-3 bg-[#FDFCF8] border rounded-sm focus:outline-none focus:ring-1 transition-all @error('name') border-red-500 focus:border-red-500 focus:ring-red-500 @else border-[#EAE5D9] focus:border-[#1E715B] focus:ring-[#1E715B] @enderror">
+                            @error('name') 
+                                <span class="text-xs text-red-500 mt-2 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> 
+                            @else
+                                <p class="text-[10px] mt-2 text-gray-500 font-mono leading-tight">
+                                    *Wajib mengisi dengan nama lengkap, tidak boleh nama panggilan atau nama depan saja.
+                                </p>
+                            @enderror
                         </div>
                         <div>
                             <label class="block text-sm font-bold text-gray-800 mb-2">2. Tanggal Lahir</label>
-                            <input type="date" wire:model="dob" 
+                            <input type="date" wire:model.live="dob" 
                                 min="{{ now()->subYears(18)->format('Y-m-d') }}" 
                                 max="{{ now()->subYears(10)->format('Y-m-d') }}" 
-                                class="w-full px-4 py-3 bg-[#FDFCF8] border rounded-sm focus:outline-none focus:ring-1 transition-all @error('dob') border-red-500 focus:border-red-500 focus:ring-red-500 @else border-[#EAE5D9] focus:border-[#1E715B] focus:ring-[#1E715B] @enderror">
+                                class="w-full min-w-0 max-w-full px-3.5 sm:px-4 py-2.5 sm:py-3 bg-[#FDFCF8] border rounded-sm focus:outline-none focus:ring-1 transition-all @error('dob') border-red-500 focus:border-red-500 focus:ring-red-500 @else border-[#EAE5D9] focus:border-[#1E715B] focus:ring-[#1E715B] @enderror">
                             @error('dob') 
                                 <span class="text-xs text-red-500 mt-2 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> 
                             @else
@@ -73,17 +212,17 @@
                             <label class="block text-sm font-bold text-gray-800 mb-3">3. Jenis Kelamin</label>
                             <div class="flex gap-4">
                                 <label class="flex-1 flex items-center gap-3 p-3 border border-[#EAE5D9] bg-[#FDFCF8] rounded-sm cursor-pointer hover:bg-gray-50 has-[:checked]:border-[#1E715B] has-[:checked]:bg-[#1E715B]/5 transition-all @error('gender') border-red-500 @enderror">
-                                    <input type="radio" wire:model="gender" value="L" class="w-4 h-4 text-[#1E715B]"> Laki-laki
+                                    <input type="radio" id="gender-l" wire:model.live="gender" value="L" class="w-4 h-4 text-[#1E715B]"> Laki-laki
                                 </label>
                                 <label class="flex-1 flex items-center gap-3 p-3 border border-[#EAE5D9] bg-[#FDFCF8] rounded-sm cursor-pointer hover:bg-gray-50 has-[:checked]:border-[#1E715B] has-[:checked]:bg-[#1E715B]/5 transition-all @error('gender') border-red-500 @enderror">
-                                    <input type="radio" wire:model="gender" value="P" class="w-4 h-4 text-[#1E715B]"> Perempuan
+                                    <input type="radio" id="gender-p" wire:model.live="gender" value="P" class="w-4 h-4 text-[#1E715B]"> Perempuan
                                 </label>
                             </div>
                             @error('gender') <span class="text-xs text-red-500 mt-2 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> @enderror
                         </div>
                         <div>
                             <label class="block text-sm font-bold text-gray-800 mb-3">4a. Kecamatan</label>
-                            <select wire:model.live="district_id" class="w-full px-4 py-3 bg-[#FDFCF8] border rounded-sm focus:outline-none focus:ring-1 transition-all @error('district_id') border-red-500 focus:border-red-500 focus:ring-red-500 @else border-[#EAE5D9] focus:border-[#1E715B] @enderror">
+                            <select wire:model.live="district_id" class="w-full min-w-0 max-w-full px-3.5 sm:px-4 py-2.5 sm:py-3 bg-[#FDFCF8] border rounded-sm focus:outline-none focus:ring-1 transition-all @error('district_id') border-red-500 focus:border-red-500 focus:ring-red-500 @else border-[#EAE5D9] focus:border-[#1E715B] @enderror">
                                 <option value="">Pilih Kecamatan...</option>
                                 @foreach($districts as $district)
                                     <option value="{{ $district->id }}">{{ $district->name }}</option>
@@ -96,7 +235,7 @@
                     @if(!empty($villages))
                     <div class="animate-in fade-in slide-in-from-top-4 duration-300">
                         <label class="block text-sm font-bold text-gray-800 mb-3">4b. Desa/Kelurahan</label>
-                        <select wire:model="village_id" class="w-full px-4 py-3 bg-[#FDFCF8] border rounded-sm focus:outline-none focus:ring-1 transition-all @error('village_id') border-red-500 focus:border-red-500 focus:ring-red-500 @else border-[#EAE5D9] focus:border-[#1E715B] @enderror">
+                        <select wire:model.live="village_id" class="w-full min-w-0 max-w-full px-3.5 sm:px-4 py-2.5 sm:py-3 bg-[#FDFCF8] border rounded-sm focus:outline-none focus:ring-1 transition-all @error('village_id') border-red-500 focus:border-red-500 focus:ring-red-500 @else border-[#EAE5D9] focus:border-[#1E715B] @enderror">
                             <option value="">Pilih Desa/Kelurahan...</option>
                             @foreach($villages as $village)
                                 <option value="{{ $village->id }}">{{ $village->name }}</option>
@@ -112,7 +251,8 @@
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             @foreach(['Bersekolah', 'Belum pernah bersekolah', 'Putus sekolah'] as $status)
                                 <label class="flex items-center gap-3 p-4 border border-[#EAE5D9] bg-[#FDFCF8] rounded-sm cursor-pointer hover:bg-gray-50 has-[:checked]:border-[#1E715B] has-[:checked]:bg-[#1E715B]/5 transition-all @error('profile.education_status') border-red-500 @enderror">
-                                    <input type="radio" wire:model.live="profile.education_status" value="{{ $status }}" class="w-4 h-4 text-[#1E715B]"> <span class="font-medium">{{ $status }}</span>
+                                    <input type="radio" id="status-{{ \Illuminate\Support\Str::slug($status) }}" wire:model.live="profile.education_status" value="{{ $status }}" class="w-4 h-4 text-[#1E715B]"
+                                        @click="profile.education_status = '{{ $status }}'; scrollToRevealed('block-' + ('{{ $status }}' === 'Bersekolah' ? 'bersekolah' : ('{{ $status }}' === 'Putus sekolah' ? 'putus-sekolah' : 'belum-sekolah')))"> <span class="font-medium">{{ $status }}</span>
                                 </label>
                             @endforeach
                         </div>
@@ -120,23 +260,21 @@
                     </div>
 
                     <!-- BERSEKOLAH -->
-                    @if(isset($profile['education_status']) && $profile['education_status'] == 'Bersekolah')
-                        <div class="p-8 bg-[#FCF8F3] border @error('profile.education_type') border-red-500 @else border-[#E8D9C8] @enderror rounded-sm animate-in fade-in zoom-in-95 space-y-8">
+                    <div x-show="profile?.education_status === 'Bersekolah'" id="block-bersekolah" wire:key="block-bersekolah" class="p-3.5 sm:p-5 md:p-6 bg-[#FCF8F3] border @error('profile.education_type') border-red-500 @else border-[#E8D9C8] @enderror rounded-sm animate-in fade-in zoom-in-95 space-y-6">
                             <div>
                                 <label class="block text-sm font-bold text-[#8C6D46] mb-4">a. Jenis pendidikan yang sedang diikuti:</label>
                                 <div class="flex gap-4">
-                                    <label class="flex items-center gap-3"><input type="radio" wire:model.live="profile.education_type" value="Formal" class="w-4 h-4 text-[#1E715B]"> <span class="font-medium text-gray-800">Formal</span></label>
-                                    <label class="flex items-center gap-3"><input type="radio" wire:model.live="profile.education_type" value="Pendidikan Kesetaraan" class="w-4 h-4 text-[#1E715B]"> <span class="font-medium text-gray-800">Pendidikan Kesetaraan</span></label>
+                                    <label class="flex items-center gap-3"><input type="radio" id="type-formal" wire:model.live="profile.education_type" value="Formal" class="w-4 h-4 text-[#1E715B]" @click="profile.education_type = 'Formal'; scrollToRevealed('block-formal')"> <span class="font-medium text-gray-800">Formal</span></label>
+                                    <label class="flex items-center gap-3"><input type="radio" id="type-kesetaraan" wire:model.live="profile.education_type" value="Pendidikan Kesetaraan" class="w-4 h-4 text-[#1E715B]" @click="profile.education_type = 'Pendidikan Kesetaraan'; scrollToRevealed('block-kesetaraan')"> <span class="font-medium text-gray-800">Pendidikan Kesetaraan</span></label>
                                 </div>
                                 @error('profile.education_type') <span class="text-xs text-red-500 mt-2 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> @enderror
                             </div>
                             
-                            @if(isset($profile['education_type']) && $profile['education_type'] == 'Formal')
-                            <div class="pt-6 border-t border-[#E8D9C8]/60">
+                            <div x-show="profile?.education_type === 'Formal'" id="block-formal" wire:key="block-formal" class="pt-6 border-t border-[#E8D9C8]/60">
                                 <label class="block text-sm font-bold text-[#8C6D46] mb-3">b. Jenjang & Nama Sekolah</label>
                                 <div class="flex flex-col sm:flex-row gap-4">
                                     <div class="flex-1">
-                                        <select wire:model="profile.formal_level" class="w-full px-4 py-3 bg-white border @error('profile.formal_level') border-red-500 @else border-[#EAE5D9] @enderror rounded-sm focus:outline-none focus:border-[#1E715B]">
+                                        <select wire:model.live="profile.formal_level" class="w-full px-4 py-3 bg-white border @error('profile.formal_level') border-red-500 @else border-[#EAE5D9] @enderror rounded-sm focus:outline-none focus:border-[#1E715B]">
                                             <option value="">Pilih Jenjang...</option>
                                             <option value="SD/MI">SD/MI</option>
                                             <option value="SMP/MTs">SMP/MTs</option>
@@ -145,31 +283,26 @@
                                         @error('profile.formal_level') <span class="text-xs text-red-500 mt-2 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> @enderror
                                     </div>
                                     <div class="flex-1">
-                                        <input type="text" wire:model="profile.school_name" class="w-full px-4 py-3 bg-white border border-[#EAE5D9] rounded-sm focus:outline-none focus:border-[#1E715B]" placeholder="Ketik nama sekolah (opsional)...">
+                                        <input type="text" wire:model.live.debounce.300ms="profile.school_name" class="w-full px-4 py-3 bg-white border border-[#EAE5D9] rounded-sm focus:outline-none focus:border-[#1E715B]" placeholder="Ketik nama sekolah (opsional)...">
                                     </div>
                                 </div>
                             </div>
-                            @endif
 
-                            @if(isset($profile['education_type']) && $profile['education_type'] == 'Pendidikan Kesetaraan')
-                            <div class="pt-6 border-t border-[#E8D9C8]/60">
+                            <div x-show="profile?.education_type === 'Pendidikan Kesetaraan'" id="block-kesetaraan" wire:key="block-kesetaraan" class="pt-6 border-t border-[#E8D9C8]/60">
                                 <label class="block text-sm font-bold text-[#8C6D46] mb-3">c. Program Kesetaraan</label>
                                 <div class="flex flex-wrap gap-6">
                                     @foreach(['Paket A', 'Paket B', 'Paket C'] as $paket)
                                     <label class="flex items-center gap-3">
-                                        <input type="radio" wire:model="profile.equality_program" value="{{ $paket }}" class="w-4 h-4 text-[#1E715B]"> <span class="font-medium text-gray-800">{{ $paket }}</span>
+                                        <input type="radio" id="paket-{{ \Illuminate\Support\Str::slug($paket) }}" wire:model.live="profile.equality_program" value="{{ $paket }}" class="w-4 h-4 text-[#1E715B]"> <span class="font-medium text-gray-800">{{ $paket }}</span>
                                     </label>
                                     @endforeach
                                 </div>
                                 @error('profile.equality_program') <span class="text-xs text-red-500 mt-2 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> @enderror
                             </div>
-                            @endif
                         </div>
-                    @endif
 
                     <!-- BELUM PERNAH BERSEKOLAH -->
-                    @if(isset($profile['education_status']) && $profile['education_status'] == 'Belum pernah bersekolah')
-                        <div class="p-8 bg-rose-50 border @error('profile.reason_never_school') border-red-500 @else border-rose-100 @enderror rounded-sm animate-in fade-in zoom-in-95 space-y-4">
+                    <div x-show="profile?.education_status === 'Belum pernah bersekolah'" id="block-belum-sekolah" wire:key="block-belum-sekolah" class="p-3.5 sm:p-5 md:p-6 bg-rose-50 border @error('profile.reason_never_school') border-red-500 @else border-rose-100 @enderror rounded-sm animate-in fade-in zoom-in-95 space-y-4">
                             <label class="block text-sm font-bold text-rose-800 mb-5">Mengapa Ananda belum pernah bersekolah? (Pilih satu yang paling sesuai)</label>
                             @php
                                 $reasons = [
@@ -185,24 +318,22 @@
                             <div class="space-y-3">
                                 @foreach($reasons as $reason)
                                     <label class="flex items-start gap-4 cursor-pointer hover:bg-white/50 p-3 rounded-sm transition-colors border border-transparent has-[:checked]:border-rose-200 has-[:checked]:bg-white">
-                                        <input type="radio" wire:model="profile.reason_never_school" value="{{ $reason }}" class="mt-1 w-4 h-4 text-rose-600 focus:ring-rose-500"> 
+                                        <input type="radio" id="reason-{{ \Illuminate\Support\Str::slug($reason) }}" wire:model.live="profile.reason_never_school" value="{{ $reason }}" class="mt-1 w-4 h-4 text-rose-600 focus:ring-rose-500"> 
                                         <span class="text-gray-800 text-sm leading-relaxed font-medium">{{ $reason }}</span>
                                     </label>
                                 @endforeach
                             </div>
                             @error('profile.reason_never_school') <span class="text-xs text-red-500 mt-2 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> @enderror
                         </div>
-                    @endif
 
                     <!-- PUTUS SEKOLAH -->
-                    @if(isset($profile['education_status']) && $profile['education_status'] == 'Putus sekolah')
-                        <div class="p-8 bg-rose-50 border border-rose-100 rounded-sm animate-in fade-in zoom-in-95 space-y-8 shadow-sm">
+                    <div x-show="profile?.education_status === 'Putus sekolah'" id="block-putus-sekolah" wire:key="block-putus-sekolah" class="p-3.5 sm:p-5 md:p-6 bg-rose-50 border border-rose-100 rounded-sm animate-in fade-in zoom-in-95 space-y-6 shadow-sm">
                             <div>
                                 <label class="block text-sm font-bold text-rose-800 mb-4">a. Jenjang terakhir yang pernah ditempuh:</label>
                                 <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
                                     @foreach(['PAUD/ TK', 'SD/MI', 'SMP/MTs', 'SMA/SMK/MA', 'Paket A', 'Paket B', 'Paket C'] as $lvl)
                                     <label class="flex items-center gap-3 p-3 bg-white border border-rose-200 rounded-sm cursor-pointer hover:bg-rose-100 has-[:checked]:border-rose-500 has-[:checked]:bg-rose-100 transition-colors @error('profile.last_level') border-red-500 @enderror">
-                                        <input type="radio" wire:model.live="profile.last_level" value="{{ $lvl }}" class="w-4 h-4 text-rose-600 focus:ring-rose-500">
+                                        <input type="radio" id="lvl-{{ \Illuminate\Support\Str::slug($lvl) }}" wire:model.live="profile.last_level" value="{{ $lvl }}" class="w-4 h-4 text-rose-600 focus:ring-rose-500" @click="profile.last_level = '{{ $lvl }}'; profile.last_class = ''; $wire.set('profile.last_class', ''); scrollToRevealed('block-last-class')">
                                         <span class="text-sm font-semibold text-gray-800">{{ $lvl }}</span>
                                     </label>
                                     @endforeach
@@ -219,21 +350,41 @@
                                     'Paket B' => ['Kelas 7', 'Kelas 8', 'Kelas 9'],
                                     'Paket C' => ['Kelas 10', 'Kelas 11', 'Kelas 12']
                                 ];
-                                $selectedLvl = $profile['last_level'] ?? null;
                             @endphp
 
-                            @if($selectedLvl && array_key_exists($selectedLvl, $kelasMap))
-                            <div class="pt-6 border-t border-rose-200/60 animate-in fade-in duration-300">
-                                <label class="block text-sm font-bold text-rose-800 mb-3">b. Kelas terakhir (Otomatis berdasarkan jenjang):</label>
-                                <select wire:model="profile.last_class" class="w-full md:w-1/2 px-4 py-3 bg-white border @error('profile.last_class') border-red-500 @else border-rose-200 @enderror rounded-sm focus:outline-none focus:border-rose-500 shadow-sm">
-                                    <option value="">Pilih Kelas...</option>
-                                    @foreach($kelasMap[$selectedLvl] as $kls)
-                                        <option value="{{ $kls }}">{{ $kls }}</option>
-                                    @endforeach
-                                </select>
+                            <div x-show="profile?.last_level" id="block-last-class" class="pt-6 border-t border-rose-200/60 animate-in fade-in duration-300">
+                                <label class="block text-sm font-bold text-rose-800 mb-3">b. Kelas terakhir yang pernah ditempuh (sesuai jenjang):</label>
+                                
+                                @foreach($kelasMap as $lvl => $classes)
+                                    <div x-show="profile?.last_level === '{{ $lvl }}'" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
+                                        @foreach($classes as $kls)
+                                            <label class="flex items-center justify-center p-3 bg-white border border-rose-200 rounded-sm cursor-pointer hover:bg-rose-100 has-[:checked]:border-rose-600 has-[:checked]:bg-rose-100 has-[:checked]:font-bold transition-all text-center">
+                                                <input type="radio" 
+                                                       wire:model.live="profile.last_class" 
+                                                       name="last_class_{{ \Illuminate\Support\Str::slug($lvl) }}"
+                                                       value="{{ $kls }}" 
+                                                       @click="profile.last_class = '{{ $kls }}'"
+                                                       class="sr-only">
+                                                <span class="text-xs sm:text-sm text-gray-800">{{ $kls }}</span>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                @endforeach
+
+                                <div x-show="profile?.last_level === 'PAUD/ TK'" class="p-3 bg-white border border-rose-200 rounded-sm text-xs text-gray-700">
+                                    <label class="flex items-center gap-2.5 cursor-pointer font-bold">
+                                        <input type="radio" 
+                                               wire:model.live="profile.last_class" 
+                                               name="last_class_paud_tk"
+                                               value="PAUD/ TK" 
+                                               @click="profile.last_class = 'PAUD/ TK'" 
+                                               class="w-4 h-4 text-rose-600 focus:ring-rose-500">
+                                        <span>Tingkat PAUD/TK (Belum menempuh jenjang SD)</span>
+                                    </label>
+                                </div>
+
                                 @error('profile.last_class') <span class="text-xs text-red-500 mt-2 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> @enderror
                             </div>
-                            @endif
 
                             <div class="pt-6 border-t border-rose-200/60">
                                 <label class="block text-sm font-bold text-rose-800 mb-4">c. Mengapa Ananda berhenti sekolah? (Pilih satu jawaban)</label>
@@ -257,7 +408,7 @@
                                 <div class="space-y-3 @error('profile.reason_dropout') p-2 border border-red-500 rounded-sm @enderror">
                                     @foreach($dropoutReasons as $dr)
                                         <label class="flex items-start gap-4 cursor-pointer hover:bg-white/50 p-3 rounded-sm transition-colors border border-transparent has-[:checked]:border-rose-200 has-[:checked]:bg-white">
-                                            <input type="radio" wire:model="profile.reason_dropout" value="{{ $dr }}" class="mt-1 w-4 h-4 text-rose-600 focus:ring-rose-500"> 
+                                            <input type="radio" id="dr-{{ \Illuminate\Support\Str::slug($dr) }}" wire:model.live="profile.reason_dropout" value="{{ $dr }}" class="mt-1 w-4 h-4 text-rose-600 focus:ring-rose-500"> 
                                             <span class="text-gray-800 text-sm leading-relaxed font-medium">{{ $dr }}</span>
                                         </label>
                                     @endforeach
@@ -265,74 +416,158 @@
                                 @error('profile.reason_dropout') <span class="text-xs text-red-500 mt-2 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> @enderror
                             </div>
                         </div>
-                    @endif
                 </div>
             </div>
 
-            <!-- STEP 2, 3, 4, 5 Minimal implementation -->
-            <div x-show="$wire.step === 2" style="display: none;">
-                <div class="mb-6 border-b border-[#EAE5D9] pb-4"><h2 class="text-3xl font-bold font-serif text-[#1C1917]">Hak Sipil & Partisipasi Anak</h2></div>
-                <div class="space-y-8 bg-white p-8 border border-[#EAE5D9] rounded-sm">
-                    <label class="block text-sm font-bold text-gray-800 mb-3">1. Apakah Ananda memiliki Akta Kelahiran?</label>
-                    <div class="flex gap-4">
-                        <label class="flex items-center gap-3"><input type="radio" wire:model="civil_rights.has_akta" value="Ya" class="w-4 h-4 text-[#1E715B]"> Ya</label>
-                        <label class="flex items-center gap-3"><input type="radio" wire:model="civil_rights.has_akta" value="Tidak" class="w-4 h-4 text-[#1E715B]"> Tidak</label>
-                    </div>
-                    @error('civil_rights.has_akta') <span class="text-xs text-red-500 mt-2 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> @enderror
-                </div>
+            <!-- STEP 2: KLASTER I -->
+            <div x-show="step === 2" style="{{ $step === 2 ? '' : 'display: none;' }}">
+                @include('livewire.questionnaire.step-2-civil-rights')
             </div>
-            <div x-show="$wire.step === 3" style="display: none;">
-                <div class="mb-6 border-b border-[#EAE5D9] pb-4"><h2 class="text-3xl font-bold font-serif text-[#1C1917]">Lingkungan Keluarga</h2></div>
-                <div class="space-y-8 bg-white p-8 border border-[#EAE5D9] rounded-sm">
-                    <label class="block text-sm font-bold text-gray-800 mb-3">1. Dengan siapakah Ananda tinggal saat ini?</label>
-                    <select wire:model="family_environment.lives_with" class="w-full px-4 py-3 bg-[#FDFCF8] border border-[#EAE5D9] rounded-sm">
-                        <option value="">Pilih...</option><option value="Orang tua">Orang tua</option><option value="Lainnya">Lainnya</option>
-                    </select>
-                    @error('family_environment.lives_with') <span class="text-xs text-red-500 mt-2 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> @enderror
-                </div>
+
+            <!-- STEP 3: KLASTER II -->
+            <div x-show="step === 3" style="{{ $step === 3 ? '' : 'display: none;' }}">
+                @include('livewire.questionnaire.step-3-family-environment')
             </div>
-            <div x-show="$wire.step === 4" style="display: none;">
-                <div class="mb-6 border-b border-[#EAE5D9] pb-4"><h2 class="text-3xl font-bold font-serif text-[#1C1917]">Kesehatan & Kegiatan Luang</h2></div>
-                <div class="space-y-8 bg-white p-8 border border-[#EAE5D9] rounded-sm">
-                    <label class="block text-sm font-bold text-gray-800 mb-3">1. Hal apa yang paling mengganggu kesehatan anak-anak saat ini?</label>
-                    <select wire:model="health_and_welfare.main_issue" class="w-full px-4 py-3 bg-[#FDFCF8] border border-[#EAE5D9] rounded-sm">
-                        <option value="">Pilih Isu...</option><option value="Kurang gizi">Kurang gizi</option><option value="Lainnya">Lainnya</option>
-                    </select>
-                    @error('health_and_welfare.main_issue') <span class="text-xs text-red-500 mt-2 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> @enderror
-                </div>
+
+            <!-- STEP 4: KLASTER III -->
+            <div x-show="step === 4" style="{{ $step === 4 ? '' : 'display: none;' }}">
+                @include('livewire.questionnaire.step-4-health-welfare')
             </div>
-            <div x-show="$wire.step === 5" style="display: none;">
-                <div class="mb-6 border-b border-[#EAE5D9] pb-4"><h2 class="text-3xl font-bold font-serif text-[#1C1917]">Perlindungan Khusus</h2></div>
-                <div class="space-y-8 bg-white p-8 border border-[#EAE5D9] rounded-sm">
-                    <label class="block text-sm font-bold text-gray-800 mb-3">1. Di mana anak paling sering merasa tidak aman?</label>
-                    <select wire:model="special_protection.unsafe_place" class="w-full px-4 py-3 bg-[#FDFCF8] border border-[#EAE5D9] rounded-sm">
-                        <option value="">Pilih Tempat...</option><option value="Rumah">Rumah</option><option value="Jalan umum">Jalan umum</option>
-                    </select>
-                    @error('special_protection.unsafe_place') <span class="text-xs text-red-500 mt-2 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> @enderror
-                </div>
+
+            <!-- STEP 5: KLASTER IV & V -->
+            <div x-show="step === 5" style="{{ $step === 5 ? '' : 'display: none;' }}">
+                @include('livewire.questionnaire.step-5-protection')
             </div>
 
             <!-- Navigation Buttons -->
-            <div class="mt-6 flex items-center justify-between">
-                @if($step > 1)
-                    <button type="button" wire:click="prevStep" class="px-6 py-3 border border-gray-300 text-gray-700 font-bold hover:bg-gray-50 transition-colors rounded-sm flex items-center gap-2">
-                        <x-lucide-arrow-left class="w-4 h-4" /> Kembali
-                    </button>
-                @else
-                    <div></div>
-                @endif
+            <div class="mt-4 sm:mt-5 pt-4 border-t border-[#EAE5D9]">
+                <div class="flex items-center justify-between gap-2 sm:gap-4">
+                    <!-- Left group: Kembali & Kosongkan -->
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        @if($step > 1)
+                            <button type="button" wire:click="prevStep" wire:loading.attr="disabled" wire:target="prevStep" 
+                                class="group px-3.5 sm:px-5 py-2 sm:py-2.5 border-2 border-[#1C1917] bg-white text-[#1C1917] font-bold text-xs sm:text-sm rounded-sm shadow-[2px_2px_0px_0px_#1C1917] sm:shadow-[3px_3px_0px_0px_#1C1917] hover:bg-[#FDFCF8] hover:shadow-[3px_3px_0px_0px_#1C1917] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all duration-150 flex items-center gap-1.5 cursor-pointer disabled:opacity-80 disabled:cursor-wait">
+                                <span wire:loading.remove wire:target="prevStep" class="flex items-center gap-1.5">
+                                    <x-lucide-arrow-left class="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:-translate-x-0.5 transition-transform" />
+                                    <span>Kembali</span>
+                                </span>
+                                <span wire:loading.flex wire:target="prevStep" class="items-center gap-1.5">
+                                    <x-lucide-loader-2 class="w-3.5 h-3.5 animate-spin text-[#1C1917]" />
+                                    <span>Memproses...</span>
+                                </span>
+                            </button>
+                        @endif
 
-                @if($step < 5)
-                    <button type="button" wire:click="nextStep" wire:loading.attr="disabled" wire:target="nextStep" class="px-8 py-3 justify-center bg-[#1E715B] text-white font-bold hover:bg-[#155a47] transition-colors rounded-sm shadow-md flex items-center gap-2 disabled:opacity-75 disabled:cursor-wait">
-                        <span wire:loading.remove wire:target="nextStep" class="flex items-center gap-2">Lanjut <x-lucide-arrow-right class="w-4 h-4" /></span>
-                        <span wire:loading.flex wire:target="nextStep" class="items-center gap-2"><x-lucide-loader-2 class="w-4 h-4 animate-spin" /> Memproses</span>
-                    </button>
-                @else
-                    <button type="submit" class="px-10 py-4 justify-center bg-[#1C1917] text-white font-bold hover:bg-black transition-colors rounded-sm shadow-xl flex items-center gap-2 text-lg disabled:opacity-75 disabled:cursor-wait" wire:loading.attr="disabled">
-                        <span wire:loading.remove class="flex items-center gap-2">Simpan Kuesioner <x-lucide-send class="w-5 h-5" /></span>
-                        <span wire:loading.flex class="items-center gap-2"><x-lucide-loader-2 class="w-5 h-5 animate-spin" /> Menyimpan Data...</span>
-                    </button>
-                @endif
+                        <button type="button" onclick="confirmResetFormModal()" 
+                            class="group px-3 sm:px-4 py-2 sm:py-2.5 border-2 border-[#1C1917] bg-[#FFF1F2] text-rose-700 font-bold text-xs sm:text-sm rounded-sm shadow-[2px_2px_0px_0px_#1C1917] sm:shadow-[3px_3px_0px_0px_#1C1917] hover:bg-rose-100 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all duration-150 flex items-center gap-1.5 cursor-pointer"
+                            title="Kosongkan formulir">
+                            <x-lucide-rotate-ccw class="w-3.5 h-3.5 text-rose-600 group-hover:-rotate-90 transition-transform duration-200" />
+                            <span class="hidden sm:inline">Kosongkan Formulir</span>
+                            <span class="sm:hidden">Kosongkan</span>
+                        </button>
+                    </div>
+
+                    <!-- Right group: Lanjut / Kirim -->
+                    <div>
+                        @if($step < 5)
+                            <button type="button" wire:click="nextStep" wire:loading.attr="disabled" wire:target="nextStep" 
+                                class="group relative px-5 sm:px-7 py-2 sm:py-2.5 justify-center bg-[#1E715B] text-white font-bold text-xs sm:text-sm border-2 border-[#1C1917] rounded-sm shadow-[2px_2px_0px_0px_#1C1917] sm:shadow-[3px_3px_0px_0px_#1C1917] hover:bg-[#165b49] hover:shadow-[3px_3px_0px_0px_#1C1917] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all duration-150 flex items-center gap-1.5 sm:gap-2 cursor-pointer disabled:opacity-80 disabled:cursor-wait">
+                                <span wire:loading.remove wire:target="nextStep" class="flex items-center gap-1.5 sm:gap-2">
+                                    <span>Lanjut</span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="group-hover:translate-x-1 transition-transform"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                                </span>
+                                <span wire:loading.flex wire:target="nextStep" class="items-center gap-1.5">
+                                    <x-lucide-loader-2 class="w-3.5 h-3.5 animate-spin" />
+                                    <span>Memproses...</span>
+                                </span>
+                            </button>
+                        @else
+                            <button type="button" onclick="confirmFinalSubmit()" wire:loading.attr="disabled" wire:target="submit"
+                                class="group relative px-5 sm:px-7 py-2 sm:py-2.5 justify-center bg-[#1C1917] text-white font-bold text-xs sm:text-sm border-2 border-[#1C1917] rounded-sm shadow-[2px_2px_0px_0px_#1E715B] sm:shadow-[3px_3px_0px_0px_#1E715B] hover:bg-black hover:shadow-[3px_3px_0px_0px_#1E715B] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all duration-150 flex items-center gap-1.5 sm:gap-2 cursor-pointer disabled:opacity-80 disabled:cursor-wait">
+                                <span wire:loading.remove wire:target="submit" class="flex items-center gap-1.5 sm:gap-2">
+                                    <span>Kirim Kuesioner</span>
+                                    <x-lucide-send class="w-3.5 h-3.5 text-emerald-400 group-hover:translate-x-0.5 transition-transform" />
+                                </span>
+                                <span wire:loading.flex wire:target="submit" class="items-center gap-1.5">
+                                    <x-lucide-loader-2 class="w-3.5 h-3.5 animate-spin text-emerald-400" />
+                                    <span>Menyimpan...</span>
+                                </span>
+                            </button>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+@php
+    $stepTitles = [
+        1 => 'Profil',
+        2 => 'Hak Sipil',
+        3 => 'Keluarga',
+        4 => 'Kesehatan',
+        5 => 'Perlindungan'
+    ];
+@endphp
+
+            <!-- STEP PAGINATION / KOTAK NAVIGASI LANGKAH -->
+            <div class="mt-12 sm:mt-16 bg-white border-2 border-[#1C1917] shadow-[3px_3px_0px_0px_#1C1917] rounded-sm p-3 sm:p-4">
+                <div class="flex items-center justify-between gap-1.5 sm:gap-2">
+                    @for($i = 1; $i <= $maxSteps; $i++)
+                        @php
+                            $isCompleted = $this->isStepCompleted($i);
+                        @endphp
+                        <!-- Kotak Langkah Ke-{{ $i }} -->
+                        <div class="flex-1 flex items-center">
+                            <button type="button" 
+                                wire:click="goToStep({{ $i }})"
+                                class="group relative flex items-center justify-center gap-1 sm:gap-2 w-full py-2 px-1 sm:px-2.5 rounded-sm border-2 transition-all duration-150 cursor-pointer
+                                    @if($step === $i)
+                                        bg-[#1E715B] text-white border-[#1C1917] shadow-[2px_2px_0px_0px_#1C1917] font-black
+                                    @elseif($isCompleted)
+                                        bg-emerald-50 text-[#1E715B] border-[#1C1917] hover:bg-emerald-100 hover:shadow-[2px_2px_0px_0px_#1C1917] hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none font-bold
+                                    @else
+                                        bg-gray-50 text-gray-400 border-gray-200 hover:border-gray-300 font-medium opacity-60 cursor-pointer
+                                    @endif"
+                                title="@if($isCompleted) Langkah {{ $i }} Selesai & Terisi @elseif($step === $i) Halaman Saat Ini @else Selesaikan Langkah {{ $i }} Terlebih Dahulu @endif"
+                            >
+                                <!-- Badge Nomor Langkah (Tanpa Icon Centang, Warna Hijau vs Abu-abu) -->
+                                <span class="w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center rounded-sm text-xs sm:text-sm font-mono font-black shrink-0
+                                    @if($step === $i)
+                                        bg-white text-[#1E715B] shadow-xs
+                                    @elseif($isCompleted)
+                                        bg-[#1E715B] text-white
+                                    @else
+                                        bg-gray-200 text-gray-500
+                                    @endif">
+                                    {{ $i }}
+                                </span>
+
+                                <!-- Label Judul Langkah (Tampil di Layar Menengah ke Atas) -->
+                                <span class="hidden md:inline text-xs font-serif tracking-tight truncate">
+                                    {{ $stepTitles[$i] ?? 'Langkah ' . $i }}
+                                </span>
+                            </button>
+
+                            <!-- Garis Penghubung antar-kotak -->
+                            @if($i < $maxSteps)
+                                <div class="hidden sm:block w-2 lg:w-4 h-[2px] mx-1 shrink-0
+                                    @if($isCompleted) bg-[#1E715B] @else bg-[#EAE5D9] @endif">
+                                </div>
+                            @endif
+                        </div>
+                    @endfor
+                </div>
+
+                <!-- Status Bar Halaman Aktif -->
+                <div class="mt-2.5 pt-2.5 border-t border-[#EAE5D9]/70 flex items-center justify-between text-[11px] text-gray-500 font-mono">
+                    <span class="flex items-center gap-1.5 truncate">
+                        <span class="inline-block w-2 h-2 rounded-full bg-[#1E715B] shrink-0 animate-pulse"></span>
+                        <span class="font-bold text-[#1C1917]">Halaman Aktif:</span>
+                        <span class="text-[#1E715B] font-bold">Langkah {{ $step }} &mdash; {{ $stepTitles[$step] ?? 'Langkah ' . $step }}</span>
+                    </span>
+                    <span class="hidden sm:inline text-gray-400 italic text-[10px]">
+                        *Klik nomor kotak untuk melompat langsung antar halaman
+                    </span>
+                </div>
             </div>
 
         </form>
@@ -345,24 +580,262 @@
             <p class="text-gray-500 max-w-lg leading-relaxed text-lg">
                 Mohon maaf, periode pengisian jaring aspirasi anak saat ini telah berakhir. Terima kasih atas partisipasi dan antusiasme Anda.
             </p>
-            <a href="/" class="mt-8 px-8 py-3 bg-[#1E715B] text-white font-bold rounded-xl shadow-md hover:bg-[#155a47] transition-colors flex items-center gap-2">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
+            <a href="/" class="group mt-8 px-8 py-3.5 bg-[#1E715B] text-white font-bold text-base border-2 border-[#1C1917] rounded-sm shadow-[4px_4px_0px_0px_#1C1917] hover:bg-[#165b49] hover:shadow-[5px_5px_0px_0px_#1C1917] hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all duration-150 flex items-center gap-2">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="group-hover:-translate-x-1 transition-transform duration-200"><path d="m15 18-6-6 6-6"/></svg>
                 Kembali ke Beranda
             </a>
         </div>
         @endif
     </main>
     <x-public-footer />
+
+    <script>
+        function scrollToRevealed(elementId) {
+            setTimeout(() => {
+                const el = document.getElementById(elementId);
+                if (el) {
+                    const rect = el.getBoundingClientRect();
+                    // Scroll smoothly if bottom is below screen or top is too high
+                    if (rect.bottom > window.innerHeight || rect.top < 80) {
+                        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }
+            }, 60);
+        }
+
+        function confirmResetFormModal() {
+            const livewireEl = document.querySelector('[wire\\:id]');
+            const lw = livewireEl && window.Livewire ? Livewire.find(livewireEl.getAttribute('wire:id')) : null;
+            const currentStep = lw ? lw.get('step') : 1;
+
+            const stepNames = {
+                1: 'Profil Responden',
+                2: 'I. Hak Sipil dan Kebebasan',
+                3: 'II. Lingkungan Keluarga dan Pengasuhan Alternatif',
+                4: 'III. Kesehatan dan Kesejahteraan Dasar',
+                5: 'IV. Pendidikan & V. Perlindungan Khusus'
+            };
+            const currentStepName = stepNames[currentStep] || `Langkah ${currentStep}`;
+
+            Swal.fire({
+                title: `<div class="font-serif font-black text-2xl text-[#1C1917] tracking-tight">Kosongkan Formulir</div>`,
+                html: `
+                    <div class="text-sm text-gray-600 leading-relaxed mt-2 text-left">
+                        <p class="mb-3 text-xs text-gray-500 font-medium">Pilih opsi data yang ingin Anda kosongkan:</p>
+                        
+                        <div class="space-y-3">
+                            <label class="flex items-start gap-3 p-3.5 border-2 border-[#1C1917] bg-white rounded-sm cursor-pointer hover:bg-rose-50/40 has-[:checked]:border-rose-600 has-[:checked]:bg-rose-50/30 transition-all">
+                                <input type="radio" name="reset_scope" value="step" checked class="mt-1 w-4 h-4 text-rose-600 focus:ring-rose-500 cursor-pointer">
+                                <div>
+                                    <div class="font-bold text-sm text-[#1C1917]">Hanya Halaman Ini (Langkah ${currentStep})</div>
+                                    <div class="text-xs text-gray-500 mt-0.5 leading-normal">Hanya menghapus isian di <strong>${currentStepName}</strong>. Data langkah lain tetap aman tersimpan.</div>
+                                </div>
+                            </label>
+
+                            <label class="flex items-start gap-3 p-3.5 border-2 border-gray-200 bg-white rounded-sm cursor-pointer hover:bg-rose-50/40 has-[:checked]:border-rose-600 has-[:checked]:bg-rose-50/30 transition-all">
+                                <input type="radio" name="reset_scope" value="all" class="mt-1 w-4 h-4 text-rose-600 focus:ring-rose-500 cursor-pointer">
+                                <div>
+                                    <div class="font-bold text-sm text-rose-700">Seluruh Formulir (Semua Langkah)</div>
+                                    <div class="text-xs text-gray-500 mt-0.5 leading-normal">Menghapus seluruh jawaban dari Langkah 1 s/d 5 dan kembali ke awal.</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                `,
+                icon: 'warning',
+                iconColor: '#E11D48',
+                showCancelButton: true,
+                confirmButtonText: 'Lanjutkan Kosongkan',
+                cancelButtonText: 'Batal',
+                reverseButtons: true,
+                focusCancel: true,
+                buttonsStyling: false,
+                customClass: {
+                    popup: 'bg-[#FDFCF8] border-2 border-[#1C1917] shadow-[6px_6px_0px_0px_#1C1917] rounded-sm p-6 sm:p-8 max-w-md',
+                    confirmButton: 'px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm rounded-sm border-2 border-[#1C1917] shadow-[3px_3px_0px_0px_#1C1917] hover:shadow-[1px_1px_0px_0px_#1C1917] hover:translate-x-[2px] hover:translate-y-[2px] active:shadow-none transition-all cursor-pointer ml-3',
+                    cancelButton: 'px-5 py-2.5 bg-white hover:bg-gray-100 text-gray-800 font-bold text-sm rounded-sm border-2 border-[#1C1917] shadow-[3px_3px_0px_0px_#1C1917] hover:shadow-[1px_1px_0px_0px_#1C1917] hover:translate-x-[2px] hover:translate-y-[2px] active:shadow-none transition-all cursor-pointer'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const selectedScope = document.querySelector('input[name="reset_scope"]:checked')?.value || 'step';
+                    const formEl = document.querySelector('form');
+                    const d = formEl && formEl._x_dataStack ? formEl._x_dataStack[0] : null;
+
+                    if (selectedScope === 'step') {
+                        // 1. Bersihkan localStorage & memori Alpine HANYA untuk langkah saat ini
+                        if (currentStep === 1) {
+                            ['name', 'dob', 'gender', 'district_id', 'village_id', 'profile'].forEach(k => localStorage.removeItem('_x_' + k));
+                            if (d) {
+                                d.name = '';
+                                d.dob = '';
+                                d.gender = '';
+                                d.district_id = '';
+                                d.village_id = '';
+                                d.profile = { education_status: '' };
+                            }
+                        } else if (currentStep === 2) {
+                            localStorage.removeItem('_x_civil_rights');
+                            if (d) d.civil_rights = { has_akta: '' };
+                        } else if (currentStep === 3) {
+                            localStorage.removeItem('_x_family_environment');
+                            if (d) d.family_environment = {};
+                        } else if (currentStep === 4) {
+                            localStorage.removeItem('_x_health_and_welfare');
+                            if (d) d.health_and_welfare = {};
+                        } else if (currentStep === 5) {
+                            localStorage.removeItem('_x_special_protection');
+                            if (d) d.special_protection = {};
+                        }
+
+                        // 2. Jalankan Livewire resetCurrentStep untuk langkah ini
+                        if (lw) {
+                            lw.call('resetCurrentStep');
+                        }
+
+                        // 3. Tampilkan toast sukses
+                        Swal.fire({
+                            toast: true,
+                            position: 'top-end',
+                            icon: 'success',
+                            title: `Langkah ${currentStep} berhasil dikosongkan`,
+                            showConfirmButton: false,
+                            timer: 2500,
+                            timerProgressBar: true,
+                            iconColor: '#1E715B',
+                            customClass: {
+                                popup: 'bg-white border-2 border-[#1C1917] shadow-[4px_4px_0px_0px_#1C1917] rounded-sm text-sm font-bold text-[#1C1917]'
+                            }
+                        });
+                    } else {
+                        // Bersihkan seluruh data isian, tetapi pertahankan pengguna tetap di halaman saat ini
+                        ['name', 'dob', 'gender', 'district_id', 'village_id', 'profile', 'civil_rights', 'family_environment', 'health_and_welfare', 'special_protection'].forEach(k => {
+                            localStorage.removeItem('_x_' + k);
+                        });
+
+                        if (d) {
+                            d.name = '';
+                            d.dob = '';
+                            d.gender = '';
+                            d.district_id = '';
+                            d.village_id = '';
+                            d.profile = { education_status: '' };
+                            d.civil_rights = { has_akta: '' };
+                            d.family_environment = {};
+                            d.health_and_welfare = {};
+                            d.special_protection = {};
+                            d.step = currentStep; // Tetap di halaman saat ini
+                        }
+
+                        if (lw) {
+                            lw.call('resetAllForm');
+                        }
+
+                        Swal.fire({
+                            toast: true,
+                            position: 'top-end',
+                            icon: 'success',
+                            title: 'Seluruh formulir berhasil dikosongkan',
+                            showConfirmButton: false,
+                            timer: 2500,
+                            timerProgressBar: true,
+                            iconColor: '#1E715B',
+                            customClass: {
+                                popup: 'bg-white border-2 border-[#1C1917] shadow-[4px_4px_0px_0px_#1C1917] rounded-sm text-sm font-bold text-[#1C1917]'
+                            }
+                        });
+                    }
+                }
+            });
+        }
+
+        function confirmLeavePage(event) {
+            // Cek apakah ada data yang sudah diisi
+            const formEl = document.querySelector('form');
+            const d = formEl && formEl._x_dataStack ? formEl._x_dataStack[0] : null;
+
+            let hasData = false;
+            if (d) {
+                if (d.name || d.dob || d.gender || d.district_id || (d.profile && d.profile.education_status)) {
+                    hasData = true;
+                }
+            }
+            if (!hasData) {
+                if (localStorage.getItem('_x_name') || localStorage.getItem('_x_profile') || localStorage.getItem('_x_dob')) {
+                    hasData = true;
+                }
+            }
+
+            if (hasData) {
+                event.preventDefault();
+                Swal.fire({
+                    title: '<div class="font-serif font-black text-2xl text-[#1C1917] tracking-tight">Tinggalkan Halaman?</div>',
+                    html: `
+                        <div class="text-sm text-gray-600 leading-relaxed mt-2 text-left space-y-3">
+                            <p>Anda telah melakukan pengisian data pada formulir kuesioner ini.</p>
+                            <div class="p-3.5 bg-amber-50 border-2 border-amber-200 rounded-sm text-amber-900 text-xs font-mono flex items-start gap-2.5">
+                                <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                <span>Data yang belum dikirimkan akan tetap tersimpan sebagai draf di perangkat Anda. Apakah Anda yakin ingin kembali ke beranda?</span>
+                            </div>
+                        </div>
+                    `,
+                    icon: 'warning',
+                    iconColor: '#E11D48',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, Kembali ke Halaman',
+                    cancelButtonText: 'Tetap di Sini',
+                    reverseButtons: true,
+                    focusCancel: true,
+                    buttonsStyling: false,
+                    customClass: {
+                        popup: 'bg-[#FDFCF8] border-2 border-[#1C1917] shadow-[6px_6px_0px_0px_#1C1917] rounded-sm p-6 sm:p-8 max-w-md',
+                        confirmButton: 'px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm rounded-sm border-2 border-[#1C1917] shadow-[3px_3px_0px_0px_#1C1917] hover:shadow-[1px_1px_0px_0px_#1C1917] hover:translate-x-[2px] hover:translate-y-[2px] active:shadow-none transition-all cursor-pointer ml-3',
+                        cancelButton: 'px-5 py-2.5 bg-white hover:bg-gray-100 text-gray-800 font-bold text-sm rounded-sm border-2 border-[#1C1917] shadow-[3px_3px_0px_0px_#1C1917] hover:shadow-[1px_1px_0px_0px_#1C1917] hover:translate-x-[2px] hover:translate-y-[2px] active:shadow-none transition-all cursor-pointer'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = '/';
+                    }
+                });
+            }
+        }
+
+        function confirmFinalSubmit() {
+            Swal.fire({
+                title: '<div class="font-serif font-black text-2xl text-[#1C1917] tracking-tight">Kirim Kuesioner?</div>',
+                html: `
+                    <div class="text-sm text-gray-600 leading-relaxed mt-2 text-left space-y-3">
+                        <p>Apakah seluruh data dan jawaban yang Anda masukkan <strong>sudah sesuai</strong>?</p>
+                        <div class="p-3.5 bg-rose-50 border-2 border-rose-200 rounded-sm text-rose-900 text-xs font-mono flex items-start gap-2.5">
+                            <svg class="w-4 h-4 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            <div>
+                                <strong class="block text-rose-900 font-bold mb-0.5">PERHATIAN PENTING:</strong>
+                                Pengisian kuesioner ini <strong>hanya dapat dilakukan 1 kali</strong> per orang. Data yang sudah dikirimkan tidak dapat diubah kembali.
+                            </div>
+                        </div>
+                    </div>
+                `,
+                icon: 'warning',
+                iconColor: '#E11D48',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Kirim Sekarang',
+                cancelButtonText: 'Periksa Kembali',
+                reverseButtons: true,
+                focusCancel: true,
+                buttonsStyling: false,
+                customClass: {
+                    popup: 'bg-[#FDFCF8] border-2 border-[#1C1917] shadow-[6px_6px_0px_0px_#1C1917] rounded-sm p-6 sm:p-8 max-w-md',
+                    confirmButton: 'px-5 py-2.5 bg-[#1E715B] hover:bg-[#165b49] text-white font-bold text-sm rounded-sm border-2 border-[#1C1917] shadow-[3px_3px_0px_0px_#1C1917] hover:shadow-[1px_1px_0px_0px_#1C1917] hover:translate-x-[2px] hover:translate-y-[2px] active:shadow-none transition-all cursor-pointer ml-3',
+                    cancelButton: 'px-5 py-2.5 bg-white hover:bg-gray-100 text-gray-800 font-bold text-sm rounded-sm border-2 border-[#1C1917] shadow-[3px_3px_0px_0px_#1C1917] hover:shadow-[1px_1px_0px_0px_#1C1917] hover:translate-x-[2px] hover:translate-y-[2px] active:shadow-none transition-all cursor-pointer'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const livewireEl = document.querySelector('[wire\\:id]');
+                    if (livewireEl && window.Livewire) {
+                        Livewire.find(livewireEl.getAttribute('wire:id')).call('submit');
+                    }
+                }
+            });
+        }
+    </script>
 </div>
-
-
-
-
-
-
-
-
-
-
-
 

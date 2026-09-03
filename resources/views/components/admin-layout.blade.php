@@ -144,7 +144,7 @@
                 <div class="relative" x-data="{ userMenuOpen: false }">
                     <button @click="userMenuOpen = !userMenuOpen" @click.away="userMenuOpen = false" class="flex items-center gap-3 px-2 py-1.5 rounded-full hover:bg-gray-100 transition-colors focus:outline-none">
                         <div class="text-right">
-                            <div class="text-sm font-bold text-gray-900 leading-none">{{ auth()->user()->roles->first()->name ?? 'Administrator' }}</div>
+                            <div class="text-sm font-bold text-gray-900 leading-none">{{ auth()->user()?->roles?->first()?->name ?? auth()->user()?->name ?? 'Administrator' }}</div>
                         </div>
                         <div class="w-9 h-9 rounded-full shadow-sm border border-[#EAE5D9] bg-white flex items-center justify-center text-[#1E715B]">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>

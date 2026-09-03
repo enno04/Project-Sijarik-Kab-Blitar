@@ -243,30 +243,7 @@ class LocationSeeder extends Seeder
             ["350522","Selopuro","3505222006","Ploso"],
             ["350522","Selopuro","3505222007","Popoh"],
             ["350522","Selopuro","3505222008","Mronjo"],
-            // Kota Blitar - Kepanjenkidul
-            ["357201","Kepanjenkidul","3572011001","Bendo"],
-            ["357201","Kepanjenkidul","3572011002","Kauman"],
-            ["357201","Kepanjenkidul","3572011003","Kepanjenkidul"],
-            ["357201","Kepanjenkidul","3572011004","Kepanjenlor"],
-            ["357201","Kepanjenkidul","3572011005","Ngadirejo"],
-            ["357201","Kepanjenkidul","3572011006","Sentul"],
-            ["357201","Kepanjenkidul","3572011007","Tanggung"],
-            // Kota Blitar - Sukorejo
-            ["357202","Sukorejo","3572021001","Blitar"],
-            ["357202","Sukorejo","3572021002","Karangsari"],
-            ["357202","Sukorejo","3572021003","Pakunden"],
-            ["357202","Sukorejo","3572021004","Sukorejo"],
-            ["357202","Sukorejo","3572021005","Tanjungsari"],
-            ["357202","Sukorejo","3572021006","Turi"],
-            ["357202","Sukorejo","3572021007","Tlumpu"],
-            // Kota Blitar - Sananwetan
-            ["357203","Sananwetan","3572031001","Bendogerit"],
-            ["357203","Sananwetan","3572031002","Gedog"],
-            ["357203","Sananwetan","3572031003","Karangtengah"],
-            ["357203","Sananwetan","3572031004","Klampok"],
-            ["357203","Sananwetan","3572031005","Plosokerep"],
-            ["357203","Sananwetan","3572031006","Rembang"],
-            ["357203","Sananwetan","3572031007","Sananwetan"]
+
         ];
 
         $districts = [];
