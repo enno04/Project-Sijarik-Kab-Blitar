@@ -18,7 +18,7 @@ class SettingController extends Controller
             'questionnaire_status' => SiteSetting::get('questionnaire_status', true),
                         'questionnaire_deadline' => SiteSetting::get('questionnaire_deadline'),
             
-            'hero_title' => SiteSetting::get('hero_title', 'Bantu rancang ulang <br> <span class="text-[#1E715B] italic font-serif">Masa Depan</span> untuk <br> Blitar Raya'),
+            'hero_title' => SiteSetting::get('hero_title', 'Bantu rancang ulang <br> <span class="text-[#1E715B] italic font-serif">Masa Depan</span> untuk <br> Kabupaten Blitar'),
             'hero_subtitle' => SiteSetting::get('hero_subtitle', 'SI JARIK adalah wadah khusus untuk mendengarkan suara anak usia 10-18 tahun. Ceritakan pengalamanmu tentang sekolah, keluarga, kesehatan, hingga ruang bermain yang ramah anak.'),
             'contact_email' => SiteSetting::get('contact_email'),
             'contact_phone' => SiteSetting::get('contact_phone'),

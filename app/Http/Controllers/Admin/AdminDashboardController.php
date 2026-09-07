@@ -62,12 +62,31 @@ class AdminDashboardController extends Controller
             ->limit(4)
             ->get();
 
+        // Metrik Aspirasi & Hak Anak
+        $totalAspirations = \App\Models\Aspiration::count();
+        $aktaCount = \App\Models\Aspiration::where('civil_rights->has_akta', 'Ya')->count();
+        $aktaPct = $totalAspirations > 0 ? round(($aktaCount / $totalAspirations) * 100) : 0;
+
+        $nyamanCount = \App\Models\Aspiration::where('family_environment->feel_comfortable', 'Ya')->count();
+        $nyamanPct = $totalAspirations > 0 ? round(($nyamanCount / $totalAspirations) * 100) : 0;
+
+        $kekerasanCount = \App\Models\Aspiration::where('special_protection->experienced_violence', 'Ya')->count();
+        $kekerasanPct = $totalAspirations > 0 ? round(($kekerasanCount / $totalAspirations) * 100) : 0;
+
+        $recentAspirations = \App\Models\Aspiration::with('respondent.district', 'respondent.village')
+            ->whereNotNull('special_protection->wishes')
+            ->where('special_protection->wishes', '!=', '')
+            ->latest()
+            ->limit(4)
+            ->get();
+
         return view('admin.dashboard', compact(
             'total', 'bersekolahPct', 'putusPct', 'belumPernahPct',
             'districts', 'maxDistrict',
             'malePct', 'femalePct',
             'age10Pct', 'age13Pct', 'age16Pct',
-            'dropoutReasons'
+            'dropoutReasons',
+            'aktaPct', 'nyamanPct', 'kekerasanPct', 'recentAspirations'
         ));
     }
 }

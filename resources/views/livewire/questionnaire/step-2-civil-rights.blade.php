@@ -184,44 +184,53 @@
             <div class="pt-6 border-t border-[#EAE5D9] p-3 rounded-sm @error('child_participation.active_in_org') bg-rose-50/50 border border-red-300 @enderror">
                 <label class="block text-sm font-bold text-gray-800 mb-3">2. Apakah Ananda terlibat aktif dalam organisasi anak termasuk Forum Anak?</label>
                 <div class="grid grid-cols-2 gap-3 max-w-xs">
-                    @foreach(['Ya', 'Tidak'] as $opt)
                     <label class="flex items-center justify-center p-2.5 bg-white border border-[#EAE5D9] rounded-sm cursor-pointer hover:bg-[#FDFCF8] has-[:checked]:border-sky-600 has-[:checked]:bg-sky-50 has-[:checked]:font-bold text-center transition-all">
-                        <input type="radio" wire:model.live="child_participation.active_in_org" value="{{ $opt }}" class="sr-only">
-                        <span class="text-sm text-gray-800">{{ $opt }}</span>
+                        <input type="radio" wire:model.live="child_participation.active_in_org" value="Ya" class="sr-only" @click="scrollToRevealed('block-org-details')">
+                        <span class="text-sm text-gray-800 font-semibold">Ya</span>
                     </label>
-                    @endforeach
+                    <label class="flex items-center justify-center p-2.5 bg-white border border-[#EAE5D9] rounded-sm cursor-pointer hover:bg-[#FDFCF8] has-[:checked]:border-sky-600 has-[:checked]:bg-sky-50 has-[:checked]:font-bold text-center transition-all">
+                        <input type="radio" wire:model.live="child_participation.active_in_org" value="Tidak" class="sr-only">
+                        <span class="text-sm text-gray-800 font-semibold">Tidak</span>
+                    </label>
                 </div>
+                <p class="text-xs text-gray-500 mt-2 flex items-center gap-1.5 font-medium">
+                    <span class="text-sky-600 font-bold">*</span>
+                    <span>Jika memilih <strong>Tidak</strong> &rarr; Lanjut no. 6</span>
+                </p>
                 @error('child_participation.active_in_org') <span class="text-xs text-red-500 mt-2 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3.5 h-3.5"/> {{ $message }}</span> @enderror
 
-                <div x-show="child_participation?.active_in_org === 'Ya'" style="{{ ($child_participation['active_in_org'] ?? '') === 'Ya' ? '' : 'display: none;' }}" class="mt-4 p-4 bg-sky-50/60 border border-sky-200 rounded-sm space-y-4 animate-in fade-in">
+                {{-- Pertanyaan 3, 4, 5 (Muncul jika Ya) --}}
+                <div id="block-org-details" x-show="child_participation?.active_in_org === 'Ya'" style="{{ ($child_participation['active_in_org'] ?? '') === 'Ya' ? '' : 'display: none;' }}" class="mt-4 p-4 sm:p-5 bg-sky-50/60 border border-sky-200 rounded-sm space-y-5 animate-in fade-in">
                     <div>
-                        <label class="block text-xs font-bold text-sky-900 mb-2">3. Jika ya, dimana Ananda terlibat?</label>
-                        <div class="flex flex-wrap gap-3">
+                        <label class="block text-sm font-bold text-sky-900 mb-2.5">3. Jika ya, dimana Ananda terlibat?</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                             @foreach(['Lingkungan Tempat Tinggal', 'Lingkungan Sekolah', 'Lainnya'] as $loc)
-                            <label class="flex items-center gap-2 text-xs text-gray-800 cursor-pointer">
-                                <input type="radio" wire:model.live="child_participation.where_involved" value="{{ $loc }}" class="w-3.5 h-3.5 text-sky-600">
-                                <span>{{ $loc }}</span>
+                            <label class="flex items-center gap-2.5 p-2.5 bg-white border border-sky-200 rounded-sm cursor-pointer hover:bg-sky-100/50 has-[:checked]:border-sky-600 has-[:checked]:bg-sky-100 transition-all text-xs sm:text-sm">
+                                <input type="radio" wire:model.live="child_participation.where_involved" value="{{ $loc }}" class="w-4 h-4 text-sky-600">
+                                <span class="text-gray-800">{{ $loc }}</span>
                             </label>
                             @endforeach
                         </div>
-                        @error('child_participation.where_involved') <span class="text-xs text-red-500 mt-1 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> @enderror
+                        @error('child_participation.where_involved') <span class="text-xs text-red-500 mt-1.5 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> @enderror
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-sky-900 mb-2">4. Organisasi yang Ananda ikuti bergerak di bidang apa?</label>
-                        <div class="flex flex-wrap gap-3">
+
+                    <div class="pt-4 border-t border-sky-200/70">
+                        <label class="block text-sm font-bold text-sky-900 mb-2.5">4. Organisasi yang Ananda ikuti bergerak di bidang apa?</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
                             @foreach(['Keagamaan', 'Pendidikan', 'Kesehatan', 'Sosial Kemasyarakatan', 'Kegemaran/Hobi'] as $fld)
-                            <label class="flex items-center gap-2 text-xs text-gray-800 cursor-pointer">
-                                <input type="radio" wire:model.live="child_participation.org_field" value="{{ $fld }}" class="w-3.5 h-3.5 text-sky-600">
-                                <span>{{ $fld }}</span>
+                            <label class="flex items-center gap-2.5 p-2.5 bg-white border border-sky-200 rounded-sm cursor-pointer hover:bg-sky-100/50 has-[:checked]:border-sky-600 has-[:checked]:bg-sky-100 transition-all text-xs sm:text-sm">
+                                <input type="radio" wire:model.live="child_participation.org_field" value="{{ $fld }}" class="w-4 h-4 text-sky-600">
+                                <span class="text-gray-800">{{ $fld }}</span>
                             </label>
                             @endforeach
                         </div>
-                        @error('child_participation.org_field') <span class="text-xs text-red-500 mt-1 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> @enderror
+                        @error('child_participation.org_field') <span class="text-xs text-red-500 mt-1.5 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> @enderror
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-sky-900 mb-1">5. Sebutkan organisasinya</label>
-                        <input type="text" wire:model.live.debounce.300ms="child_participation.org_name" class="w-full px-3 py-2 bg-white border @error('child_participation.org_name') border-red-500 @else border-sky-200 @enderror rounded-sm text-xs focus:outline-none focus:border-sky-600" placeholder="Tuliskan nama organisasi yang Ananda ikuti...">
-                        @error('child_participation.org_name') <span class="text-xs text-red-500 mt-1 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> @enderror
+
+                    <div class="pt-4 border-t border-sky-200/70">
+                        <label class="block text-sm font-bold text-sky-900 mb-1.5">5. Sebutkan organisasinya</label>
+                        <input type="text" wire:model.live.debounce.300ms="child_participation.org_name" class="w-full px-3.5 py-2.5 bg-white border @error('child_participation.org_name') border-red-500 @else border-sky-300 @enderror rounded-sm text-sm focus:outline-none focus:border-sky-600 focus:ring-1 focus:ring-sky-600" placeholder="Tuliskan nama organisasi yang Ananda ikuti...">
+                        @error('child_participation.org_name') <span class="text-xs text-red-500 mt-1.5 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> @enderror
                     </div>
                 </div>
             </div>
@@ -284,31 +293,44 @@
             <div class="pt-6 border-t border-[#EAE5D9] p-3 rounded-sm @error('child_participation.is_disabled') bg-rose-50/50 border border-red-300 @enderror">
                 <label class="block text-sm font-bold text-gray-800 mb-3">9. Apakah Ananda penyandang disabilitas?</label>
                 <div class="grid grid-cols-2 gap-3 max-w-xs">
-                    @foreach(['Ya', 'Tidak'] as $opt)
-                    <label class="flex items-center justify-center p-2.5 bg-white border border-[#EAE5D9] rounded-sm cursor-pointer hover:bg-[#FDFCF8] has-[:checked]:border-sky-600 has-[:checked]:bg-sky-50 has-[:checked]:font-bold text-center transition-all">
-                        <input type="radio" wire:model.live="child_participation.is_disabled" value="{{ $opt }}" class="sr-only">
-                        <span class="text-sm text-gray-800">{{ $opt }}</span>
+                    <label class="flex items-center justify-center p-2.5 bg-white border border-[#EAE5D9] rounded-sm cursor-pointer hover:bg-[#FDFCF8] has-[:checked]:border-purple-600 has-[:checked]:bg-purple-50 has-[:checked]:font-bold text-center transition-all">
+                        <input type="radio" wire:model.live="child_participation.is_disabled" value="Ya" class="sr-only" @click="scrollToRevealed('block-disability-access')">
+                        <span class="text-sm text-gray-800 font-semibold">Ya</span>
                     </label>
-                    @endforeach
+                    <label class="flex items-center justify-center p-2.5 bg-white border border-[#EAE5D9] rounded-sm cursor-pointer hover:bg-[#FDFCF8] has-[:checked]:border-purple-600 has-[:checked]:bg-purple-50 has-[:checked]:font-bold text-center transition-all">
+                        <input type="radio" wire:model.live="child_participation.is_disabled" value="Tidak" class="sr-only">
+                        <span class="text-sm text-gray-800 font-semibold">Tidak</span>
+                    </label>
                 </div>
+                <p class="text-xs text-gray-500 mt-2 flex items-center gap-1.5 font-medium">
+                    <span class="text-purple-600 font-bold">*</span>
+                    <span>Jika memilih <strong>Tidak</strong> &rarr; Lanjut ke bagian 1.3 Informasi Layak Anak</span>
+                </p>
                 @error('child_participation.is_disabled') <span class="text-xs text-red-500 mt-2 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3.5 h-3.5"/> {{ $message }}</span> @enderror
 
-                <div x-show="child_participation?.is_disabled === 'Ya'" style="{{ ($child_participation['is_disabled'] ?? '') === 'Ya' ? '' : 'display: none;' }}" class="mt-4 p-4 bg-purple-50/60 border border-purple-200 rounded-sm space-y-4 animate-in fade-in">
+                {{-- Pertanyaan 10 & 11 (Muncul jika Ya) --}}
+                <div id="block-disability-access" x-show="child_participation?.is_disabled === 'Ya'" style="{{ ($child_participation['is_disabled'] ?? '') === 'Ya' ? '' : 'display: none;' }}" class="mt-4 p-4 sm:p-5 bg-purple-50/60 border border-purple-200 rounded-sm space-y-5 animate-in fade-in">
                     <div>
-                        <label class="block text-xs font-bold text-purple-900 mb-2">10. Menurut Ananda apakah penyandang disabilitas sudah dapat dengan baik memanfaatkan akses publik?</label>
-                        <div class="flex gap-4">
-                            @foreach(['Ya', 'Tidak'] as $ans)
-                            <label class="flex items-center gap-2 text-xs text-gray-800 cursor-pointer">
-                                <input type="radio" wire:model.live="child_participation.public_access_good" value="{{ $ans }}" class="w-3.5 h-3.5 text-purple-600">
-                                <span>{{ $ans }}</span>
+                        <label class="block text-sm font-bold text-purple-900 mb-2.5">10. Menurut Ananda apakah penyandang disabilitas sudah dapat dengan baik memanfaatkan akses publik?</label>
+                        <div class="grid grid-cols-2 gap-3 max-w-xs">
+                            <label class="flex items-center justify-center p-2.5 bg-white border border-purple-200 rounded-sm cursor-pointer hover:bg-purple-100/50 has-[:checked]:border-purple-600 has-[:checked]:bg-purple-100 has-[:checked]:font-bold transition-all text-sm text-center">
+                                <input type="radio" wire:model.live="child_participation.public_access_good" value="Ya" class="sr-only">
+                                <span class="text-gray-800 font-semibold">Ya</span>
                             </label>
-                            @endforeach
+                            <label class="flex items-center justify-center p-2.5 bg-white border border-purple-200 rounded-sm cursor-pointer hover:bg-purple-100/50 has-[:checked]:border-purple-600 has-[:checked]:bg-purple-100 has-[:checked]:font-bold transition-all text-sm text-center">
+                                <input type="radio" wire:model.live="child_participation.public_access_good" value="Tidak" class="sr-only" @click="scrollToRevealed('block-disability-facilities')">
+                                <span class="text-gray-800 font-semibold">Tidak</span>
+                            </label>
                         </div>
-                        @error('child_participation.public_access_good') <span class="text-xs text-red-500 mt-1 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> @enderror
+                        <p class="text-xs text-purple-800/80 mt-2 flex items-center gap-1.5 font-medium">
+                            <span class="text-purple-600 font-bold">*</span>
+                            <span>Jika memilih <strong>Ya</strong> &rarr; Lanjut ke bagian 1.3 Informasi Layak Anak</span>
+                        </p>
+                        @error('child_participation.public_access_good') <span class="text-xs text-red-500 mt-1.5 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> @enderror
                     </div>
 
-                    <div x-show="child_participation?.public_access_good === 'Tidak'" style="{{ ($child_participation['public_access_good'] ?? '') === 'Tidak' ? '' : 'display: none;' }}" class="pt-3 border-t border-purple-200">
-                        <label class="block text-xs font-bold text-purple-900 mb-2">11. Jika tidak, fasilitas apa yang perlu diperbaiki untuk meningkatkan akses penyandang disabilitas? (Pilih salah satu)</label>
+                    <div id="block-disability-facilities" x-show="child_participation?.public_access_good === 'Tidak'" style="{{ ($child_participation['public_access_good'] ?? '') === 'Tidak' ? '' : 'display: none;' }}" class="pt-4 border-t border-purple-200/70 animate-in fade-in">
+                        <label class="block text-sm font-bold text-purple-900 mb-2.5">11. Jika tidak, fasilitas apa yang perlu diperbaiki untuk meningkatkan akses penyandang disabilitas? (Pilih salah satu)</label>
                         @php
                             $disFacilities = [
                                 'Fasilitas Kesehatan',
@@ -320,15 +342,15 @@
                                 'Fasilitas Umum lainnya'
                             ];
                         @endphp
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             @foreach($disFacilities as $df)
-                            <label class="flex items-center gap-2 p-2 bg-white border border-purple-100 rounded-sm text-xs cursor-pointer hover:bg-purple-100/50 has-[:checked]:border-purple-600 has-[:checked]:bg-purple-100">
-                                <input type="radio" wire:model.live="child_participation.facility_to_improve" value="{{ $df }}" class="w-3.5 h-3.5 text-purple-600">
+                            <label class="flex items-center gap-2.5 p-2.5 bg-white border border-purple-200 rounded-sm text-xs sm:text-sm cursor-pointer hover:bg-purple-100/50 has-[:checked]:border-purple-600 has-[:checked]:bg-purple-100 transition-all">
+                                <input type="radio" wire:model.live="child_participation.facility_to_improve" value="{{ $df }}" class="w-4 h-4 text-purple-600">
                                 <span class="text-gray-800">{{ $df }}</span>
                             </label>
                             @endforeach
                         </div>
-                        @error('child_participation.facility_to_improve') <span class="text-xs text-red-500 mt-1 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> @enderror
+                        @error('child_participation.facility_to_improve') <span class="text-xs text-red-500 mt-1.5 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> @enderror
                     </div>
                 </div>
             </div>
@@ -360,7 +382,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
                     @foreach($infoFacilities as $inf)
                     <label class="flex items-center gap-2.5 p-2.5 bg-white border border-[#EAE5D9] rounded-sm cursor-pointer hover:bg-[#FDFCF8] has-[:checked]:border-teal-600 has-[:checked]:bg-teal-50 transition-all">
-                        <input type="radio" wire:model.live="child_participation.info_facility_used" value="{{ $inf }}" class="w-3.5 h-3.5 text-teal-600">
+                        <input type="radio" wire:model.live="child_participation.info_facility_used" value="{{ $inf }}" class="w-3.5 h-3.5 text-teal-600" @click="'{{ $inf }}' !== 'Tidak ada satupun' ? scrollToRevealed('block-facility-condition') : null">
                         <span class="text-xs sm:text-sm text-gray-800">{{ $inf }}</span>
                     </label>
                     @endforeach
@@ -369,7 +391,7 @@
             </div>
 
             {{-- 2. Bagaimanakah kondisi sarana prasana yang pernah Ananda manfaatkan ada? --}}
-            <div x-show="child_participation?.info_facility_used && child_participation?.info_facility_used !== 'Tidak ada satupun'" style="{{ (!empty($child_participation['info_facility_used']) && $child_participation['info_facility_used'] !== 'Tidak ada satupun') ? '' : 'display: none;' }}" class="pt-6 border-t border-[#EAE5D9] p-3 rounded-sm @error('child_participation.facility_condition') bg-rose-50/50 border border-red-300 @enderror animate-in fade-in">
+            <div id="block-facility-condition" x-show="child_participation?.info_facility_used && child_participation?.info_facility_used !== 'Tidak ada satupun'" style="{{ (!empty($child_participation['info_facility_used']) && $child_participation['info_facility_used'] !== 'Tidak ada satupun') ? '' : 'display: none;' }}" class="pt-6 border-t border-[#EAE5D9] p-3 rounded-sm @error('child_participation.facility_condition') bg-rose-50/50 border border-red-300 @enderror animate-in fade-in">
                 <label class="block text-sm font-bold text-gray-800 mb-3">2. Bagaimanakah kondisi sarana prasana yang pernah Ananda manfaatkan ada?</label>
                 <div class="grid grid-cols-2 gap-3 max-w-xs">
                     @foreach(['Baik', 'Tidak Baik'] as $knd)

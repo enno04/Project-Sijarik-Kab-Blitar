@@ -171,20 +171,20 @@
                 <div class="grid grid-cols-2 gap-3 max-w-xs">
                     @foreach(['Ya', 'Tidak'] as $opt)
                     <label class="flex items-center justify-center p-2.5 bg-white border border-[#EAE5D9] rounded-sm cursor-pointer hover:bg-[#FDFCF8] has-[:checked]:border-rose-600 has-[:checked]:bg-rose-50 has-[:checked]:font-bold text-center transition-all">
-                        <input type="radio" wire:model.live="early_marriage_prevention.knows_2p" value="{{ $opt }}" class="sr-only">
+                        <input type="radio" wire:model.live="early_marriage_prevention.knows_2p" value="{{ $opt }}" class="sr-only" @click="'{{ $opt }}' === 'Ya' ? scrollToRevealed('block-2p-involvement') : null">
                         <span class="text-sm text-gray-800">{{ $opt }}</span>
                     </label>
                     @endforeach
                 </div>
                 @error('early_marriage_prevention.knows_2p') <span class="text-xs text-red-500 mt-2 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3.5 h-3.5"/> {{ $message }}</span> @enderror
 
-                <div x-show="early_marriage_prevention?.knows_2p === 'Ya'" style="{{ ($early_marriage_prevention['knows_2p'] ?? '') === 'Ya' ? '' : 'display: none;' }}" class="mt-4 p-4 bg-rose-50/60 border border-rose-200 rounded-sm space-y-4 animate-in fade-in">
+                <div id="block-2p-involvement" x-show="early_marriage_prevention?.knows_2p === 'Ya'" style="{{ ($early_marriage_prevention['knows_2p'] ?? '') === 'Ya' ? '' : 'display: none;' }}" class="mt-4 p-4 bg-rose-50/60 border border-rose-200 rounded-sm space-y-4 animate-in fade-in">
                     <div>
                         <label class="block text-xs font-bold text-rose-900 mb-2">4. Jika ya, Apakah Ananda pernah terlibat sebagai pelopor dan pelapor?</label>
                         <div class="flex gap-4">
                             @foreach(['Ya', 'Tidak'] as $ans)
                             <label class="flex items-center gap-2 text-xs text-gray-800 cursor-pointer">
-                                <input type="radio" wire:model.live="early_marriage_prevention.involved_in_2p" value="{{ $ans }}" class="w-3.5 h-3.5 text-rose-600">
+                                <input type="radio" wire:model.live="early_marriage_prevention.involved_in_2p" value="{{ $ans }}" class="w-3.5 h-3.5 text-rose-600" @click="'{{ $ans }}' === 'Ya' ? scrollToRevealed('block-2p-activity') : null">
                                 <span>{{ $ans }}</span>
                             </label>
                             @endforeach
@@ -192,7 +192,7 @@
                         @error('early_marriage_prevention.involved_in_2p') <span class="text-xs text-red-500 mt-1 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> @enderror
                     </div>
 
-                    <div x-show="early_marriage_prevention?.involved_in_2p === 'Ya'" style="{{ ($early_marriage_prevention['involved_in_2p'] ?? '') === 'Ya' ? '' : 'display: none;' }}" class="pt-3 border-t border-rose-200">
+                    <div id="block-2p-activity" x-show="early_marriage_prevention?.involved_in_2p === 'Ya'" style="{{ ($early_marriage_prevention['involved_in_2p'] ?? '') === 'Ya' ? '' : 'display: none;' }}" class="pt-3 border-t border-rose-200">
                         <label class="block text-xs font-bold text-rose-900 mb-2">5. Jika ya, sebutkan</label>
                         @php
                             $act2p = [

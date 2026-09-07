@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SI JARIK - Sistem Jaring Aspirasi Anak se-Blitar Raya</title>
-    <link rel="icon" type="image/png" href="{{ asset('logos/kota-blitar.png') }}">
+    <title>SI JARIK - Sistem Jaring Aspirasi Anak Kabupaten Blitar</title>
+    <link rel="icon" type="image/png" href="{{ asset('logos/kab-blitar.png') }}">
     
     <!-- Fonts: Inter (Sans-serif) & Merriweather (Serif) -->
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -155,7 +155,7 @@
             <!-- Left Side: Bappeda Logo and Text -->
             <div class="flex items-center gap-2.5 md:gap-3.5 shrink-0 overflow-hidden">
                 <img src="{{ asset('logos/bappeda.png') }}" alt="Bappeda" class="h-9 md:h-11 w-auto max-w-[60px] md:max-w-[80px] object-contain shrink-0">
-                <img src="{{ asset('logos/kota-blitar.png') }}" alt="Blitar Raya" class="h-8 md:h-10 w-auto max-w-[60px] md:max-w-[80px] object-contain shrink-0">
+                <img src="{{ asset('logos/kab-blitar.png') }}" alt="Kabupaten Blitar" class="h-8 md:h-10 w-auto max-w-[60px] md:max-w-[80px] object-contain shrink-0">
                 <div class="h-7 w-[1px] bg-[#D4CFC6] hidden sm:block"></div>
                 <div class="flex flex-col">
                     <span class="font-bold font-serif text-sm md:text-base tracking-tight text-[#1c1917] leading-tight">SI JARIK</span>
@@ -257,7 +257,7 @@
             @if(\App\Models\SiteSetting::get('questionnaire_deadline'))
                 Kuesioner dibuka hingga <strong>{{ \Carbon\Carbon::parse(\App\Models\SiteSetting::get('questionnaire_deadline'))->translatedFormat('d F Y') }}</strong>. Ayo suarakan pendapatmu!
             @else
-                Kuesioner penjaringan aspirasi anak sedang dibuka. Ayo suarakan pendapatmu untuk masa depan Blitar Raya!
+                Kuesioner penjaringan aspirasi anak sedang dibuka. Ayo suarakan pendapatmu untuk masa depan Kabupaten Blitar!
             @endif
         </div>
     @else
@@ -279,7 +279,7 @@
         <!-- Hero Section -->
         <div class="max-w-4xl">
             <h1 class="text-3xl sm:text-5xl md:text-[4rem] font-black leading-[1.1] tracking-tight mb-6 sm:mb-8 text-[#1C1917] break-words">
-                {!! \App\Models\SiteSetting::get('hero_title', 'Bantu rancang ulang <br> <span class="text-[#1E715B] italic font-serif">Masa Depan</span> untuk <br> Blitar Raya') !!}
+                {!! \App\Models\SiteSetting::get('hero_title', 'Bantu rancang ulang <br> <span class="text-[#1E715B] italic font-serif">Masa Depan</span> untuk <br> Kabupaten Blitar') !!}
             </h1>
 
             <p class="text-lg md:text-xl text-gray-600 leading-relaxed max-w-2xl mb-14 font-medium">
@@ -398,7 +398,7 @@
                 <div class="text-sm font-mono text-gray-300 font-bold mt-1">03</div>
                 <div>
                     <h4 class="text-lg font-bold font-serif mb-2">{{ \App\Models\SiteSetting::get('alur_03_title', 'Evaluasi Pemerintah') }}</h4>
-                    <p class="text-gray-500 text-sm leading-relaxed">{{ \App\Models\SiteSetting::get('alur_03_desc', 'Hasil survei akan digunakan oleh Bappeda Kabupaten dan Kota Blitar sebagai rujukan kuat dalam merancang program pembangunan daerah di masa mendatang.') }}</p>
+                    <p class="text-gray-500 text-sm leading-relaxed">{{ \App\Models\SiteSetting::get('alur_03_desc', 'Hasil survei akan digunakan oleh Bappeda Kabupaten Blitar sebagai rujukan kuat dalam merancang program pembangunan daerah di masa mendatang.') }}</p>
                 </div>
             </div>
         </div>

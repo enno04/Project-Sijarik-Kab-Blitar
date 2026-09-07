@@ -21,13 +21,12 @@
         while (container && container !== document.body && container.tagName !== 'FORM') {
             const hasRedBorder = container.classList.contains('border-red-300') || 
                                  container.classList.contains('border-red-500') || 
-                                 container.classList.contains('border-red-400') || 
-                                 container.classList.contains('bg-rose-50/50');
+                                 container.classList.contains('border-red-400');
             const errorSpans = container.querySelectorAll('.text-red-500');
 
-            if (hasRedBorder || errorSpans.length > 0) {
+            if ((hasRedBorder || errorSpans.length > 0) && container.id !== 'block-violence-details') {
                 // Hapus kelas merah pada container
-                container.classList.remove('bg-rose-50/50', 'border-red-300', 'border-red-500', 'border-red-400');
+                container.classList.remove('border-red-300', 'border-red-500', 'border-red-400');
                 
                 // Hapus kelas merah pada semua elemen di dalam container
                 container.querySelectorAll('.border-red-500, .border-red-300, .border-red-400').forEach(el => {
@@ -84,11 +83,19 @@
                 </div>
 
             </div>
+            @if ($isSubmitted || session()->has('success'))
+            <a href="/" onclick="if (typeof window.clearAllQuestionnaireData === 'function') { window.clearAllQuestionnaireData(); } window.location.replace('/'); return false;" class="group text-xs font-bold text-[#1C1917] hover:text-[#1E715B] transition-all flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-sm border-2 border-[#1C1917] bg-[#FDFCF8] shadow-[2px_2px_0px_0px_#1C1917] hover:shadow-[3px_3px_0px_0px_#1C1917] hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none duration-150 cursor-pointer shrink-0">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="group-hover:-translate-x-0.5 transition-transform duration-150"><path d="m15 18-6-6 6-6"/></svg>
+                <span class="hidden sm:inline">Kembali ke Beranda</span>
+                <span class="sm:hidden">Kembali</span>
+            </a>
+            @else
             <a href="/" onclick="confirmLeavePage(event)" class="group text-xs font-bold text-[#1C1917] hover:text-[#1E715B] transition-all flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-sm border-2 border-[#1C1917] bg-[#FDFCF8] shadow-[2px_2px_0px_0px_#1C1917] hover:shadow-[3px_3px_0px_0px_#1C1917] hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none duration-150 cursor-pointer shrink-0">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="group-hover:-translate-x-0.5 transition-transform duration-150"><path d="m15 18-6-6 6-6"/></svg>
                 <span class="hidden sm:inline">Kembali ke Halaman</span>
                 <span class="sm:hidden">Kembali</span>
             </a>
+            @endif
         </div>
         @if(!$isSubmitted && !session()->has('success'))
         <!-- Progress Bar -->
@@ -101,6 +108,40 @@
     <main class="w-full max-w-4xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10 md:py-16">
         
         @if ($isSubmitted || session()->has('success'))
+            <!-- SCRIPT PENCEGAH BACK BROWSER & PEMBERSIH INSTAN -->
+            <script>
+                // 1. Eksekusi pembersihan penyimpanan browser seketika saat halaman sukses tampil
+                if (typeof window.clearAllQuestionnaireData === 'function') {
+                    window.clearAllQuestionnaireData();
+                }
+
+                // 2. Proteksi Tombol Back Browser: Jangan izinkan kembali ke formulir Halaman 5
+                (function() {
+                    try {
+                        window.history.replaceState({ page: 'questionnaire_completed' }, document.title, window.location.href);
+                        window.history.pushState({ page: 'questionnaire_trap' }, document.title, window.location.href);
+                        
+                        window.onpopstate = function(e) {
+                            if (typeof window.clearAllQuestionnaireData === 'function') {
+                                window.clearAllQuestionnaireData();
+                            }
+                            // Pengguna menekan tombol Kembali di browser -> Langsung arahkan ke beranda
+                            window.location.replace('/');
+                        };
+
+                        // Mencegah cache browser (bfcache) menampilkan kembali halaman pengisian
+                        window.addEventListener('pageshow', function(event) {
+                            if (event.persisted) {
+                                if (typeof window.clearAllQuestionnaireData === 'function') {
+                                    window.clearAllQuestionnaireData();
+                                }
+                                window.location.replace('/');
+                            }
+                        });
+                    } catch (err) {}
+                })();
+            </script>
+
             <!-- HALAMAN KHUSUS SUKSES PENGISIAN FORMULIR -->
             <div class="max-w-2xl mx-auto my-6 sm:my-12 p-8 sm:p-12 bg-white border-2 border-[#1C1917] shadow-[8px_8px_0px_0px_#1C1917] rounded-sm text-center animate-in fade-in zoom-in-95 duration-400">
                 <!-- Big Badge with Animated Checkmark -->
@@ -122,7 +163,7 @@
 
                 <!-- HANYA SATU TOMBOL: KEMBALI KE HALAMAN BERANDA -->
                 <div class="mt-8">
-                    <a href="/" class="group inline-flex items-center justify-center gap-2.5 px-8 py-3.5 bg-[#1E715B] text-white font-bold text-sm sm:text-base border-2 border-[#1C1917] rounded-sm shadow-[4px_4px_0px_0px_#1C1917] hover:bg-[#165b49] hover:shadow-[5px_5px_0px_0px_#1C1917] hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all duration-150 cursor-pointer">
+                    <a href="/" onclick="if (typeof window.clearAllQuestionnaireData === 'function') { window.clearAllQuestionnaireData(); } window.location.replace('/'); return false;" class="group inline-flex items-center justify-center gap-2.5 px-8 py-3.5 bg-[#1E715B] text-white font-bold text-sm sm:text-base border-2 border-[#1C1917] rounded-sm shadow-[4px_4px_0px_0px_#1C1917] hover:bg-[#165b49] hover:shadow-[5px_5px_0px_0px_#1C1917] hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all duration-150 cursor-pointer">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="group-hover:-translate-x-1 transition-transform duration-200"><path d="m15 18-6-6 6-6"/></svg>
                         <span>Kembali ke Halaman Beranda</span>
                     </a>
@@ -151,7 +192,17 @@
         child_friendly_public_space: $persist(@entangle('child_friendly_public_space').live),
         health_and_welfare: $persist(@entangle('health_and_welfare').live),
         education_and_culture: $persist(@entangle('education_and_culture').live),
-        special_protection: $persist(@entangle('special_protection').live)
+        special_protection: $persist(@entangle('special_protection').live),
+        init() {
+            if (this.health_and_welfare && (typeof this.health_and_welfare.clean_habit_reminded !== 'object' || this.health_and_welfare.clean_habit_reminded === null)) {
+                this.health_and_welfare.clean_habit_reminded = {
+                    'Ayah': '',
+                    'Ibu': '',
+                    'Keluarga Lainnya': '',
+                    'Lingkungan Sekitar': ''
+                };
+            }
+        }
     }">
             <!-- STEP 1: PROFIL RESPONDEN -->
             <div x-show="step === 1" style="{{ $step === 1 ? '' : 'display: none;' }}">
@@ -482,15 +533,15 @@
                                 </span>
                             </button>
                         @else
-                            <button type="button" onclick="confirmFinalSubmit()" wire:loading.attr="disabled" wire:target="submit"
+                            <button type="button" wire:click="requestFinalSubmit" wire:loading.attr="disabled" wire:target="requestFinalSubmit, submit"
                                 class="group relative px-5 sm:px-7 py-2 sm:py-2.5 justify-center bg-[#1C1917] text-white font-bold text-xs sm:text-sm border-2 border-[#1C1917] rounded-sm shadow-[2px_2px_0px_0px_#1E715B] sm:shadow-[3px_3px_0px_0px_#1E715B] hover:bg-black hover:shadow-[3px_3px_0px_0px_#1E715B] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all duration-150 flex items-center gap-1.5 sm:gap-2 cursor-pointer disabled:opacity-80 disabled:cursor-wait">
-                                <span wire:loading.remove wire:target="submit" class="flex items-center gap-1.5 sm:gap-2">
+                                <span wire:loading.remove wire:target="requestFinalSubmit, submit" class="flex items-center gap-1.5 sm:gap-2">
                                     <span>Kirim Kuesioner</span>
                                     <x-lucide-send class="w-3.5 h-3.5 text-emerald-400 group-hover:translate-x-0.5 transition-transform" />
                                 </span>
-                                <span wire:loading.flex wire:target="submit" class="items-center gap-1.5">
+                                <span wire:loading.flex wire:target="requestFinalSubmit, submit" class="items-center gap-1.5">
                                     <x-lucide-loader-2 class="w-3.5 h-3.5 animate-spin text-emerald-400" />
-                                    <span>Menyimpan...</span>
+                                    <span>Memeriksa...</span>
                                 </span>
                             </button>
                         @endif
@@ -594,14 +645,22 @@
             setTimeout(() => {
                 const el = document.getElementById(elementId);
                 if (el) {
+                    const nav = document.querySelector('nav');
+                    const navHeight = nav ? nav.offsetHeight : 70;
                     const rect = el.getBoundingClientRect();
-                    // Scroll smoothly if bottom is below screen or top is too high
-                    if (rect.bottom > window.innerHeight || rect.top < 80) {
-                        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    // Scroll smoothly jika posisi elemen berada di bawah viewport atau terlalu dekat ke navbar
+                    if (rect.bottom > window.innerHeight || rect.top < navHeight + 20) {
+                        const currentScroll = window.pageYOffset || document.documentElement.scrollTop;
+                        const targetY = currentScroll + rect.top - navHeight - 20;
+                        window.scrollTo({
+                            top: Math.max(0, targetY),
+                            behavior: 'smooth'
+                        });
                     }
                 }
-            }, 60);
+            }, 70);
         }
+        window.scrollToRevealed = scrollToRevealed;
 
         function confirmResetFormModal() {
             const livewireEl = document.querySelector('[wire\\:id]');
@@ -799,7 +858,19 @@
             }
         }
 
+        window.addEventListener('prompt-final-confirmation', () => {
+            confirmFinalSubmit();
+        });
+        document.addEventListener('livewire:initialized', () => {
+            if (window.Livewire) {
+                Livewire.on('prompt-final-confirmation', () => {
+                    confirmFinalSubmit();
+                });
+            }
+        });
+
         function confirmFinalSubmit() {
+
             Swal.fire({
                 title: '<div class="font-serif font-black text-2xl text-[#1C1917] tracking-tight">Kirim Kuesioner?</div>',
                 html: `

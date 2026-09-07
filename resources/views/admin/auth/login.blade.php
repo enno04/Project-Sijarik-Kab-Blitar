@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
-    <link rel="icon" type="image/png" href="{{ asset('logos/bappeda.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('logos/kab-blitar.png') }}">
     <style>
         body { font-family: 'Space Grotesk', sans-serif; }
         .font-serif { font-family: 'DM Serif Display', serif; }

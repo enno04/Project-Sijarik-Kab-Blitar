@@ -70,9 +70,9 @@
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
                 </div>
             </div>
-            <div class="text-2xl font-bold text-[#1C1917]">0%</div>
+            <div class="text-2xl font-bold text-[#1C1917]">{{ $aktaPct }}%</div>
             <div class="text-sm text-gray-500 mt-1">Hak Identitas</div>
-            <div class="text-xs text-gray-400 mt-0.5">Memiliki Akta / KIA</div>
+            <div class="text-xs text-gray-400 mt-0.5">Memiliki Akta Kelahiran</div>
         </div>
 
         {{-- Indeks Keamanan --}}
@@ -82,8 +82,8 @@
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                 </div>
             </div>
-            <div class="text-2xl font-bold text-[#1C1917]">0%</div>
-            <div class="text-sm text-gray-500 mt-1">Indeks Keamanan</div>
+            <div class="text-2xl font-bold text-[#1C1917]">{{ $nyamanPct }}%</div>
+            <div class="text-sm text-gray-500 mt-1">Kenyamanan Keluarga</div>
             <div class="text-xs text-gray-400 mt-0.5">Merasa Nyaman di Keluarga</div>
         </div>
     </div>
@@ -240,13 +240,54 @@
 
     {{-- 4. Aspirasi Pembangunan --}}
     <div class="bg-white border border-[#EAE5D9] shadow-sm rounded-xl p-5">
-        <h3 class="text-sm font-bold font-serif text-[#1C1917] mb-1">Panel Aspirasi Pembangunan</h3>
-        <p class="text-xs text-gray-400 mb-4">Tarikan data kuesioner untuk Musrenbang Anak</p>
-        <div class="flex flex-col items-center justify-center py-10 text-gray-400">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="mb-3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            <p class="text-sm">Belum ada usulan fasilitas dari responden</p>
-            <p class="text-xs mt-1">Data akan muncul setelah ada yang mengisi kuesioner</p>
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h3 class="text-sm font-bold font-serif text-[#1C1917] mb-0.5">Panel Aspirasi Pembangunan</h3>
+                <p class="text-xs text-gray-400">Tarikan aspirasi & harapan terbaru anak untuk Musrenbang Anak</p>
+            </div>
+            <a href="{{ route('admin.aspirations.index') }}" class="text-xs font-semibold text-[#1E715B] hover:underline flex items-center gap-1">
+                <span>Lihat Semua</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
         </div>
+
+        @if(isset($recentAspirations) && $recentAspirations->isNotEmpty())
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                @foreach($recentAspirations as $item)
+                    @php
+                        $resp = $item->respondent;
+                        $wishes = $item->special_protection['wishes'] ?? '';
+                        $age = !empty($resp?->dob) ? \Carbon\Carbon::parse($resp->dob)->age : null;
+                    @endphp
+                    <div class="p-4 rounded-xl bg-[#FDFCF8] border border-[#EAE5D9] flex flex-col justify-between hover:border-[#1E715B]/40 transition">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="font-bold text-xs text-gray-800 truncate">{{ $resp?->name ?? 'Responden' }}</span>
+                                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    {{ $resp?->district?->name ?? 'Kab. Blitar' }}
+                                </span>
+                            </div>
+                            <p class="text-xs text-gray-600 italic line-clamp-3 mb-3">
+                                "{{ $wishes }}"
+                            </p>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-[#EAE5D9]/60 text-[11px] text-gray-400">
+                            <span>{{ $age ? $age . ' thn &bull; ' : '' }}{{ $resp?->gender ?? '' }}</span>
+                            <a href="{{ route('admin.aspirations.show', $item->id) }}" class="text-[#1E715B] font-bold hover:underline flex items-center gap-0.5">
+                                Detail
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                            </a>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @else
+            <div class="flex flex-col items-center justify-center py-10 text-gray-400">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="mb-3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <p class="text-sm">Belum ada usulan fasilitas dari responden</p>
+                <p class="text-xs mt-1">Data akan muncul setelah ada yang mengisi kuesioner</p>
+            </div>
+        @endif
     </div>
 
 </x-admin-layout>

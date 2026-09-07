@@ -1,0 +1,584 @@
+<?php
+
+namespace Tests\Feature;
+
+use Tests\TestCase;
+use Livewire\Livewire;
+use App\Livewire\QuestionnaireForm;
+use App\Models\District;
+use App\Models\Village;
+use App\Models\Respondent;
+use App\Models\Aspiration;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+
+class AdminPersistenceTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->artisan('migrate');
+        $district = District::create(['name' => 'Kecamatan Kanigoro']);
+        Village::create(['district_id' => $district->id, 'name' => 'Desa Kanigoro']);
+    }
+
+    public function test_form_submission_persists_to_db_and_renders_in_admin()
+    {
+        $district = District::first();
+        $village = Village::where('district_id', $district->id)->first();
+
+        $uniqueName = 'Anak Test Verifikasi Admin Persistensi';
+        $cleanHabitData = [
+            'Ayah' => 'Tidak Pernah',
+            'Ibu' => 'Sering',
+            'Keluarga Lainnya' => 'Kadang-kadang',
+            'Lingkungan Sekitar' => 'Jarang',
+        ];
+        $studySupportData = [
+            'Ayah' => 'Sering',
+            'Ibu' => 'Selalu',
+            'Keluarga Lainnya' => 'Kadang-kadang',
+            'Lingkungan Sekitar' => 'Jarang',
+        ];
+        $leisureSupportData = [
+            'Ayah' => 'Kadang-kadang',
+            'Ibu' => 'Sering',
+            'Keluarga Lainnya' => 'Jarang',
+            'Lingkungan Sekitar' => 'Tidak Pernah',
+        ];
+        $worshipData = [
+            'Ayah' => 'Selalu',
+            'Ibu' => 'Selalu',
+            'Lingkungan Sekitar' => 'Sering',
+        ];
+        $opinionData = [
+            'Ayah' => 'Sering',
+            'Ibu' => 'Selalu',
+            'Lingkungan Sekitar' => 'Kadang-kadang',
+        ];
+        $choresData = [
+            'Ayah' => 'Kadang-kadang',
+            'Ibu' => 'Sering',
+            'Lingkungan Sekitar' => 'Jarang',
+        ];
+        $gadgetImpactData = [
+            'Ayah' => 'Sering',
+            'Ibu' => 'Selalu',
+            'Lingkungan Sekitar' => 'Kadang-kadang',
+        ];
+        $gadgetAccompaniedData = [
+            'Ayah' => 'Kadang-kadang',
+            'Ibu' => 'Sering',
+            'Lingkungan Sekitar' => 'Tidak Pernah',
+        ];
+
+        $internetExperiencesData = [
+            'Melihat iklan judi' => 'Ya',
+            'Melihat tayangan atau iklan tidak sopan' => 'Tidak',
+            'Ditipu' => 'Tidak',
+            'Dibully' => 'Ya',
+            'Dimintai uang/pulsa' => 'Tidak',
+            'Diancam' => 'Tidak',
+            'Diajak bertemu' => 'Tidak',
+            'Diperlihatkan atau dikirimi gambar/foto/ video tidak sopan' => 'Ya',
+            'Diminta mengirim/ membuat foto/ video tidak sopan' => 'Tidak',
+        ];
+
+        $physicalViolenceData = [
+            'Dicubit' => 'Ya',
+            'Dijewer' => 'Ya',
+            'Dijambak (ditarik rambutnya)' => 'Tidak',
+            'Dipukul' => 'Ya',
+            'Ditendang' => 'Tidak',
+            'Diinjak' => 'Tidak',
+            'Ditampar' => 'Tidak',
+            'Didorong' => 'Ya',
+            'Dikurung' => 'Tidak',
+            'Ditarik' => 'Tidak',
+        ];
+
+        $psychologicalViolenceData = [
+            'Dibandingkan dengan anak lain' => 'Ya',
+            'Dibully' => 'Ya',
+            'Dipelototin' => 'Tidak',
+            'Dibentak' => 'Ya',
+            'Dimarahi' => 'Ya',
+            'Dihina' => 'Tidak',
+            'Diusir' => 'Tidak',
+            'Dipermalukan' => 'Ya',
+        ];
+
+        $violenceActorsData = ['Ayah', 'Ibu', 'Teman'];
+        $psychActorsData = ['Ayah', 'Lingkungan sekitar'];
+        $customSituation = 'Saat ini sedang fokus belajar mandiri dan wirausaha';
+
+        Livewire::test(QuestionnaireForm::class)
+            ->set('step', 5)
+            ->set('district_id', $district->id)
+            ->set('village_id', $village->id)
+            ->set('name', $uniqueName)
+            ->set('gender', 'Laki-laki')
+            ->set('dob', '2010-05-15')
+            ->set('profile', [
+                'education_status' => 'Bersekolah',
+                'education_type' => 'Formal',
+                'formal_level' => 'SMP / MTs',
+                'school_name' => 'SMPN 1 Blitar',
+                'last_class' => 'Kelas 8',
+            ])
+            ->set('civil_rights', [
+                'has_akta' => 'Ya',
+                'id_card' => 'Punya KIA (Kartu Identitas Anak)',
+                'benefit' => 'Memudahkan pendaftaran sekolah & bansos',
+                'knows_kia' => 'Ya',
+                'has_kia' => 'Ya',
+                'who_explained' => 'Guru dan Orang Tua',
+            ])
+            ->set('child_participation', [
+                'joined_org' => 'Ya',
+                'active_in_org' => 'Ya',
+                'org_field' => 'OSIS / Forum Anak',
+                'where_involved' => 'Sekolah',
+                'opinion_opportunity' => 'Sering',
+                'is_disabled' => 'Tidak',
+                'info_needed' => ['Pendidikan / Beasiswa', 'Kesehatan Anak'],
+                'info_source' => ['Media Sosial', 'Guru'],
+            ])
+            ->set('family_environment', [
+                'knows_child_rights' => 'Tahu',
+                'feel_comfortable' => 'Ya',
+                'violence_forms' => ['Verbal'],
+                'parent_knowledge_needed' => ['Pola Asuh Positif'],
+            ])
+            ->set('early_marriage_prevention', [
+                'knows_dispensation' => 'Tahu',
+                'cause_marriage' => ['Faktor Ekonomi'],
+                'effort_marriage' => ['Edukasi remaja'],
+                'knows_2p' => 'Tahu',
+                'involved_in_2p' => 'Ya',
+                'activity_2p' => 'Sosialisasi sebaya',
+            ])
+            ->set('child_friendly_public_space', [
+                'visited_rbra' => 'Pernah',
+                'has_cfd' => 'Ya',
+                'play_space_input' => 'Taman bermain ramah anak ditambah fasilitas WiFi edukasi',
+                'transport_to_school' => 'Sepeda',
+                'has_crossing_officer' => 'Ada',
+                'has_safe_sidewalk' => 'Ada',
+            ])
+            ->set('health_and_welfare', [
+                'access_easy' => 'Mudah',
+                'main_issue' => 'Kesehatan Mental / Stres',
+                'service_to_improve' => 'Konseling remaja gratis',
+                'clean_habit_reminded' => $cleanHabitData,
+                'smokes' => 'Tidak',
+                'study_support' => $studySupportData,
+                'leisure_support' => $leisureSupportData,
+                'support_types' => ['Uang Saku', 'Bimbingan Belajar'],
+                'worship_encouraged' => $worshipData,
+                'opinion_encouraged' => $opinionData,
+                'chores_encouraged' => $choresData,
+            ])
+            ->set('education_and_culture', [
+                'has_adequate_facilities' => 'Cukup',
+                'comfortable_at_school' => 'Ya, sangat nyaman',
+                'school_facility_to_improve' => 'Toilet dan Sanitasi',
+                'gadget_impact_explained' => $gadgetImpactData,
+                'frequent_leisure_activity' => 'Bermain game / Berselancar di medsos',
+                'gadget_allowed' => 'Boleh',
+                'gadget_main_usage' => 'Belajar & Hiburan',
+                'game_genres' => ['Petualangan / Edukasi'],
+                'gov_activity_desired' => 'Festival Minat Bakat Anak',
+            ])
+            ->set('special_protection', [
+                'feel_safe' => 'Selalu',
+                'unsafe_place' => 'Internet/media sosial',
+                'has_gadget_rules' => 'Ya',
+                'gadget_accompanied' => $gadgetAccompaniedData,
+                'gadget_usage_duration' => '1-2 jam sehari',
+                'internet_experiences' => $internetExperiencesData,
+                'experienced_violence' => 'Ya',
+                'physical_violence' => $physicalViolenceData,
+                'violence_actors' => $violenceActorsData,
+                'psychological_violence' => $psychologicalViolenceData,
+                'psychological_actors' => $psychActorsData,
+                'current_situation' => 'Kondisi di atas tidak menggambarkan kondisi saya',
+                'current_situation_custom' => $customSituation,
+                'report_to' => 'UPTD PPA',
+                'wishes' => 'Semoga Blitar makin ramah anak dan banyak ruang terbuka hijau gratis.',
+            ])
+            ->call('submit')
+            ->assertHasNoErrors();
+
+        $saved = Respondent::where('name', $uniqueName)->first();
+        $this->assertNotNull($saved, 'Responden harus tersimpan di database');
+
+        $aspiration = $saved->aspiration;
+        $this->assertNotNull($aspiration, 'Aspirasi harus tersimpan di database');
+
+        $this->assertEquals($cleanHabitData, $aspiration->health_and_welfare['clean_habit_reminded']);
+        $this->assertEquals($studySupportData, $aspiration->health_and_welfare['study_support']);
+        $this->assertEquals($leisureSupportData, $aspiration->health_and_welfare['leisure_support']);
+        $this->assertEquals($worshipData, $aspiration->health_and_welfare['worship_encouraged']);
+        $this->assertEquals($opinionData, $aspiration->health_and_welfare['opinion_encouraged']);
+        $this->assertEquals($choresData, $aspiration->health_and_welfare['chores_encouraged']);
+        $this->assertEquals($gadgetImpactData, $aspiration->education_and_culture['gadget_impact_explained']);
+        $this->assertEquals($gadgetAccompaniedData, $aspiration->special_protection['gadget_accompanied']);
+
+        // Check Special Protection DB Persistence
+        $this->assertEquals($internetExperiencesData, $aspiration->special_protection['internet_experiences']);
+        $this->assertEquals('Ya', $aspiration->special_protection['experienced_violence']);
+        $this->assertEquals($physicalViolenceData, $aspiration->special_protection['physical_violence']);
+        $this->assertEquals($violenceActorsData, $aspiration->special_protection['violence_actors']);
+        $this->assertEquals($psychologicalViolenceData, $aspiration->special_protection['psychological_violence']);
+        $this->assertEquals($psychActorsData, $aspiration->special_protection['psychological_actors']);
+        $this->assertEquals('Kondisi di atas tidak menggambarkan kondisi saya', $aspiration->special_protection['current_situation']);
+        $this->assertEquals($customSituation, $aspiration->special_protection['current_situation_custom']);
+        $this->assertEquals('UPTD PPA', $aspiration->special_protection['report_to']);
+
+        // Check view rendering
+        $viewResp = view('admin.respondents.show', ['respondent' => $saved])->render();
+        $this->assertStringContainsString('Dukungan Belajar & Tugas Sekolah:', $viewResp);
+        $this->assertStringContainsString('Dukungan Minat/Bakat/Waktu Luang:', $viewResp);
+        $this->assertStringContainsString('Dorongan Beribadah:', $viewResp);
+        $this->assertStringContainsString('Penjelasan Manfaat & Dampak Negatif Gadget:', $viewResp);
+        $this->assertStringContainsString('Pendampingan Saat Main Gadget:', $viewResp);
+        $this->assertStringContainsString('Pengalaman Selama Menggunakan Internet (No. 6):', $viewResp);
+        $this->assertStringContainsString('Melihat iklan judi', $viewResp);
+        $this->assertStringContainsString('Detail Bentuk &amp; Pelaku Kekerasan yang Dialami:', $viewResp);
+        $this->assertStringContainsString('Dicubit', $viewResp);
+        $this->assertStringContainsString('UPTD PPA', $viewResp);
+        $this->assertStringContainsString($customSituation, $viewResp);
+
+        $viewAsp = view('admin.aspirations.show', ['respondent' => $saved])->render();
+        $this->assertStringContainsString('Dukungan Belajar & Tugas Sekolah:', $viewAsp);
+        $this->assertStringContainsString('Pendampingan Saat Main Gadget:', $viewAsp);
+        $this->assertStringContainsString('Pengalaman Selama Menggunakan Internet (No. 6):', $viewAsp);
+        $this->assertStringContainsString('Detail Bentuk &amp; Pelaku Kekerasan yang Dialami:', $viewAsp);
+        $this->assertStringContainsString('Semoga Blitar makin ramah anak', $viewAsp);
+        $this->assertStringContainsString($customSituation, $viewAsp);
+
+        $controller = new \App\Http\Controllers\Admin\AdminDashboardController();
+        $viewDash = $controller->index()->render();
+        $this->assertStringContainsString($uniqueName, $viewDash);
+    }
+
+    public function test_support_types_checkbox_selection_and_behavior()
+    {
+        $test = Livewire::test(QuestionnaireForm::class)
+            ->set('step', 4);
+
+        // Verify initial state is empty array, NOT string or boolean
+        $hw = $test->get('health_and_welfare');
+        $this->assertIsArray($hw['support_types']);
+        $this->assertEmpty($hw['support_types']);
+
+        // 1. Select one option: only that option is selected (NOT ALL options!)
+        $test->set('health_and_welfare.support_types', ['Didampingi saat belajar']);
+        $hw = $test->get('health_and_welfare');
+        $this->assertCount(1, $hw['support_types']);
+        $this->assertEquals(['Didampingi saat belajar'], $hw['support_types']);
+
+        // 2. Select two options
+        $test->set('health_and_welfare.support_types', ['Didampingi saat belajar', 'Diberi semangat atau motivasi']);
+        $hw = $test->get('health_and_welfare');
+        $this->assertCount(2, $hw['support_types']);
+
+        // 3. Select 'Belum pernah mendapat dukungan': should clear other options
+        $test->set('health_and_welfare.support_types', [
+            'Didampingi saat belajar',
+            'Diberi semangat atau motivasi',
+            'Belum pernah mendapat dukungan'
+        ]);
+        $hw = $test->get('health_and_welfare');
+        $this->assertEquals(['Belum pernah mendapat dukungan'], $hw['support_types']);
+
+        // 4. Selecting another option after 'Belum pernah mendapat dukungan' clears 'Belum pernah mendapat dukungan'
+        $test->set('health_and_welfare.support_types', [
+            'Belum pernah mendapat dukungan',
+            'Disediakan buku atau alat belajar'
+        ]);
+        $hw = $test->get('health_and_welfare');
+        $this->assertEquals(['Disediakan buku atau alat belajar'], $hw['support_types']);
+
+        // 5. Selecting more than 3 options is capped at max 3
+        $test->set('health_and_welfare.support_types', [
+            'Didampingi saat belajar',
+            'Diberi semangat atau motivasi',
+            'Disediakan buku atau alat belajar',
+            'Diikutkan les atau bimbingan belajar'
+        ]);
+        $hw = $test->get('health_and_welfare');
+        $this->assertCount(3, $hw['support_types']);
+    }
+
+    public function test_special_protection_interactive_behavior_and_validation()
+    {
+        $test = Livewire::test(QuestionnaireForm::class)
+            ->set('step', 5);
+
+        // 1. Test setAllInternetExperiencesToNo
+        $test->call('setAllInternetExperiencesToNo');
+        $sp = $test->get('special_protection');
+        $this->assertCount(9, $sp['internet_experiences']);
+        foreach ($sp['internet_experiences'] as $val) {
+            $this->assertEquals('Tidak', $val);
+        }
+
+        // 2. Test toggling experienced_violence from Ya to Tidak resets details
+        $test->set('special_protection.experienced_violence', 'Ya')
+            ->set('special_protection.physical_violence.Dicubit', 'Ya')
+            ->set('special_protection.violence_actors', ['Ayah', 'Ibu'])
+            ->set('special_protection.psychological_violence.Dibentak', 'Ya')
+            ->set('special_protection.psychological_actors', ['Teman']);
+
+        $sp = $test->get('special_protection');
+        $this->assertEquals('Ya', $sp['physical_violence']['Dicubit']);
+        $this->assertEquals(['Ayah', 'Ibu'], $sp['violence_actors']);
+
+        // Now set to Tidak via component update
+        $test->set('special_protection.experienced_violence', 'Tidak');
+        $sp = $test->get('special_protection');
+        $this->assertEquals('', $sp['physical_violence']['Dicubit']);
+        $this->assertEmpty($sp['violence_actors']);
+        $this->assertEquals('', $sp['psychological_violence']['Dibentak']);
+        $this->assertEmpty($sp['psychological_actors']);
+
+        // 3. Test current_situation custom text reset when another option is picked
+        $test->set('special_protection.current_situation', 'Kondisi di atas tidak menggambarkan kondisi saya')
+            ->set('special_protection.current_situation_custom', 'Kondisi khusus tertentu');
+
+        $this->assertEquals('Kondisi khusus tertentu', $test->get('special_protection')['current_situation_custom']);
+
+        $test->set('special_protection.current_situation', 'Senang lebih dekat dengan orang tua');
+        $this->assertEquals('', $test->get('special_protection')['current_situation_custom']);
+
+        // 4. Test Q9 is hidden when no physical violence is Ya, and appears when Ya is chosen
+        $test->set('special_protection.experienced_violence', 'Ya');
+        $this->assertFalse($test->instance()->hasPhysicalViolenceYes());
+        $test->assertDontSee('block-violence-actors');
+
+        $test->set('special_protection.physical_violence.Dipukul', 'Ya');
+        $this->assertTrue($test->instance()->hasPhysicalViolenceYes());
+        $test->assertSee('block-violence-actors');
+        $test->assertSee('pada no 8, siapa yang paling sering melakukannya');
+
+        // Reset Dipukul to Tidak -> Q9 hides and actors reset
+        $test->set('special_protection.violence_actors', ['Ayah']);
+        $test->set('special_protection.physical_violence.Dipukul', 'Tidak');
+        $this->assertFalse($test->instance()->hasPhysicalViolenceYes());
+        $this->assertEmpty($test->get('special_protection')['violence_actors']);
+        $test->assertDontSee('block-violence-actors');
+
+        // 5. Test Q11 is hidden when no psychological violence is Ya, and appears when Ya is chosen
+        $this->assertFalse($test->instance()->hasPsychologicalViolenceYes());
+        $test->assertDontSee('block-psychological-actors');
+
+        $test->set('special_protection.psychological_violence.Dibentak', 'Ya');
+        $this->assertTrue($test->instance()->hasPsychologicalViolenceYes());
+        $test->assertSee('block-psychological-actors');
+        $test->assertSee('pada no 10 siapa yang melakukannya');
+
+        // Reset Dibentak to '' -> Q11 hides and actors reset
+        $test->set('special_protection.psychological_actors', ['Teman']);
+        $test->set('special_protection.psychological_violence.Dibentak', '');
+        $this->assertFalse($test->instance()->hasPsychologicalViolenceYes());
+        $this->assertEmpty($test->get('special_protection')['psychological_actors']);
+        $test->assertDontSee('block-psychological-actors');
+
+        // 6. Test skippability: Q8 & Q10 can be left completely blank and still pass validation
+        $test->call('setAllInternetExperiencesToNo');
+        $test->set('education_and_culture', [
+            'comfortable_at_school' => 'Ya',
+            'school_facility_to_improve' => 'Toilet',
+            'gadget_allowed' => 'Tidak',
+            'gadget_impact_explained' => ['Ayah' => 'Ya'],
+            'frequent_leisure_activity' => 'Membaca',
+            'gadget_main_usage' => 'Belajar',
+            'gov_activity_desired' => 'Pelatihan',
+        ]);
+        $test->set('special_protection.feel_safe', 'Ya')
+            ->set('special_protection.unsafe_place', 'Jalan sepi')
+            ->set('special_protection.has_gadget_rules', 'Ya')
+            ->set('special_protection.gadget_usage_duration', '1 - 2 Jam')
+            ->set('special_protection.gadget_accompanied', ['Ibu' => 'Ya'])
+            ->set('special_protection.experienced_violence', 'Ya')
+            // Leave physical_violence and psychological_violence completely blank (skipped)
+            ->set('special_protection.current_situation', 'Senang belajar')
+            ->set('special_protection.report_to', 'Orang tua')
+            ->set('special_protection.wishes', 'Semoga anak Blitar semakin bahagia dan terlindungi.');
+
+        $this->assertTrue($test->instance()->validateStep());
+
+        // 7. Test wishes (No. 14) is mandatory
+        $test->set('special_protection.wishes', '');
+        try {
+            $test->call('validateStep');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            // Expected
+        }
+        $test->assertHasErrors(['special_protection.wishes']);
+    }
+
+    public function test_submit_with_unanswered_questions_fails_and_dispatches_error()
+    {
+        $initialRespondents = Respondent::count();
+        $test = Livewire::test(QuestionnaireForm::class)
+            ->set('step', 5);
+
+        try {
+            $test->call('submit');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            // Expected
+        }
+
+        $test->assertDispatched('show-error');
+        $test->assertDispatched('scroll-to-first-error');
+        $this->assertEquals($initialRespondents, Respondent::count(), 'Respondent must NOT be created when validation fails.');
+    }
+
+    public function test_request_final_submit_with_unanswered_questions_dispatches_error_and_does_not_prompt_confirmation()
+    {
+        $test = Livewire::test(QuestionnaireForm::class)
+            ->set('step', 5);
+
+        try {
+            $test->call('requestFinalSubmit');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            // Expected
+        }
+
+        $test->assertDispatched('show-error');
+        $test->assertDispatched('scroll-to-first-error');
+        $test->assertNotDispatched('prompt-final-confirmation');
+    }
+
+    public function test_post_submission_cleans_session_and_mounts_at_step_one()
+    {
+        $district = District::first();
+        $village = Village::where('district_id', $district->id)->first();
+
+        // 1. Simulasikan pengisian lengkap dan submit berhasil
+        $uniqueName = 'Anak Test Post Submit Reset ' . uniqid();
+        $component = Livewire::test(QuestionnaireForm::class)
+            ->set('step', 5)
+            ->set('district_id', $district->id)
+            ->set('village_id', $village->id)
+            ->set('name', $uniqueName)
+            ->set('gender', 'Perempuan')
+            ->set('dob', '2011-08-20')
+            ->set('profile', [
+                'education_status' => 'Bersekolah',
+                'education_type' => 'Formal',
+                'formal_level' => 'SMP / MTs',
+                'school_name' => 'SMPN 2 Blitar',
+                'last_class' => 'Kelas 7',
+            ])
+            ->set('civil_rights', [
+                'has_akta' => 'Ya',
+                'id_card' => 'Punya KIA (Kartu Identitas Anak)',
+                'benefit' => 'Memudahkan layanan publik',
+                'knows_kia' => 'Ya',
+                'has_kia' => 'Ya',
+                'who_explained' => 'Orang Tua',
+            ])
+            ->set('child_participation', [
+                'joined_org' => 'Tidak',
+                'active_in_org' => 'Tidak',
+                'opinion_opportunity' => 'Sering',
+                'is_disabled' => 'Tidak',
+                'info_needed' => ['Pendidikan / Beasiswa'],
+                'info_source' => ['Guru'],
+            ])
+            ->set('family_environment', [
+                'knows_child_rights' => 'Tahu',
+                'feel_comfortable' => 'Ya',
+                'violence_forms' => ['Verbal'],
+                'parent_knowledge_needed' => ['Pola Asuh Positif'],
+            ])
+            ->set('early_marriage_prevention', [
+                'knows_dispensation' => 'Tahu',
+                'cause_marriage' => ['Faktor Ekonomi'],
+                'effort_marriage' => ['Edukasi'],
+                'knows_2p' => 'Tahu',
+                'involved_in_2p' => 'Tidak',
+            ])
+            ->set('child_friendly_public_space', [
+                'visited_rbra' => 'Pernah',
+                'has_cfd' => 'Ya',
+                'transport_to_school' => 'Jalan Kaki',
+                'has_crossing_officer' => 'Ada',
+                'has_safe_sidewalk' => 'Ada',
+            ])
+            ->set('health_and_welfare', [
+                'access_easy' => 'Mudah',
+                'main_issue' => 'Kesehatan Mental',
+                'service_to_improve' => 'Puskesmas Ramah Anak',
+                'clean_habit_reminded' => ['Ayah' => 'Sering', 'Ibu' => 'Selalu', 'Keluarga Lainnya' => 'Jarang', 'Lingkungan Sekitar' => 'Jarang'],
+                'smokes' => 'Tidak',
+                'study_support' => ['Ayah' => 'Sering', 'Ibu' => 'Selalu', 'Keluarga Lainnya' => 'Jarang', 'Lingkungan Sekitar' => 'Jarang'],
+                'leisure_support' => ['Ayah' => 'Sering', 'Ibu' => 'Selalu', 'Keluarga Lainnya' => 'Jarang', 'Lingkungan Sekitar' => 'Jarang'],
+                'support_types' => ['Belum pernah mendapat dukungan'],
+                'worship_encouraged' => ['Ayah' => 'Selalu', 'Ibu' => 'Selalu', 'Lingkungan Sekitar' => 'Sering'],
+                'opinion_encouraged' => ['Ayah' => 'Selalu', 'Ibu' => 'Selalu', 'Lingkungan Sekitar' => 'Sering'],
+                'chores_encouraged' => ['Ayah' => 'Selalu', 'Ibu' => 'Selalu', 'Lingkungan Sekitar' => 'Sering'],
+            ])
+            ->set('education_and_culture', [
+                'has_adequate_facilities' => 'Cukup',
+                'comfortable_at_school' => 'Ya',
+                'school_facility_to_improve' => 'Perpustakaan',
+                'gadget_impact_explained' => ['Ayah' => 'Sering', 'Ibu' => 'Selalu', 'Lingkungan Sekitar' => 'Jarang'],
+                'frequent_leisure_activity' => 'Membaca',
+                'gadget_allowed' => 'Boleh',
+                'gadget_main_usage' => 'Belajar',
+                'game_genres' => ['Petualangan / Edukasi'],
+                'gov_activity_desired' => 'Lomba Karya Tulis',
+            ])
+            ->set('special_protection', [
+                'feel_safe' => 'Selalu',
+                'unsafe_place' => 'Jalanan Sepi',
+                'has_gadget_rules' => 'Ya',
+                'gadget_accompanied' => ['Ayah' => 'Sering', 'Ibu' => 'Selalu', 'Lingkungan Sekitar' => 'Jarang'],
+                'gadget_usage_duration' => '1 jam',
+                'internet_experiences' => [
+                    'Melihat iklan judi' => 'Tidak',
+                    'Melihat tayangan atau iklan tidak sopan' => 'Tidak',
+                    'Ditipu' => 'Tidak',
+                    'Dibully' => 'Tidak',
+                    'Dimintai uang/pulsa' => 'Tidak',
+                    'Diancam' => 'Tidak',
+                    'Diajak bertemu' => 'Tidak',
+                    'Diperlihatkan atau dikirimi gambar/foto/ video tidak sopan' => 'Tidak',
+                    'Diminta mengirim/ membuat foto/ video tidak sopan' => 'Tidak',
+                ],
+                'experienced_violence' => 'Tidak',
+                'physical_violence' => [
+                    'Dicubit' => '', 'Dijewer' => '', 'Dijambak (ditarik rambutnya)' => '', 'Dipukul' => '', 'Ditendang' => '',
+                    'Diinjak' => '', 'Ditampar' => '', 'Didorong' => '', 'Dikurung' => '', 'Ditarik' => '',
+                ],
+                'violence_actors' => [],
+                'psychological_violence' => [
+                    'Dibandingkan dengan anak lain' => '', 'Dibully' => '', 'Dipelototin' => '', 'Dibentak' => '',
+                    'Dimarahi' => '', 'Dihina' => '', 'Diusir' => '', 'Dipermalukan' => '',
+                ],
+                'psychological_actors' => [],
+                'current_situation' => 'Pelajar aktif',
+                'report_to' => 'Guru BK',
+                'wishes' => 'Semoga semua anak di Blitar terlindungi dengan baik.',
+            ])
+            ->call('submit');
+
+        $component->assertDispatched('form-submitted');
+        $component->assertSet('isSubmitted', true);
+
+        // 2. Pastikan session questionnaire_form_data kosong & questionnaire_step di-reset ke 1
+        $this->assertNull(session('questionnaire_form_data'));
+        $this->assertEquals(1, session('questionnaire_step'));
+
+        // 3. Simulasikan responden membuka kembali formulir kuesioner dari beranda
+        $newVisit = Livewire::test(QuestionnaireForm::class);
+        $this->assertEquals(1, $newVisit->get('step'), 'Saat dibuka kembali, kuesioner wajib langsung berada di Halaman 1');
+        $this->assertEmpty($newVisit->get('name'), 'Nama harus dalam keadaan kosong');
+    }
+}
+
+

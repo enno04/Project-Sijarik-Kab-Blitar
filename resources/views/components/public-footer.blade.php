@@ -1,17 +1,18 @@
-<footer class="w-full border-t border-[#EAE5D9] bg-[#F2ECE4]/90 mt-auto py-8 md:py-6">
+<footer class="w-full border-t border-[#EAE5D9] bg-[#F2ECE4]/90 mt-auto pt-8 pb-16 sm:py-6">
     <div class="max-w-5xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6 md:gap-4 text-xs text-gray-500 font-mono">
         
         <!-- Branding Section -->
         <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-4 flex-wrap justify-center text-center sm:text-left">
-            <div class="flex items-center justify-center gap-4">
+            <div class="flex items-center justify-center gap-3 sm:gap-4">
                 <img src="{{ asset('logos/bappeda.png') }}" alt="Bappeda" class="h-9 sm:h-10 w-auto object-contain drop-shadow-sm">
+                <img src="{{ asset('logos/kab-blitar.png') }}" alt="Kabupaten Blitar" class="h-8 sm:h-9 w-auto object-contain drop-shadow-sm">
             </div>
             
             <div class="h-8 w-px bg-[#D4CFC6] mx-2 hidden sm:block"></div>
             
             <div class="flex flex-col">
                 <span class="font-serif italic text-gray-800 font-bold text-base leading-tight">SI JARIK</span> 
-                <span class="text-[11px] font-sans tracking-wide mt-0.5">{{ \App\Models\SiteSetting::get('footer_text', 'Bappeda Kabupaten & Kota Blitar') }}</span>
+                <span class="text-[11px] font-sans tracking-wide mt-0.5">{{ \App\Models\SiteSetting::get('footer_text', 'Bappeda Kabupaten Blitar') }}</span>
             </div>
         </div>
         
