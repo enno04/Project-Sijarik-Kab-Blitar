@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
-    <link rel="icon" type="image/png" href="{{ asset('logos/kab-blitar.png') }}">
+    <x-favicon />
     <style>
         body { font-family: 'Space Grotesk', sans-serif; }
         .font-serif { font-family: 'DM Serif Display', serif; }
@@ -62,7 +62,7 @@
                             id="username"
                             name="username"
                             type="text"
-                            autocomplete="email"
+                            autocomplete="username"
                             required
                             value="{{ old('username') }}"
                             class="w-full rounded-sm border-2 border-[#1C1917] bg-[#F9F8F6] px-4 py-3 text-sm text-[#1C1917] focus:bg-white focus:outline-none focus:ring-0 focus:shadow-[4px_4px_0px_0px_#1C1917] transition-all"

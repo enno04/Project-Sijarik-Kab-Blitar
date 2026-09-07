@@ -579,6 +579,33 @@ class AdminPersistenceTest extends TestCase
         $this->assertEquals(1, $newVisit->get('step'), 'Saat dibuka kembali, kuesioner wajib langsung berada di Halaman 1');
         $this->assertEmpty($newVisit->get('name'), 'Nama harus dalam keadaan kosong');
     }
+
+    public function test_admin_can_login_with_username_only()
+    {
+        $this->artisan('db:seed', ['--class' => 'DatabaseSeeder']);
+
+        // 1. Coba login dengan username supersijarik
+        $response = $this->post(route('admin.login.post'), [
+            'username' => 'supersijarik',
+            'password' => 'password',
+        ]);
+
+        $response->assertRedirect(route('admin.dashboard'));
+        $this->assertAuthenticated();
+
+        // Logout
+        $this->post(route('admin.logout'));
+        $this->assertGuest();
+
+        // 2. Coba login dengan username adminsijarik
+        $response2 = $this->post(route('admin.login.post'), [
+            'username' => 'adminsijarik',
+            'password' => 'password',
+        ]);
+
+        $response2->assertRedirect(route('admin.dashboard'));
+        $this->assertAuthenticated();
+    }
 }
 
 

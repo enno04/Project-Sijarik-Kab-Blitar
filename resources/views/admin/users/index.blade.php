@@ -19,8 +19,7 @@
             <thead class="bg-gray-50 border-b border-gray-100">
                 <tr>
                     <th class="px-5 py-3 text-left font-semibold text-gray-600">#</th>
-                    <th class="px-5 py-3 text-left font-semibold text-gray-600">Nama</th>
-                    <th class="px-5 py-3 text-left font-semibold text-gray-600">Email</th>
+                    <th class="px-5 py-3 text-left font-semibold text-gray-600">Username</th>
                     <th class="px-5 py-3 text-left font-semibold text-gray-600">Bergabung</th>
                     <th class="px-5 py-3 text-left font-semibold text-gray-600">Aksi</th>
                 </tr>
@@ -31,16 +30,15 @@
                     <td class="px-5 py-3 text-gray-400">{{ $users->firstItem() + $loop->index }}</td>
                     <td class="px-5 py-3">
                         <div class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-full bg-gray-900 flex items-center justify-center text-white text-xs font-bold">
+                            <div class="w-8 h-8 rounded-full bg-gray-900 flex items-center justify-center text-white text-xs font-bold font-mono">
                                 {{ strtoupper(substr($u->name, 0, 1)) }}
                             </div>
-                            <span class="font-medium text-gray-900">{{ $u->name }}</span>
+                            <span class="font-medium text-gray-900 font-mono">{{ $u->name }}</span>
                             @if($u->id === auth()->id())
-                            <span class="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full">Anda</span>
+                            <span class="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full font-sans">Anda</span>
                             @endif
                         </div>
                     </td>
-                    <td class="px-5 py-3 text-gray-600">{{ $u->email }}</td>
                     <td class="px-5 py-3 text-gray-400">{{ $u->created_at->format('d M Y') }}</td>
                     <td class="px-5 py-3 flex items-center gap-3">
                         <a href="{{ route('admin.users.edit', $u) }}" class="text-sm text-gray-600 hover:text-gray-900 underline">Ubah</a>

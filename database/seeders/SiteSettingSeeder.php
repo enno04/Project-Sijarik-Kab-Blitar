@@ -15,14 +15,14 @@ class SiteSettingSeeder extends Seeder
                                                                         ['key' => 'questionnaire_status', 'type' => 'boolean', 'value' => 'true'],
             ['key' => 'questionnaire_deadline', 'type' => 'datetime', 'value' => null],
             ['key' => 'contact_email', 'type' => 'string', 'value' => 'bappeda@blitarkab.go.id'],
-            ['key' => 'contact_phone', 'type' => 'string', 'value' => '+62 9999-9999-9999'],
+            ['key' => 'contact_phone', 'type' => 'string', 'value' => null],
             ['key' => 'show_contact', 'type' => 'boolean', 'value' => 'true'],
             ['key' => 'footer_text', 'type' => 'string', 'value' => 'Pemerintah Kabupaten Blitar'],
             
             // Toggles
             ['key' => 'show_fokus', 'type' => 'boolean', 'value' => 'true'],
             ['key' => 'show_latar_belakang', 'type' => 'boolean', 'value' => 'true'],
-            ['key' => 'show_alur', 'type' => 'boolean', 'value' => 'true'],
+            ['key' => 'show_alur', 'type' => 'boolean', 'value' => 'false'],
             
             // Hero
             ['key' => 'hero_title', 'type' => 'text', 'value' => 'Bantu rancang ulang <br> <span class="text-[#1E715B] italic font-serif">Masa Depan</span> untuk <br> Kabupaten Blitar'],

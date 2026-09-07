@@ -16,18 +16,18 @@ class DatabaseSeeder extends Seeder
         $viewer = \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'Viewer']);
 
         $admin = User::firstOrCreate(
-            ['email' => 'supersijarik@sijarik.blitar.go.id'],
+            ['name' => 'supersijarik'],
             [
-                'name' => 'supersijarik',
+                'email' => null,
                 'password' => bcrypt('password'),
             ]
         );
         $admin->syncRoles([$superAdmin]);
 
         $viewerUser = User::firstOrCreate(
-            ['email' => 'adminsijarik@sijarik.blitar.go.id'],
+            ['name' => 'adminsijarik'],
             [
-                'name' => 'adminsijarik',
+                'email' => null,
                 'password' => bcrypt('password'),
             ]
         );
@@ -35,6 +35,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             LocationSeeder::class,
+            SiteSettingSeeder::class,
             // SampleDataSeeder::class,
         ]);
     }

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SI JARIK - Sistem Jaring Aspirasi Anak Kabupaten Blitar</title>
-    <link rel="icon" type="image/png" href="{{ asset('logos/kab-blitar.png') }}">
+    <x-favicon />
     
     <!-- Fonts: Inter (Sans-serif) & Merriweather (Serif) -->
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -270,14 +270,14 @@
     <main class="flex-1 w-full max-w-5xl mx-auto px-6 pt-8 md:pt-10 pb-16 md:pb-24 flex flex-col gap-12 md:gap-16">
         
         <!-- Pre-title separator -->
-        <div class="flex items-center justify-center gap-6 mb-8 md:mb-10 opacity-80">
+        <div class="flex items-center justify-center gap-6 opacity-80">
             <div class="h-[1px] bg-[#EAE5D9] flex-1"></div>
             <span class="text-xs font-bold tracking-[0.25em] text-[#1E715B] uppercase text-center">Sistem Informasi Jaring Aspirasi Anak</span>
             <div class="h-[1px] bg-[#EAE5D9] flex-1"></div>
         </div>
 
         <!-- Hero Section -->
-        <div class="max-w-4xl">
+        <div class="max-w-4xl -mt-1 md:-mt-1">
             <h1 class="text-3xl sm:text-5xl md:text-[4rem] font-black leading-[1.1] tracking-tight mb-6 sm:mb-8 text-[#1C1917] break-words">
                 {!! \App\Models\SiteSetting::get('hero_title', 'Bantu rancang ulang <br> <span class="text-[#1E715B] italic font-serif">Masa Depan</span> untuk <br> Kabupaten Blitar') !!}
             </h1>
@@ -288,14 +288,14 @@
         </div>
 
         <!-- Stats Grid -->
-        <div class="grid grid-cols-2 md:grid-cols-4 bg-white border border-[#EAE5D9] shadow-sm mb-8 rounded-sm">
+        <div class="grid grid-cols-2 md:grid-cols-4 bg-white border border-[#EAE5D9] shadow-sm mb-0 rounded-sm">
             <div class="p-6 md:p-8 border-b md:border-b-0 border-r border-[#EAE5D9]">
                 <div class="text-sm font-mono text-gray-400 mb-2">Usia Target</div>
                 <div class="text-3xl font-bold font-serif text-[#1c1917]">10-18<span class="text-xl text-gray-400 font-sans ml-1">th</span></div>
             </div>
             <div class="p-6 md:p-8 border-b md:border-b-0 border-r border-[#EAE5D9]">
                 <div class="text-sm font-mono text-gray-400 mb-2">Kecamatan</div>
-                <div class="text-3xl font-bold font-serif text-[#1c1917]">25</div>
+                <div class="text-3xl font-bold font-serif text-[#1c1917]">{{ \App\Models\District::count() ?: 22 }}</div>
             </div>
             <div class="p-6 md:p-8 border-r border-[#EAE5D9]">
                 <div class="text-sm font-mono text-gray-400 mb-2">Kategori Hak</div>
@@ -309,7 +309,7 @@
 
         @if(\App\Models\SiteSetting::get('show_fokus', true))
         <!-- Section 01: Core Values -->
-        <div class="relative">
+        <div class="relative -mt-1 md:-mt-2">
             <span id="fokus" class="absolute -top-16"></span>
             <hr class="border-[#EAE5D9] border-t">
         </div>

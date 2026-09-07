@@ -15,6 +15,9 @@ export default defineConfig({
         }),
         tailwindcss(),
     ],
+    resolve: {
+        preserveSymlinks: true,
+    },
     server: {
         watch: {
             ignored: ['**/storage/framework/views/**'],

@@ -1,59 +1,127 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SI JARIK - Sistem Informasi Jaring Aspirasi Anak
+Pemerintah Kabupaten Blitar
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+SI JARIK (Sistem Informasi Jaring Aspirasi Anak) adalah platform berbasis web yang dikembangkan untuk Bappeda Kabupaten Blitar guna menjaring aspirasi, kebutuhan fasilitas, dan evaluasi pemenuhan hak anak (rentang usia 10 hingga 18 tahun) di seluruh wilayah Kabupaten Blitar.
 
-## About Laravel
+Informasi yang dihimpun melalui instrumen kuesioner ini mencakup lima klaster hak anak: hak sipil dan kebebasan, lingkungan keluarga dan pengasuhan alternatif, kesehatan dasar dan kesejahteraan, pendidikan dan pemanfaatan waktu luang, serta perlindungan khusus. Data rekapitulasi dan aspirasi yang masuk digunakan sebagai bahan pertimbangan perumusan kebijakan pembangunan daerah, bahan evaluasi Kabupaten Layak Anak (KLA), serta masukan dalam Musrenbang Anak tingkat Kabupaten Blitar.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Kebutuhan Sistem
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Aplikasi ini dibangun menggunakan framework Laravel dan Livewire. Kebutuhan server produksi meliputi:
 
-## Learning Laravel
+- PHP minimal versi 8.2
+  - Ekstensi PHP yang aktif: pdo_mysql, mbstring, openssl, tokenizer, xml, ctype, json, bcmath, intl, fileinfo
+- MySQL minimal versi 8.0 atau MariaDB minimal versi 10.4
+- Web Server: Nginx atau Apache
+- Composer versi 2
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+Catatan: Berkas kompilasi aset CSS dan JavaScript (folder public/build) sudah disertakan langsung di repositori, sehingga server produksi tidak diwajibkan menginstal Node.js atau NPM.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## Panduan Instalasi di Server
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Berikut langkah-langkah pemasangan aplikasi di lingkungan server produksi:
 
-### Premium Partners
+### 1. Unduh repositori
+Masuk ke direktori web server (misalnya /var/www/html), kemudian clone repositori:
+```bash
+git clone <URL_REPOSITORY_GITHUB> sijarik
+cd sijarik
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### 2. Pasang dependensi PHP
+Jalankan instalasi dependensi tanpa paket pengujian (dev):
+```bash
+composer install --optimize-autoloader --no-dev
+```
 
-## Contributing
+### 3. Salin file konfigurasi lingkungan (.env)
+Salin contoh konfigurasi lingkungan yang telah disediakan:
+```bash
+cp .env.example .env
+```
+Buka file .env dan sesuaikan nilai variabel berikut:
+- APP_ENV=production
+- APP_DEBUG=false
+- APP_URL=https://alamat-domain-anda.blitarkab.go.id
+- Koneksi database: DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD
+- SESSION_SECURE_COOKIE=true (aktifkan jika situs menggunakan HTTPS)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 4. Buat kunci enkripsi aplikasi
+```bash
+php artisan key:generate
+```
 
-## Code of Conduct
+### 5. Jalankan migrasi tabel dan data awal
+Perintah berikut akan membuat struktur database sekaligus mengisi master data 22 kecamatan dan 248 desa/kelurahan di Kabupaten Blitar, akun administrator bawaan, serta pengaturan kuesioner:
+```bash
+php artisan migrate --seed --force
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 6. Hubungkan direktori storage publik
+```bash
+php artisan storage:link
+```
 
-## Security Vulnerabilities
+### 7. Atur izin akses folder
+Berikan izin tulis pada direktori storage dan bootstrap/cache agar aplikasi dapat menyimpan sesi, log, dan berkas sementara:
+```bash
+chmod -R 775 storage bootstrap/cache
+chown -R www-data:www-data storage bootstrap/cache
+```
+*(Sesuaikan www-data dengan user web server yang aktif jika menggunakan konfigurasi server berbeda).*
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 8. Optimasi cache produksi
+Jalankan optimasi bawaan Laravel untuk mempercepat waktu respon sistem:
+```bash
+php artisan optimize
+```
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Akun Administrator Awal
+
+Setelah proses migrasi dan seeder berhasil, panel admin dapat diakses melalui peramban pada alamat:
+/sijarik/login
+
+Masuk menggunakan akun bawaan berbasis Username berikut:
+
+- Super Admin
+  - Username: supersijarik
+  - Password: password
+  - Hak Akses: Pengelolaan penuh kuesioner, hasil aspirasi responden, master data wilayah, pengaturan situs, dan manajemen akun admin.
+
+- Admin
+  - Username: adminsijarik
+  - Password: password
+  - Hak Akses: Pemantauan statistik dashboard, melihat data responden anak, dan rekapan aspirasi.
+
+Untuk keamanan, segera perbarui kata sandi bawaan melalui menu Ganti Password di dalam panel admin setelah berhasil masuk pertama kali.
+
+---
+
+## Konfigurasi Web Server
+
+Pastikan Document Root pada konfigurasi Virtual Host (Apache) atau Server Block (Nginx) diarahkan langsung ke subdirektori:
+.../sijarik/public
+
+Jangan mengarahkan Document Root ke folder utama aplikasi demi menjaga keamanan berkas konfigurasi sistem.
+
+---
+
+## Informasi Tambahan untuk Pengembang (Opsional)
+
+Jika dilakukan pengembangan lanjutan atau perubahan styling CSS dan skrip JavaScript di lingkungan lokal:
+1. Pasang dependensi Node: `npm install`
+2. Bangun aset produksi: `npm run build`
+3. Sertakan folder `public/build` saat melakukan commit pembaruan.
+
+---
+
+## Bantuan dan Pemeliharaan
+
+Untuk koordinasi teknis, pengelolaan server, atau kendala terkait infrastruktur jaringan dan domain, silakan menghubungi:
+Kantor Dinas Komunikasi, Informatika, Statistik dan Persandian (Diskominfo) Kabupaten Blitar.
