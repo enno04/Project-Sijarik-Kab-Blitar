@@ -201,12 +201,56 @@
                     });
                 });
 
-                Livewire.on('show-duplicate-error', (event) => {
-                    scrollToFirstError(50);
-                    const data = Array.isArray(event) ? event[0] : event;
+                let _dismissedDuplicateKey = null;
+                let _isDuplicateModalActive = false;
+
+                const handleDuplicateError = (event) => {
+                    let data = event;
+                    if (event && event.detail) {
+                        data = event.detail;
+                    }
+                    while (Array.isArray(data)) {
+                        data = data[0];
+                    }
+                    if (data && typeof data === 'object' && data[0] && typeof data[0] === 'object') {
+                        data = data[0];
+                    }
+                    data = data || {};
+
                     const name = data.name || '-';
                     const dob = data.dob || '-';
                     const location = data.location || '-';
+                    const key = data.key || (name + '|' + location);
+                    const force = Boolean(data.force);
+
+                    // 1. Jika modal SweetAlert sedang terbuka/aktif di layar, jangan buka lagi
+                    if (typeof Swal !== 'undefined' && (Swal.isVisible() || _isDuplicateModalActive)) {
+                        return;
+                    }
+
+                    // 2. Jika modal untuk data duplikat ini sudah pernah ditutup oleh pengguna,
+                    // dan pengguna sedang mengetik/mengedit (bukan dipaksa tombol 'Lanjutkan'):
+                    // JANGAN munculkan modal lagi agar tidak mengganggu proses pengetikan nama baru!
+                    if (!force && _dismissedDuplicateKey === key) {
+                        return;
+                    }
+
+                    // 3. Jika pengguna saat ini sedang fokus aktif di input nama (sedang mengetik):
+                    // dan bukan dipaksa oleh tombol 'Lanjutkan' (force == false):
+                    // Jangan merebut fokus pengguna dengan modal pop-up!
+                    const activeEl = document.activeElement;
+                    if (!force && activeEl && activeEl.tagName === 'INPUT' && (activeEl.getAttribute('wire:model') || '').includes('name')) {
+                        return;
+                    }
+
+                    // 4. Debounce minimal 800ms
+                    if (window._lastDuplicateAlertTime && (Date.now() - window._lastDuplicateAlertTime < 800)) {
+                        return;
+                    }
+                    window._lastDuplicateAlertTime = Date.now();
+                    _isDuplicateModalActive = true;
+
+                    scrollToFirstError(50);
 
                     Swal.fire({
                         title: '<div class="font-serif font-black text-2xl text-rose-700 tracking-tight">Data Sudah Pernah Terdaftar!</div>',
@@ -243,13 +287,43 @@
                         heightAuto: false,
                         scrollbarPadding: false,
                         didClose: () => {
+                            _isDuplicateModalActive = false;
+                            _dismissedDuplicateKey = key;
                             scrollToFirstError(80);
+                            setTimeout(() => {
+                                const nameInput = document.querySelector('input[wire\\:model*="name"]');
+                                if (nameInput) {
+                                    nameInput.focus();
+                                    try { nameInput.select(); } catch (e) {}
+                                }
+                            }, 100);
                         },
                         customClass: {
                             popup: 'bg-[#FDFCF8] border-2 border-[#1C1917] shadow-[6px_6px_0px_0px_#1C1917] rounded-sm p-6 sm:p-8 max-w-md',
                             confirmButton: 'px-6 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm rounded-sm border-2 border-[#1C1917] shadow-[3px_3px_0px_0px_#1C1917] hover:shadow-[1px_1px_0px_0px_#1C1917] hover:translate-x-[2px] hover:translate-y-[2px] active:shadow-none transition-all cursor-pointer'
                         }
-                    }).then(() => { scrollToFirstError(100); });
+                    }).then(() => {
+                        _isDuplicateModalActive = false;
+                        _dismissedDuplicateKey = key;
+                        scrollToFirstError(100);
+                        setTimeout(() => {
+                            const nameInput = document.querySelector('input[wire\\:model*="name"]');
+                            if (nameInput) {
+                                nameInput.focus();
+                                try { nameInput.select(); } catch (e) {}
+                            }
+                        }, 100);
+                    });
+                };
+
+                Livewire.on('show-duplicate-error', handleDuplicateError);
+                window.addEventListener('show-duplicate-error', handleDuplicateError);
+
+                Livewire.on('clear-duplicate-state', () => {
+                    _dismissedDuplicateKey = null;
+                });
+                window.addEventListener('clear-duplicate-state', () => {
+                    _dismissedDuplicateKey = null;
                 });
 
                 // Smooth scroll to top when changing step
@@ -263,6 +337,9 @@
 
                 // Clear persisted form storage upon successful submission
                 Livewire.on('form-submitted', () => {
+                    try {
+                        sessionStorage.setItem('sijarik_return_to_top', 'true');
+                    } catch (e) {}
                     if (typeof window.clearAllQuestionnaireData === 'function') {
                         window.clearAllQuestionnaireData();
                     }

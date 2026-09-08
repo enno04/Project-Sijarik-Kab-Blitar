@@ -388,14 +388,15 @@
                     @php
                         $isChecked = in_array($so, $selectedSupports);
                     @endphp
-                    <label class="flex items-center gap-2.5 p-2.5 bg-white border border-[#EAE5D9] rounded-sm cursor-pointer hover:bg-[#FDFCF8] {{ $isChecked ? 'border-teal-600 bg-teal-50 font-bold' : '' }} transition-all">
+                    <div wire:key="support-opt-{{ $idx }}-{{ \Illuminate\Support\Str::slug($so) }}"
+                         wire:click="toggleSupportType('{{ addslashes($so) }}')"
+                         class="flex items-center gap-2.5 p-2.5 bg-white border border-[#EAE5D9] rounded-sm cursor-pointer hover:bg-[#FDFCF8] {{ $isChecked ? 'border-teal-600 bg-teal-50 font-bold shadow-2xs' : '' }} transition-all select-none">
                         <input type="checkbox" 
-                               name="health_and_welfare_support_types[]"
-                               wire:model.live="health_and_welfare.support_types" 
-                               value="{{ $so }}" 
-                               class="w-4 h-4 rounded text-teal-600 focus:ring-teal-500 cursor-pointer">
+                               @checked($isChecked)
+                               tabindex="-1"
+                               class="w-4 h-4 rounded text-teal-600 focus:ring-teal-500 cursor-pointer pointer-events-none">
                         <span class="text-xs sm:text-sm text-gray-800">{{ $so }}</span>
-                    </label>
+                    </div>
                     @endforeach
                 </div>
                 @error('health_and_welfare.support_types') <span class="text-xs text-red-500 mt-2 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3.5 h-3.5"/> {{ $message }}</span> @enderror

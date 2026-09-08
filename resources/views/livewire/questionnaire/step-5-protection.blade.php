@@ -477,6 +477,11 @@
                     ];
                 @endphp
 
+                <div class="sm:hidden text-[11px] text-rose-700 font-medium flex items-center gap-1.5 mb-2.5 bg-rose-50/80 px-2.5 py-1.5 rounded border border-rose-200/60">
+                    <x-lucide-info class="w-3.5 h-3.5 shrink-0" />
+                    <span>Geser tabel ke kanan untuk melihat seluruh pilihan kolom.</span>
+                </div>
+
                 <div class="overflow-x-auto border border-[#EAE5D9] rounded-sm bg-white shadow-xs">
                     <table class="w-full text-left border-collapse min-w-[500px]">
                         <thead>
@@ -584,6 +589,11 @@
                                 'Ditarik'
                             ];
                         @endphp
+
+                        <div class="sm:hidden text-[11px] text-rose-700 font-medium flex items-center gap-1.5 mb-2.5 bg-rose-100/80 px-2.5 py-1.5 rounded border border-rose-200">
+                            <x-lucide-info class="w-3.5 h-3.5 shrink-0" />
+                            <span>Geser tabel ke kanan untuk melihat seluruh pilihan kolom.</span>
+                        </div>
 
                         <div class="overflow-x-auto border border-rose-200 rounded-sm bg-white shadow-2xs">
                             <table class="w-full text-left border-collapse min-w-[420px]">
@@ -697,6 +707,11 @@
                                 'Dipermalukan'
                             ];
                         @endphp
+
+                        <div class="sm:hidden text-[11px] text-rose-700 font-medium flex items-center gap-1.5 mb-2.5 bg-rose-100/80 px-2.5 py-1.5 rounded border border-rose-200">
+                            <x-lucide-info class="w-3.5 h-3.5 shrink-0" />
+                            <span>Geser tabel ke kanan untuk melihat seluruh pilihan kolom.</span>
+                        </div>
 
                         <div class="overflow-x-auto border border-rose-200 rounded-sm bg-white shadow-2xs">
                             <table class="w-full text-left border-collapse min-w-[420px]">

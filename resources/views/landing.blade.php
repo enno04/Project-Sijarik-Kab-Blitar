@@ -110,7 +110,17 @@
             if (e) e.preventDefault();
             const target = document.getElementById(targetId);
             if (target) {
-                target.scrollIntoView({ behavior: 'smooth' });
+                const nav = document.querySelector('nav');
+                const navHeight = nav ? nav.offsetHeight : 65;
+                const offsetPadding = 20;
+                const elementPosition = target.getBoundingClientRect().top;
+                const offsetPosition = elementPosition + window.pageYOffset - navHeight - offsetPadding;
+
+                window.scrollTo({
+                    top: offsetPosition,
+                    behavior: 'smooth'
+                });
+
                 // Clean URL bar from #hash
                 if (window.location.hash) {
                     history.replaceState(null, null, window.location.pathname);
@@ -122,6 +132,62 @@
         if (window.location.hash) {
             history.replaceState(null, null, window.location.pathname);
         }
+
+        // Smooth scroll ke paling atas saat kembali ke beranda setelah submit formulir (baik via tombol maupun browser back)
+        (function() {
+            function handleReturnScrollToTop() {
+                try {
+                    const isFromSubmit = sessionStorage.getItem('sijarik_return_to_top') === 'true'
+                        || window.location.search.includes('ref=submit')
+                        || window.location.search.includes('submitted');
+
+                    if (!isFromSubmit) return;
+
+                    // Bersihkan flag agar tidak berulang saat navigasi atau refresh berikutnya
+                    sessionStorage.removeItem('sijarik_return_to_top');
+
+                    // Bersihkan URL bar jika terdapat query string tanpa reload halaman
+                    if (window.location.search.includes('ref=submit') || window.location.search.includes('submitted')) {
+                        history.replaceState(null, null, window.location.pathname);
+                    }
+
+                    // Atur history scroll restoration ke manual agar browser tidak memaksa posisi lama
+                    if ('scrollRestoration' in history) {
+                        history.scrollRestoration = 'manual';
+                    }
+
+                    const doSmoothScroll = () => {
+                        window.scrollTo({
+                            top: 0,
+                            left: 0,
+                            behavior: 'smooth'
+                        });
+                    };
+
+                    // Jalankan smooth scroll seketika dan beri toleransi mikro-frame
+                    doSmoothScroll();
+                    requestAnimationFrame(doSmoothScroll);
+                    setTimeout(doSmoothScroll, 50);
+                    setTimeout(doSmoothScroll, 150);
+                } catch (err) {
+                    console.warn('Scroll to top handler error:', err);
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', handleReturnScrollToTop);
+            } else {
+                handleReturnScrollToTop();
+            }
+
+            window.addEventListener('pageshow', function() {
+                handleReturnScrollToTop();
+            });
+
+            window.addEventListener('popstate', function() {
+                handleReturnScrollToTop();
+            });
+        })();
         
         // IntersectionObserver Scroll Reveal
         document.addEventListener('DOMContentLoaded', () => {
@@ -310,11 +376,10 @@
         @if(\App\Models\SiteSetting::get('show_fokus', true))
         <!-- Section 01: Core Values -->
         <div class="relative -mt-1 md:-mt-2">
-            <span id="fokus" class="absolute -top-16"></span>
             <hr class="border-[#EAE5D9] border-t">
         </div>
 
-        <div class="grid md:grid-cols-2 gap-8 ">
+        <div id="fokus" class="grid md:grid-cols-2 gap-8 scroll-mt-24">
             <div class="bg-white border border-[#EAE5D9] shadow-[4px_4px_0px_0px_#EAE5D9] rounded-sm p-8 md:p-10 transition-transform hover:-translate-y-1 duration-300 reveal">
                 <div class="text-[11px] font-bold tracking-[0.2em] text-[#1E715B] uppercase mb-5">Fokus 01</div>
                 <h3 class="text-2xl font-bold font-serif mb-4 text-[#1C1917]">{{ \App\Models\SiteSetting::get('fokus_01_title', 'Pemenuhan Hak Anak') }}</h3>
@@ -362,11 +427,10 @@
         @if(\App\Models\SiteSetting::get('show_alur', false))
         <!-- Section 03: Peran & Tata Cara -->
         <div class="relative">
-            <span id="alur" class="absolute -top-16"></span>
             <hr class="border-[#EAE5D9] border-t">
         </div>
 
-        <div class="flex flex-col gap-8 reveal">
+        <div id="alur" class="flex flex-col gap-8 reveal scroll-mt-24">
             <div class="max-w-3xl">
                 <h2 class="text-3xl md:text-4xl font-bold mb-3 text-[#1c1917]">Bagaimana kuesioner ini bekerja?</h2>
                 <p class="text-gray-600 leading-relaxed text-base">
@@ -408,11 +472,10 @@
 
 
         <div class="relative">
-            <span id="mulai-isi" class="absolute -top-16"></span>
             <hr class="border-[#EAE5D9] border-t">
         </div>
 
-        <div class="bg-white border-2 border-[#1C1917] shadow-[4px_4px_0px_0px_#1C1917] sm:shadow-[8px_8px_0px_0px_#1C1917] rounded-sm p-6 sm:p-10 md:p-16 flex flex-col md:flex-row items-center justify-between gap-8 md:gap-12 transition-transform hover:-translate-y-1 duration-300 reveal">
+        <div id="mulai-isi" class="bg-white border-2 border-[#1C1917] shadow-[4px_4px_0px_0px_#1C1917] sm:shadow-[8px_8px_0px_0px_#1C1917] rounded-sm p-6 sm:p-10 md:p-16 flex flex-col md:flex-row items-center justify-between gap-8 md:gap-12 transition-transform hover:-translate-y-1 duration-300 reveal scroll-mt-24">
             <div class="flex-1">
                 <div class="flex items-center gap-4 mb-6">
                     <div class="h-[2px] bg-[#1E715B] w-12"></div>

@@ -309,6 +309,35 @@ class AdminPersistenceTest extends TestCase
         ]);
         $hw = $test->get('health_and_welfare');
         $this->assertCount(3, $hw['support_types']);
+
+        // 6. Interactive toggleSupportType tests
+        $test->set('health_and_welfare.support_types', []);
+        $test->call('toggleSupportType', 'Didampingi saat belajar');
+        $this->assertCount(1, $test->get('health_and_welfare.support_types'));
+
+        $test->call('toggleSupportType', 'Diberi semangat atau motivasi');
+        $this->assertCount(2, $test->get('health_and_welfare.support_types'));
+
+        $test->call('toggleSupportType', 'Disediakan buku atau alat belajar');
+        $this->assertCount(3, $test->get('health_and_welfare.support_types'));
+        $this->assertEquals([
+            'Didampingi saat belajar',
+            'Diberi semangat atau motivasi',
+            'Disediakan buku atau alat belajar'
+        ], $test->get('health_and_welfare.support_types'));
+
+        // Uncheck one option
+        $test->call('toggleSupportType', 'Diberi semangat atau motivasi');
+        $this->assertCount(2, $test->get('health_and_welfare.support_types'));
+        $this->assertEquals([
+            'Didampingi saat belajar',
+            'Disediakan buku atau alat belajar'
+        ], $test->get('health_and_welfare.support_types'));
+
+        // Toggle 'Belum pernah mendapat dukungan'
+        $test->call('toggleSupportType', 'Belum pernah mendapat dukungan');
+        $this->assertCount(1, $test->get('health_and_welfare.support_types'));
+        $this->assertEquals(['Belum pernah mendapat dukungan'], $test->get('health_and_welfare.support_types'));
     }
 
     public function test_special_protection_interactive_behavior_and_validation()
@@ -605,6 +634,75 @@ class AdminPersistenceTest extends TestCase
 
         $response2->assertRedirect(route('admin.dashboard'));
         $this->assertAuthenticated();
+    }
+
+    public function test_duplicate_respondent_detection_realtime_and_next_step()
+    {
+        $district = District::first();
+        $village = Village::where('district_id', $district->id)->first();
+
+        $existingName = 'Budi Santoso';
+        $existingDob = '2015-05-10';
+        $hash = hash('sha256', strtolower(trim($existingName)) . '|' . $existingDob . '|' . $village->id);
+
+        Respondent::create([
+            'name' => $existingName,
+            'dob' => $existingDob,
+            'gender' => 'L',
+            'district_id' => $district->id,
+            'village_id' => $village->id,
+            'education_status' => 'Bersekolah',
+            'session_hash' => $hash,
+        ]);
+
+        // 1. Realtime duplicate check saat data identitas diinput
+        $component = Livewire::test(QuestionnaireForm::class)
+            ->set('name', 'Budi Santoso')
+            ->set('district_id', $district->id)
+            ->set('village_id', $village->id)
+            ->set('dob', '2015-05-10');
+
+        $component->assertDispatched('show-duplicate-error');
+        $component->assertHasErrors(['name', 'village_id']);
+
+        // 2. Blokir perpindahan langkah ke Halaman 2 jika duplikat
+        $component->call('nextStep');
+        $this->assertEquals(1, $component->get('step'));
+
+        // 3. Mengubah nama menjadi unik langsung membersihkan error seketika
+        $component->set('name', 'Budi Santoso Pratama');
+        $component->assertHasNoErrors(['name', 'village_id']);
+    }
+
+    public function test_duplicate_respondent_detection_matching_by_village_and_name_even_with_diff_month()
+    {
+        $district = District::first();
+        $village = Village::where('district_id', $district->id)->first();
+
+        // Responden terdaftar dengan tanggal lahir 2016-06-05
+        Respondent::create([
+            'name' => 'Enno Penas',
+            'dob' => '2016-06-05',
+            'gender' => 'L',
+            'district_id' => $district->id,
+            'village_id' => $village->id,
+            'education_status' => 'Bersekolah',
+            'session_hash' => hash('sha256', 'enno penas|2016-06-05|' . $village->id),
+        ]);
+
+        // Input nama yang sama di desa yang sama, meskipun tgl lahir 2016-09-05 (bulan 9)
+        $component = Livewire::test(QuestionnaireForm::class)
+            ->set('name', 'Enno Penas')
+            ->set('district_id', $district->id)
+            ->set('village_id', $village->id)
+            ->set('dob', '2016-09-05');
+
+        $component->assertDispatched('show-duplicate-error');
+        $component->assertHasErrors(['name', 'village_id']);
+
+        // Gagal lanjut ke langkah berikutnya
+        $component->call('nextStep');
+        $this->assertEquals(1, $component->get('step'));
     }
 }
 

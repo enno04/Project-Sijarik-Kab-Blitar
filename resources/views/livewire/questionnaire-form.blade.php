@@ -84,7 +84,7 @@
 
             </div>
             @if ($isSubmitted || session()->has('success'))
-            <a href="/" onclick="if (typeof window.clearAllQuestionnaireData === 'function') { window.clearAllQuestionnaireData(); } window.location.replace('/'); return false;" class="group text-xs font-bold text-[#1C1917] hover:text-[#1E715B] transition-all flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-sm border-2 border-[#1C1917] bg-[#FDFCF8] shadow-[2px_2px_0px_0px_#1C1917] hover:shadow-[3px_3px_0px_0px_#1C1917] hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none duration-150 cursor-pointer shrink-0">
+            <a href="/" onclick="if (typeof window.returnToLandingTop === 'function') { return window.returnToLandingTop(event); } else { try { sessionStorage.setItem('sijarik_return_to_top', 'true'); } catch(e){} window.location.replace('/'); return false; }" class="group text-xs font-bold text-[#1C1917] hover:text-[#1E715B] transition-all flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-sm border-2 border-[#1C1917] bg-[#FDFCF8] shadow-[2px_2px_0px_0px_#1C1917] hover:shadow-[3px_3px_0px_0px_#1C1917] hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none duration-150 cursor-pointer shrink-0">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="group-hover:-translate-x-0.5 transition-transform duration-150"><path d="m15 18-6-6 6-6"/></svg>
                 <span class="hidden sm:inline">Kembali ke Beranda</span>
                 <span class="sm:hidden">Kembali</span>
@@ -114,6 +114,22 @@
                 if (typeof window.clearAllQuestionnaireData === 'function') {
                     window.clearAllQuestionnaireData();
                 }
+                try {
+                    sessionStorage.setItem('sijarik_return_to_top', 'true');
+                } catch (e) {}
+
+                // Helper kembali ke beranda dengan smooth scroll ke paling atas
+                window.returnToLandingTop = function(event) {
+                    if (event) event.preventDefault();
+                    if (typeof window.clearAllQuestionnaireData === 'function') {
+                        window.clearAllQuestionnaireData();
+                    }
+                    try {
+                        sessionStorage.setItem('sijarik_return_to_top', 'true');
+                    } catch (e) {}
+                    window.location.replace('/');
+                    return false;
+                };
 
                 // 2. Proteksi Tombol Back Browser: Jangan izinkan kembali ke formulir Halaman 5
                 (function() {
@@ -125,7 +141,10 @@
                             if (typeof window.clearAllQuestionnaireData === 'function') {
                                 window.clearAllQuestionnaireData();
                             }
-                            // Pengguna menekan tombol Kembali di browser -> Langsung arahkan ke beranda
+                            try {
+                                sessionStorage.setItem('sijarik_return_to_top', 'true');
+                            } catch (err) {}
+                            // Pengguna menekan tombol Kembali di browser -> Langsung arahkan ke beranda dengan smooth scroll ke atas
                             window.location.replace('/');
                         };
 
@@ -135,6 +154,9 @@
                                 if (typeof window.clearAllQuestionnaireData === 'function') {
                                     window.clearAllQuestionnaireData();
                                 }
+                                try {
+                                    sessionStorage.setItem('sijarik_return_to_top', 'true');
+                                } catch (err) {}
                                 window.location.replace('/');
                             }
                         });
@@ -163,7 +185,7 @@
 
                 <!-- HANYA SATU TOMBOL: KEMBALI KE HALAMAN BERANDA -->
                 <div class="mt-8">
-                    <a href="/" onclick="if (typeof window.clearAllQuestionnaireData === 'function') { window.clearAllQuestionnaireData(); } window.location.replace('/'); return false;" class="group inline-flex items-center justify-center gap-2.5 px-8 py-3.5 bg-[#1E715B] text-white font-bold text-sm sm:text-base border-2 border-[#1C1917] rounded-sm shadow-[4px_4px_0px_0px_#1C1917] hover:bg-[#165b49] hover:shadow-[5px_5px_0px_0px_#1C1917] hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all duration-150 cursor-pointer">
+                    <a href="/" onclick="return window.returnToLandingTop(event);" class="group inline-flex items-center justify-center gap-2.5 px-8 py-3.5 bg-[#1E715B] text-white font-bold text-sm sm:text-base border-2 border-[#1C1917] rounded-sm shadow-[4px_4px_0px_0px_#1C1917] hover:bg-[#165b49] hover:shadow-[5px_5px_0px_0px_#1C1917] hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all duration-150 cursor-pointer">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="group-hover:-translate-x-1 transition-transform duration-200"><path d="m15 18-6-6 6-6"/></svg>
                         <span>Kembali ke Halaman Beranda</span>
                     </a>
@@ -179,30 +201,20 @@
         <form wire:submit.prevent="submit" class="relative"
     x-data="{
         step: @entangle('step').live,
-        name: $persist(@entangle('name').live),
-        dob: $persist(@entangle('dob').live),
-        gender: $persist(@entangle('gender').live),
-        district_id: $persist(@entangle('district_id').live),
-        village_id: $persist(@entangle('village_id').live),
-        profile: $persist(@entangle('profile').live),
-        civil_rights: $persist(@entangle('civil_rights').live),
-        child_participation: $persist(@entangle('child_participation').live),
-        family_environment: $persist(@entangle('family_environment').live),
-        early_marriage_prevention: $persist(@entangle('early_marriage_prevention').live),
-        child_friendly_public_space: $persist(@entangle('child_friendly_public_space').live),
-        health_and_welfare: $persist(@entangle('health_and_welfare').live),
-        education_and_culture: $persist(@entangle('education_and_culture').live),
-        special_protection: $persist(@entangle('special_protection').live),
-        init() {
-            if (this.health_and_welfare && (typeof this.health_and_welfare.clean_habit_reminded !== 'object' || this.health_and_welfare.clean_habit_reminded === null)) {
-                this.health_and_welfare.clean_habit_reminded = {
-                    'Ayah': '',
-                    'Ibu': '',
-                    'Keluarga Lainnya': '',
-                    'Lingkungan Sekitar': ''
-                };
-            }
-        }
+        name: @entangle('name').live,
+        dob: @entangle('dob').live,
+        gender: @entangle('gender').live,
+        district_id: @entangle('district_id').live,
+        village_id: @entangle('village_id').live,
+        profile: @entangle('profile').live,
+        civil_rights: @entangle('civil_rights').live,
+        child_participation: @entangle('child_participation').live,
+        family_environment: @entangle('family_environment').live,
+        early_marriage_prevention: @entangle('early_marriage_prevention').live,
+        child_friendly_public_space: @entangle('child_friendly_public_space').live,
+        health_and_welfare: @entangle('health_and_welfare').live,
+        education_and_culture: @entangle('education_and_culture').live,
+        special_protection: @entangle('special_protection').live,
     }">
             <!-- STEP 1: PROFIL RESPONDEN -->
             <div x-show="step === 1" style="{{ $step === 1 ? '' : 'display: none;' }}">
@@ -231,7 +243,7 @@
                         <div>
                             <label class="block text-sm font-bold text-gray-800 mb-2">1. Nama Lengkap</label>
                             <input type="text" 
-                                wire:model.live="name"
+                                wire:model.live.debounce.300ms="name"
                                 oninput="this.value = this.value.replace(/[^a-zA-Z\s]/g, '')"
                                 placeholder="Contoh: Muhammad Rizki"
                                 class="w-full min-w-0 max-w-full px-3.5 sm:px-4 py-2.5 sm:py-3 bg-[#FDFCF8] border rounded-sm focus:outline-none focus:ring-1 transition-all @error('name') border-red-500 focus:border-red-500 focus:ring-red-500 @else border-[#EAE5D9] focus:border-[#1E715B] focus:ring-[#1E715B] @enderror">

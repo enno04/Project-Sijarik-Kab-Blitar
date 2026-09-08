@@ -259,6 +259,9 @@ class QuestionnaireForm extends Component
             'wishes' => '',
         ], $this->special_protection ?? []);
         $this->special_protection['gadget_accompanied'] = $gadgetAccompanied;
+        $this->special_protection['internet_experiences'] = $ensureMatrix($this->special_protection['internet_experiences'] ?? null, $defaultInternetExp);
+        $this->special_protection['physical_violence'] = $ensureMatrix($this->special_protection['physical_violence'] ?? null, $defaultPhysicalViolence);
+        $this->special_protection['psychological_violence'] = $ensureMatrix($this->special_protection['psychological_violence'] ?? null, $defaultPsychologicalViolence);
 
         // Restore data isian yang tersimpan di sesi perangkat
         $savedData = session('questionnaire_form_data', []);
@@ -288,19 +291,19 @@ class QuestionnaireForm extends Component
             $this->education_and_culture['gadget_impact_explained'] = $ensureMatrix($this->education_and_culture['gadget_impact_explained'] ?? null, $default3Subjects);
             $this->special_protection['gadget_accompanied'] = $ensureMatrix($this->special_protection['gadget_accompanied'] ?? null, $default3Subjects);
 
-            // Normalisasi matriks perlindungan khusus
-            if (isset($this->special_protection['internet_experiences']) && is_array($this->special_protection['internet_experiences']) && array_is_list($this->special_protection['internet_experiences'])) {
+            // Normalisasi matriks perlindungan khusus (hanya jika data lama benar-benar berupa daftar string yang tidak kosong)
+            if (isset($this->special_protection['internet_experiences']) && is_array($this->special_protection['internet_experiences']) && !empty($this->special_protection['internet_experiences']) && array_is_list($this->special_protection['internet_experiences'])) {
                 $rawNet = $this->special_protection['internet_experiences'];
                 $migratedNet = $defaultInternetExp;
                 foreach ($defaultInternetExp as $item => $v) {
-                    $migratedNet[$item] = in_array($item, $rawNet) ? 'Ya' : 'Tidak';
+                    $migratedNet[$item] = in_array($item, $rawNet) ? 'Ya' : '';
                 }
                 $this->special_protection['internet_experiences'] = $migratedNet;
             } else {
                 $this->special_protection['internet_experiences'] = $ensureMatrix($this->special_protection['internet_experiences'] ?? null, $defaultInternetExp);
             }
 
-            if (isset($this->special_protection['physical_violence']) && is_array($this->special_protection['physical_violence']) && array_is_list($this->special_protection['physical_violence'])) {
+            if (isset($this->special_protection['physical_violence']) && is_array($this->special_protection['physical_violence']) && !empty($this->special_protection['physical_violence']) && array_is_list($this->special_protection['physical_violence'])) {
                 $rawPhy = $this->special_protection['physical_violence'];
                 $migratedPhy = $defaultPhysicalViolence;
                 foreach ($defaultPhysicalViolence as $item => $v) {
@@ -311,7 +314,7 @@ class QuestionnaireForm extends Component
                 $this->special_protection['physical_violence'] = $ensureMatrix($this->special_protection['physical_violence'] ?? null, $defaultPhysicalViolence);
             }
 
-            if (isset($this->special_protection['psychological_violence']) && is_array($this->special_protection['psychological_violence']) && array_is_list($this->special_protection['psychological_violence'])) {
+            if (isset($this->special_protection['psychological_violence']) && is_array($this->special_protection['psychological_violence']) && !empty($this->special_protection['psychological_violence']) && array_is_list($this->special_protection['psychological_violence'])) {
                 $rawPsy = $this->special_protection['psychological_violence'];
                 $migratedPsy = $defaultPsychologicalViolence;
                 foreach ($defaultPsychologicalViolence as $item => $v) {
@@ -346,28 +349,73 @@ class QuestionnaireForm extends Component
         }
     }
 
+    public function toggleSupportType($type)
+    {
+        if (!isset($this->health_and_welfare['support_types']) || !is_array($this->health_and_welfare['support_types'])) {
+            $this->health_and_welfare['support_types'] = [];
+        }
+
+        $current = array_values(array_filter((array) $this->health_and_welfare['support_types'], fn($i) => is_string($i) && !empty($i)));
+
+        if ($type === 'Belum pernah mendapat dukungan') {
+            if (in_array($type, $current)) {
+                $current = [];
+            } else {
+                $current = ['Belum pernah mendapat dukungan'];
+            }
+        } else {
+            // Hapus 'Belum pernah mendapat dukungan' jika sebelumnya terpilih
+            $current = array_values(array_filter($current, fn($i) => $i !== 'Belum pernah mendapat dukungan'));
+
+            if (in_array($type, $current)) {
+                // Jika sudah dipilih -> batalkan pilihan (uncheck)
+                $current = array_values(array_filter($current, fn($i) => $i !== $type));
+            } else {
+                // Jika belum dipilih -> tambahkan
+                if (count($current) >= 3) {
+                    // Geser pilihan tertua agar tetap pas maksimal 3 pilihan
+                    array_shift($current);
+                }
+                $current[] = $type;
+            }
+        }
+
+        $this->health_and_welfare['support_types'] = array_values($current);
+        $this->resetValidation('health_and_welfare.support_types');
+        $this->cleanFilledErrors();
+        $this->saveFormDataToSession();
+    }
+
     public function updatedHealthAndWelfareSupportTypes($value)
     {
         if (!is_array($value)) {
-            $this->health_and_welfare['support_types'] = (is_string($value) && !empty($value) && $value !== '1' && $value !== 'true') ? [$value] : [];
-            $value = $this->health_and_welfare['support_types'];
-        }
-
-        if (is_array($value)) {
-            // Saling mengecualikan antara 'Belum pernah mendapat dukungan' dengan opsi lainnya
-            $lastItem = end($value);
-            if ($lastItem === 'Belum pernah mendapat dukungan') {
-                $this->health_and_welfare['support_types'] = ['Belum pernah mendapat dukungan'];
-            } elseif (in_array('Belum pernah mendapat dukungan', $value) && count($value) > 1) {
-                $this->health_and_welfare['support_types'] = array_values(array_filter($value, fn($item) => $item !== 'Belum pernah mendapat dukungan'));
-            }
-
-            // Maksimal 3 pilihan sesuai ketentuan di kuesioner
-            if (count($this->health_and_welfare['support_types']) > 3) {
-                $this->health_and_welfare['support_types'] = array_slice($this->health_and_welfare['support_types'], -3);
+            $current = is_array($this->health_and_welfare['support_types'] ?? null) ? $this->health_and_welfare['support_types'] : [];
+            if (is_string($value) && !empty($value) && $value !== '1' && $value !== 'true') {
+                if (!in_array($value, $current)) {
+                    $current[] = $value;
+                }
+                $value = $current;
+            } else {
+                $value = $current;
             }
         }
 
+        $value = array_values(array_filter((array) $value, fn($i) => is_string($i) && !empty($i)));
+
+        // Saling mengecualikan antara 'Belum pernah mendapat dukungan' dengan opsi lainnya
+        $lastItem = end($value);
+        if ($lastItem === 'Belum pernah mendapat dukungan') {
+            $value = ['Belum pernah mendapat dukungan'];
+        } elseif (in_array('Belum pernah mendapat dukungan', $value) && count($value) > 1) {
+            $value = array_values(array_filter($value, fn($item) => $item !== 'Belum pernah mendapat dukungan'));
+        }
+
+        // Maksimal 3 pilihan sesuai ketentuan di kuesioner
+        if (count($value) > 3) {
+            $value = array_slice($value, -3);
+        }
+
+        $this->health_and_welfare['support_types'] = array_values($value);
         $this->resetValidation('health_and_welfare.support_types');
         $this->cleanFilledErrors();
         $this->saveFormDataToSession();
@@ -498,50 +546,76 @@ class QuestionnaireForm extends Component
             if ($cleaned !== $value) {
                 $this->name = $cleaned;
             }
-            if (!empty($this->name) && !empty($this->dob) && !empty($this->village_id)) {
-                $this->validateDuplicateRealtime();
-            }
         }
 
-        // Pengecekan realtime duplikasi desa
-        if ($propertyName === 'village_id') {
-            if (!empty($this->village_id) && !empty($this->name) && !empty($this->dob)) {
-                $this->validateDuplicateRealtime();
-            }
+        // Pengecekan realtime duplikasi data anak seketika saat nama, tanggal lahir, jenis kelamin, atau wilayah diubah
+        if (in_array($propertyName, ['name', 'dob', 'gender', 'district_id', 'village_id'])) {
+            $this->validateDuplicateRealtime();
         }
+    }
+
+    public function updatedGender($value)
+    {
+        $this->saveFormDataToSession();
+        $this->validateDuplicateRealtime();
     }
 
     public function updatedProfileEducationStatus($value)
     {
-        // Reset seluruh pilihan turunan ketika status pendidikan diubah
-        $this->profile['education_type'] = '';
-        $this->profile['formal_level'] = '';
-        $this->profile['school_name'] = '';
-        $this->profile['equality_program'] = '';
-        $this->profile['reason_never_school'] = '';
-        $this->profile['last_level'] = '';
-        $this->profile['last_class'] = '';
-        $this->profile['reason_dropout'] = '';
-        $this->resetValidation([
-            'profile.education_status', 'profile.education_type', 'profile.formal_level',
-            'profile.school_name', 'profile.equality_program', 'profile.reason_never_school',
-            'profile.last_level', 'profile.last_class', 'profile.reason_dropout'
-        ]);
+        // Hanya reset pilihan yang TIDAK RELEVAN dengan status yang dipilih
+        if ($value === 'Bersekolah') {
+            $this->profile['reason_never_school'] = '';
+            $this->profile['last_level'] = '';
+            $this->profile['last_class'] = '';
+            $this->profile['reason_dropout'] = '';
+        } elseif ($value === 'Belum pernah bersekolah') {
+            $this->profile['education_type'] = '';
+            $this->profile['formal_level'] = '';
+            $this->profile['school_name'] = '';
+            $this->profile['equality_program'] = '';
+            $this->profile['last_level'] = '';
+            $this->profile['last_class'] = '';
+            $this->profile['reason_dropout'] = '';
+        } elseif ($value === 'Putus sekolah') {
+            $this->profile['education_type'] = '';
+            $this->profile['formal_level'] = '';
+            $this->profile['school_name'] = '';
+            $this->profile['equality_program'] = '';
+            $this->profile['reason_never_school'] = '';
+        }
+        $this->cleanFilledErrors();
+        $this->saveFormDataToSession();
     }
 
     public function updatedProfileEducationType($value)
     {
-        $this->profile['formal_level'] = '';
-        $this->profile['school_name'] = '';
-        $this->profile['equality_program'] = '';
-        $this->resetValidation(['profile.formal_level', 'profile.school_name', 'profile.equality_program']);
+        if ($value === 'Formal') {
+            $this->profile['equality_program'] = '';
+        } elseif ($value === 'Pendidikan Kesetaraan') {
+            $this->profile['formal_level'] = '';
+            $this->profile['school_name'] = '';
+        }
+        $this->cleanFilledErrors();
+        $this->saveFormDataToSession();
     }
 
     public function updatedProfileLastLevel($value)
     {
-        // KUNCI: Kosongkan kelas terakhir jika jenjang diganti, agar responden WAJIB memilih ulang kelas!
-        $this->profile['last_class'] = '';
-        $this->resetValidation(['profile.last_class']);
+        $kelasMap = [
+            'SD/MI' => ['Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5', 'Kelas 6'],
+            'SMP/MTs' => ['Kelas 7', 'Kelas 8', 'Kelas 9'],
+            'SMA/SMK/MA' => ['Kelas 10', 'Kelas 11', 'Kelas 12'],
+            'Paket A' => ['Kelas 5', 'Kelas 6'],
+            'Paket B' => ['Kelas 7', 'Kelas 8', 'Kelas 9'],
+            'Paket C' => ['Kelas 10', 'Kelas 11', 'Kelas 12'],
+            'PAUD/ TK' => ['PAUD/ TK'],
+        ];
+        $valid = $kelasMap[$value] ?? [];
+        if (!in_array($this->profile['last_class'] ?? '', $valid)) {
+            $this->profile['last_class'] = '';
+        }
+        $this->cleanFilledErrors();
+        $this->saveFormDataToSession();
     }
 
     public function updatedChildParticipationActiveInOrg($value)
@@ -638,6 +712,7 @@ class QuestionnaireForm extends Component
                 if ($this->step > $this->maxStepReached) {
                     $this->maxStepReached = $this->step;
                 }
+                $this->saveFormDataToSession();
                 $this->dispatch('step-changed');
             }
         }
@@ -651,6 +726,7 @@ class QuestionnaireForm extends Component
             $this->step = 1;
             $this->allFormsReset = false;
             session(['questionnaire_step' => 1]);
+            $this->saveFormDataToSession();
             $this->dispatch('step-changed');
             return;
         }
@@ -658,6 +734,7 @@ class QuestionnaireForm extends Component
         if ($this->step > 1) {
             $this->step--;
             session(['questionnaire_step' => $this->step]);
+            $this->saveFormDataToSession();
             $this->dispatch('step-changed');
         }
     }
@@ -798,9 +875,14 @@ class QuestionnaireForm extends Component
 
     public function updatedVillageId($value)
     {
-        if (!empty($value) && !empty($this->name) && !empty($this->dob)) {
-            $this->validateDuplicateRealtime();
-        }
+        $this->saveFormDataToSession();
+        $this->validateDuplicateRealtime();
+    }
+
+    public function updatedDob($value)
+    {
+        $this->saveFormDataToSession();
+        $this->validateDuplicateRealtime();
     }
 
     public function updatedName($value)
@@ -811,9 +893,8 @@ class QuestionnaireForm extends Component
             $this->name = $cleaned;
         }
 
-        if (!empty($this->name) && !empty($this->dob) && !empty($this->village_id)) {
-            $this->validateDuplicateRealtime();
-        }
+        $this->saveFormDataToSession();
+        $this->validateDuplicateRealtime();
     }
 
     public function isStepCompleted($s)
@@ -953,6 +1034,7 @@ class QuestionnaireForm extends Component
             $this->resetValidation();
             $this->step = $targetStep;
             session(['questionnaire_step' => $this->step]);
+            $this->saveFormDataToSession();
             $this->dispatch('step-changed');
             return;
         }
@@ -974,6 +1056,7 @@ class QuestionnaireForm extends Component
         if ($this->step > $this->maxStepReached) {
             $this->maxStepReached = $this->step;
         }
+        $this->saveFormDataToSession();
         $this->dispatch('step-changed');
     }
 
@@ -1085,6 +1168,13 @@ class QuestionnaireForm extends Component
             $rules = [];
 
             if ($this->step == 1) {
+                // Prioritaskan cek duplikasi seketika di Langkah 1 sebelum validasi field lainnya!
+                if ($this->checkDuplicateRespondent()) {
+                    $this->validateDuplicateRealtime(true);
+                    $this->dispatch('scroll-to-first-error');
+                    return false;
+                }
+
                 $rules = [
                     'name' => ['required', 'regex:/^[a-zA-Z\s]+$/', 'min:2'],
                     'dob' => 'required|date',
@@ -1284,28 +1374,23 @@ class QuestionnaireForm extends Component
 
             // CEK DUPLIKASI KETAT DI LANGKAH 1
             if ($this->step == 1 && $this->checkDuplicateRespondent()) {
-                $this->addError('village_id', 'Data anak dengan nama, tanggal lahir, dan wilayah ini sudah pernah didaftarkan sebelumnya.');
-                $this->addError('name', 'Nama anak ini sudah terdaftar.');
-
-                $villageName = Village::find($this->village_id)?->name ?? 'Desa terpilih';
-                $districtName = District::find($this->district_id)?->name ?? 'Kecamatan terpilih';
-                $formattedDob = !empty($this->dob) ? \Carbon\Carbon::parse($this->dob)->translatedFormat('d F Y') : '-';
-
-                $this->dispatch('show-duplicate-error', [
-                    'name' => $this->name,
-                    'dob' => $formattedDob,
-                    'location' => "{$villageName}, Kec. {$districtName}",
-                    'message' => "Data anak atas nama {$this->name} (Lahir: {$formattedDob}) di {$villageName}, Kec. {$districtName} sudah pernah mengisi kuesioner ini sebelumnya. Setiap anak hanya dapat mengisi 1 kali."
-                ]);
-
-                throw ValidationException::withMessages([
-                    'village_id' => 'Data anak dengan nama, tanggal lahir, dan wilayah ini sudah pernah mengisi kuesioner.',
-                ]);
+                $this->validateDuplicateRealtime(true);
+                return false;
             }
             
             return true;
 
         } catch (ValidationException $e) {
+            \Log::error('Validation failed in validateStep:', [
+                'step' => $this->step,
+                'errors' => $e->validator ? $e->validator->getMessageBag()->toArray() : $e->getMessageBag()->toArray(),
+                'profile' => $this->profile,
+                'name' => $this->name,
+                'dob' => $this->dob,
+                'gender' => $this->gender,
+                'district_id' => $this->district_id,
+                'village_id' => $this->village_id,
+            ]);
             $this->setErrorBag($e->validator ? $e->validator->getMessageBag() : $e->getMessageBag());
             $this->dispatch('scroll-to-first-error');
             $this->dispatch('show-error', message: 'Terdapat isian wajib yang belum Anda pilih atau lengkapi pada halaman ini. Silakan periksa tanda merah.');
@@ -1313,47 +1398,106 @@ class QuestionnaireForm extends Component
         }
     }
 
-    public function checkDuplicateRespondent()
+    public function findDuplicateRespondent()
     {
-        if (empty($this->name) || empty($this->dob) || empty($this->village_id)) {
-            return false;
+        if (empty($this->name)) {
+            return null;
         }
 
         $cleanName = strtolower(trim(preg_replace('/\s+/', ' ', $this->name)));
-        $cleanDob = trim($this->dob);
-        $villageId = $this->village_id;
-
-        // 1. Cek berdasarkan session_hash (nama + tanggal lahir + desa yang sama)
-        $uniqueHash = hash('sha256', $cleanName . '|' . $cleanDob . '|' . $villageId);
-        if (Respondent::where('session_hash', $uniqueHash)->exists()) {
-            return true;
+        if (strlen($cleanName) < 3) {
+            return null;
         }
 
-        // 2. Cek kecocokan nama, tanggal lahir, dan desa/kelurahan yang sama persis
-        $existsInVillage = Respondent::whereRaw('LOWER(TRIM(name)) = ?', [$cleanName])
-            ->where('dob', $cleanDob)
-            ->where('village_id', $villageId)
-            ->exists();
+        $cleanDob = !empty($this->dob) ? trim($this->dob) : null;
+        $districtId = $this->district_id;
+        $villageId = $this->village_id;
 
-        return (bool) $existsInVillage;
+        // Harus ada data pendamping: tanggal lahir ATAU wilayah tempat tinggal
+        if (empty($cleanDob) && empty($villageId) && empty($districtId)) {
+            return null;
+        }
+
+        // 1. Cek jika session_hash cocok persis
+        if (!empty($cleanDob) && !empty($villageId)) {
+            $uniqueHash = hash('sha256', $cleanName . '|' . $cleanDob . '|' . $villageId);
+            $byHash = Respondent::where('session_hash', $uniqueHash)->first();
+            if ($byHash) {
+                return $byHash;
+            }
+        }
+
+        // 2. Cek query berdasarkan nama yang sama persis
+        $query = Respondent::whereRaw('LOWER(TRIM(name)) = ?', [$cleanName]);
+
+        $query->where(function ($q) use ($villageId, $districtId, $cleanDob) {
+            if (!empty($villageId)) {
+                $q->where('village_id', $villageId);
+            } elseif (!empty($districtId)) {
+                $q->where('district_id', $districtId);
+            }
+
+            if (!empty($cleanDob)) {
+                $q->orWhere('dob', $cleanDob);
+            }
+        });
+
+        return $query->first();
     }
 
-    public function validateDuplicateRealtime()
+    public function checkDuplicateRespondent()
     {
-        if ($this->checkDuplicateRespondent()) {
-            $this->addError('village_id', 'Data anak dengan nama, tanggal lahir, dan wilayah ini sudah pernah mengisi kuesioner.');
-            $this->addError('name', 'Nama anak ini sudah terdaftar.');
+        return $this->findDuplicateRespondent() !== null;
+    }
 
-            $villageName = Village::find($this->village_id)?->name ?? 'Desa terpilih';
-            $districtName = District::find($this->district_id)?->name ?? 'Kecamatan terpilih';
-            $formattedDob = !empty($this->dob) ? \Carbon\Carbon::parse($this->dob)->translatedFormat('d F Y') : '-';
+    public function validateDuplicateRealtime($forceModal = false)
+    {
+        $existing = $this->findDuplicateRespondent();
+        if ($existing) {
+            $this->addError('name', 'Nama anak ini sudah terdaftar.');
+            if (!empty($this->village_id)) {
+                $this->addError('village_id', 'Data anak dengan nama, tanggal lahir, dan wilayah ini sudah pernah mengisi kuesioner.');
+            } elseif (!empty($this->district_id)) {
+                $this->addError('district_id', 'Data anak dengan nama, tanggal lahir, dan wilayah ini sudah pernah mengisi kuesioner.');
+            }
+
+            $village = $existing->village_id ? Village::find($existing->village_id) : (!empty($this->village_id) ? Village::find($this->village_id) : null);
+            $district = $existing->district_id ? District::find($existing->district_id) : ($village ? District::find($village->district_id) : null);
+
+            $villageName = $village?->name ?? '';
+            $districtName = $district?->name ?? '';
+
+            if (!empty($villageName) && !empty($districtName)) {
+                $location = "{$villageName}, Kec. {$districtName}";
+            } elseif (!empty($districtName)) {
+                $location = "Kec. {$districtName}";
+            } elseif (!empty($villageName)) {
+                $location = "Desa {$villageName}";
+            } else {
+                $location = "Kabupaten Blitar";
+            }
+
+            $formattedDob = !empty($existing->dob)
+                ? \Carbon\Carbon::parse($existing->dob)->translatedFormat('d F Y')
+                : (!empty($this->dob) ? \Carbon\Carbon::parse($this->dob)->translatedFormat('d F Y') : '-');
+
+            $displayName = $existing->name ?? $this->name;
+            $duplicateKey = md5(strtolower(trim($displayName)) . '|' . ($existing->village_id ?? '') . '|' . ($existing->dob ?? ''));
 
             $this->dispatch('show-duplicate-error', [
-                'name' => $this->name,
+                'name' => $displayName,
                 'dob' => $formattedDob,
-                'location' => "{$villageName}, Kec. {$districtName}",
-                'message' => "Data anak atas nama {$this->name} (Lahir: {$formattedDob}) di {$villageName}, Kec. {$districtName} sudah pernah mengisi kuesioner ini sebelumnya. Setiap anak hanya dapat mengisi 1 kali."
+                'location' => $location,
+                'key' => $duplicateKey,
+                'force' => (bool) $forceModal,
+                'message' => "Data anak atas nama {$displayName} (Lahir: {$formattedDob}) di {$location} sudah pernah mengisi kuesioner ini sebelumnya. Setiap anak hanya dapat mengisi 1 kali."
             ]);
+        } else {
+            $errorBag = $this->getErrorBag();
+            $errorBag->forget('name');
+            $errorBag->forget('village_id');
+            $errorBag->forget('district_id');
+            $this->dispatch('clear-duplicate-state');
         }
     }
 
@@ -1456,8 +1600,14 @@ class QuestionnaireForm extends Component
             return;
         }
 
+        $isDuplicate = $this->checkDuplicateRespondent();
+
         // Field data diri primitif
         foreach (['name', 'dob', 'gender', 'district_id', 'village_id'] as $f) {
+            // Jangan hapus pesan error jika terdeteksi duplikasi responden!
+            if ($isDuplicate && in_array($f, ['name', 'village_id', 'district_id'])) {
+                continue;
+            }
             if (!empty($this->{$f})) {
                 $errorBag->forget($f);
             }
@@ -1522,6 +1672,19 @@ class QuestionnaireForm extends Component
         }
     }
 
+    public function updatedDistrictId($value)
+    {
+        if (!empty($this->village_id)) {
+            $valid = Village::where('id', $this->village_id)->where('district_id', $value)->exists();
+            if (!$valid) {
+                $this->village_id = '';
+            }
+        }
+        $this->resetValidation('district_id');
+        $this->saveFormDataToSession();
+        $this->validateDuplicateRealtime();
+    }
+
     public function render()
     {
         $this->cleanFilledErrors();
@@ -1534,7 +1697,7 @@ class QuestionnaireForm extends Component
         ];
 
         return view('livewire.questionnaire-form', [
-            'districts' => District::orderBy('name')->get(),
+            'districts' => cache()->remember('all_districts_list', 3600, fn() => District::orderBy('name')->get()),
             'villages' => $this->district_id ? Village::where('district_id', $this->district_id)->orderBy('name')->get() : [],
             'stepTitles' => $stepTitles,
         ])->layout('components.layouts.app');
