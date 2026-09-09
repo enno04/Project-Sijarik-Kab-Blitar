@@ -43,7 +43,7 @@
             <div class="flex flex-wrap items-center gap-2 mt-1 text-xs text-gray-500 font-mono">
                 <span class="px-2 py-0.5 bg-[#1E715B]/10 text-[#1E715B] font-bold rounded-md border border-[#1E715B]/20">ID #{{ $respondent->id }}</span>
                 <span>&bull;</span>
-                <span>Waktu Pengisian: <strong class="text-gray-700 font-sans">{{ $respondent->created_at->translatedFormat('d F Y, H:i') }} WIB</strong></span>
+                <span>Waktu Pengisian: <strong class="text-gray-700 font-sans">{{ optional($respondent->created_at)->timezone('Asia/Jakarta')->translatedFormat('d F Y, H:i') }} WIB</strong></span>
             </div>
         </div>
 
@@ -86,7 +86,7 @@
             {{-- BARIS 1: INPUT SEARCH STABILO + KONTROL BUKA / TUTUP SEMUA --}}
             <div class="flex flex-col sm:flex-row sm:items-center justify-between sm:justify-start gap-2.5 sm:gap-3">
                 {{-- Kotak Pencarian --}}
-                <div class="relative flex-1 max-w-xl sm:max-w-sm md:max-w-md flex items-center gap-1.5">
+                <div class="relative flex-1 max-w-full sm:max-w-md lg:max-w-[495px] flex items-center gap-1.5">
                     <div class="relative w-full">
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
                             <svg class="w-4 h-4 text-[#1E715B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>

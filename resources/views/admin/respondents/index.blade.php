@@ -133,7 +133,8 @@
                             @endif
                         </td>
                         <td class="px-4 py-3 text-gray-500 font-mono text-[11px] whitespace-nowrap">
-                            {{ $r->created_at->translatedFormat('d M Y') }}
+                            <div class="font-sans font-medium text-gray-700">{{ optional($r->created_at)->timezone('Asia/Jakarta')->translatedFormat('d M Y') }}</div>
+                            <div class="text-[10px] text-gray-400">{{ optional($r->created_at)->timezone('Asia/Jakarta')->format('H:i') }} WIB</div>
                         </td>
                         <td class="px-4 py-3 text-center whitespace-nowrap">
                             <div class="flex items-center justify-center gap-2">
