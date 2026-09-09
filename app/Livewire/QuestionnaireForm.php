@@ -1077,6 +1077,8 @@ class QuestionnaireForm extends Component
             'name.regex' => 'Nama lengkap hanya boleh berisi huruf (A-Z) dan spasi tanpa simbol atau angka.',
             'name.min' => 'Nama lengkap minimal terdiri dari 2 karakter.',
             'dob.required' => 'Tanggal lahir wajib diisi.',
+            'dob.date' => 'Format tanggal lahir tidak valid.',
+            'dob.before_or_equal' => 'Tanggal lahir tidak boleh melebihi tanggal hari ini.',
             'gender.required' => 'Jenis kelamin wajib dipilih.',
             'district_id.required' => 'Kecamatan wajib dipilih.',
             'village_id.required' => 'Desa/Kelurahan wajib dipilih.',
@@ -1177,7 +1179,7 @@ class QuestionnaireForm extends Component
 
                 $rules = [
                     'name' => ['required', 'regex:/^[a-zA-Z\s]+$/', 'min:2'],
-                    'dob' => 'required|date',
+                    'dob' => ['required', 'date', 'before_or_equal:today'],
                     'gender' => 'required',
                     'district_id' => 'required',
                     'village_id' => 'required',

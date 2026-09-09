@@ -52,7 +52,7 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
                 <span>Cetak / Simpan PDF</span>
             </button>
-            @if(auth()->user()->hasRole('Super Admin'))
+            @if(auth()->user()?->hasRole('Super Admin'))
             <form action="{{ request()->routeIs('admin.aspirations.*') ? route('admin.aspirations.destroy', $respondent->aspiration) : route('admin.respondents.destroy', $respondent) }}" method="POST" class="inline delete-form" data-title="Hapus Data Responden?" data-confirm="Apakah Anda yakin ingin menghapus data responden <strong>{{ $respondent->name }}</strong>?<br><span class='text-xs text-rose-600 mt-1.5 block'>Tindakan ini permanen. Seluruh data kuesioner dan aspirasi terkait akan dihapus dari sistem.</span>">
                 @csrf
                 @method('DELETE')
@@ -75,7 +75,7 @@
         $health = $aspiration->health_and_welfare ?? [];
         $eduCulture = $aspiration->education_and_culture ?? [];
         $specialProt = $aspiration->special_protection ?? [];
-        $age = !empty($respondent->dob) ? \Carbon\Carbon::parse($respondent->dob)->age : null;
+        $age = $respondent->age ?? (!empty($respondent->dob) ? \Carbon\Carbon::parse($respondent->dob)->age : null);
         $wishText = $specialProt['wishes'] ?? $aspiration->additional_notes ?? null;
     @endphp
 
@@ -259,7 +259,7 @@
                             </span>
                         </div>
                         <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 font-mono">
-                            <span class="text-gray-800 font-bold font-sans bg-gray-100 px-2 py-0.5 rounded">{{ $age ? $age . ' Tahun' : '-' }}</span>
+                            <span class="text-gray-800 font-bold font-sans bg-gray-100 px-2 py-0.5 rounded">{{ is_numeric($age) ? $age . ' Tahun' : '-' }}</span>
                             <span>&bull;</span>
                             <span>Lahir: {{ !empty($respondent->dob) ? \Carbon\Carbon::parse($respondent->dob)->translatedFormat('d F Y') : '-' }}</span>
                         </div>
@@ -282,6 +282,31 @@
                         <span>{{ $respondent->education_status ?? 'Status Pendidikan -' }}</span>
                     </span>
                                     
+                </div>
+            </div>
+
+            {{-- Informasi Data Diri & Demografi Responden --}}
+            <div class="mt-6">
+                <div class="text-[11px] font-mono font-bold text-gray-400 uppercase tracking-wider mb-3">Informasi Demografi &amp; Data Diri</div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                    <div class="p-3.5 bg-[#FDFCF8] border border-[#EAE5D9] rounded-xl shadow-2xs">
+                        <div class="text-gray-400 font-mono text-[10px] uppercase font-bold">Usia Responden</div>
+                        <div class="font-bold text-[#1E715B] text-sm sm:text-base mt-1">{{ is_numeric($age) ? $age . ' Tahun' : '-' }}</div>
+                    </div>
+                    <div class="p-3.5 bg-[#FDFCF8] border border-[#EAE5D9] rounded-xl shadow-2xs">
+                        <div class="text-gray-400 font-mono text-[10px] uppercase font-bold">Tanggal Lahir</div>
+                        <div class="font-bold text-gray-800 text-xs sm:text-sm mt-1">{{ !empty($respondent->dob) ? \Carbon\Carbon::parse($respondent->dob)->translatedFormat('d F Y') : '-' }}</div>
+                    </div>
+                    <div class="p-3.5 bg-[#FDFCF8] border border-[#EAE5D9] rounded-xl shadow-2xs">
+                        <div class="text-gray-400 font-mono text-[10px] uppercase font-bold">Jenis Kelamin</div>
+                        <div class="font-bold text-gray-800 text-xs sm:text-sm mt-1">{{ $genderLabel }}</div>
+                    </div>
+                    <div class="p-3.5 bg-[#FDFCF8] border border-[#EAE5D9] rounded-xl shadow-2xs">
+                        <div class="text-gray-400 font-mono text-[10px] uppercase font-bold">Wilayah Domisili</div>
+                        <div class="font-bold text-gray-800 text-xs sm:text-sm mt-1 truncate" title="{{ $respondent->village->name ?? '-' }}, Kec. {{ $respondent->district->name ?? '-' }}">
+                            {{ $respondent->village->name ?? '-' }}, Kec. {{ $respondent->district->name ?? '-' }}
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -1327,7 +1352,7 @@
                         &ldquo;{{ $wishText }}&rdquo;
                     </p>
                     <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500 font-mono">
-                        <span>Penulis: {{ $respondent->name }} ({{ $age ? $age . ' Th' : '-' }})</span>
+                        <span>Penulis: {{ $respondent->name }} ({{ is_numeric($age) ? $age . ' Th' : '-' }})</span>
                         <span>Kec. {{ $respondent->district->name ?? '-' }}</span>
                     </div>
                 </div>

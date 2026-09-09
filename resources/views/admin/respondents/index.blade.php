@@ -267,7 +267,7 @@
                 <tbody class="divide-y divide-gray-100">
                     @forelse($respondents as $r)
                     @php
-                        $age = !empty($r->dob) ? \Carbon\Carbon::parse($r->dob)->age : null;
+                        $age = $r->age ?? (!empty($r->dob) ? \Carbon\Carbon::parse($r->dob)->age : null);
                         $isFemale = in_array($r->gender, ['Perempuan', 'P']);
                         $genderLabel = $isFemale ? 'Perempuan' : (in_array($r->gender, ['Laki-laki', 'L']) ? 'Laki-laki' : ($r->gender ?? '-'));
                         $statusLower = strtolower(trim($r->education_status ?? ''));
@@ -285,7 +285,7 @@
                             {{ $r->name }}
                         </td>
                         <td class="px-4 py-3">
-                            <div class="font-medium text-gray-800">{{ $age ? $age . ' Tahun' : '-' }}</div>
+                            <div class="font-medium text-gray-800">{{ is_numeric($age) ? $age . ' Tahun' : '-' }}</div>
                             <div class="text-[11px] text-gray-500 font-mono">
                                 {{ $genderLabel }} &bull; {{ !empty($r->dob) ? \Carbon\Carbon::parse($r->dob)->format('d/m/Y') : '-' }}
                             </div>
@@ -351,7 +351,7 @@
                                    class="px-2.5 py-1 bg-white hover:bg-gray-100 border border-gray-200 rounded-lg text-gray-700 font-bold text-[11px] transition shadow-2xs">
                                     Detail
                                 </a>
-                                @if(auth()->user()->hasRole('Super Admin'))
+                                @if(auth()->user()?->hasRole('Super Admin'))
                                 <form action="{{ route('admin.respondents.destroy', $r) }}" method="POST" class="inline delete-form" data-title="Hapus Data Responden?" data-confirm="Apakah Anda yakin ingin menghapus data responden <strong>{{ $r->name }}</strong>?<br><span class='text-xs text-rose-600 mt-1 block'>Tindakan ini permanen. Seluruh data kuesioner dan aspirasi terkait akan dihapus.</span>">
                                     @csrf
                                     @method('DELETE')

@@ -87,16 +87,30 @@ class AdminDashboardController extends Controller
         $monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
         $trendLabels = [];
         $trendData   = [];
-        $trendRaw = Respondent::select(
-                DB::raw('YEAR(created_at) as y'),
-                DB::raw('MONTH(created_at) as m'),
-                DB::raw('COUNT(*) as total')
-            )
-            ->where('created_at', '>=', now()->subMonths(11)->startOfMonth())
-            ->groupBy('y', 'm')
-            ->orderBy('y')->orderBy('m')
-            ->get()
-            ->keyBy(fn($r) => $r->y . '-' . $r->m);
+        $driver = DB::getDriverName();
+        if ($driver === 'sqlite') {
+            $trendRaw = Respondent::select(
+                    DB::raw("CAST(strftime('%Y', created_at) as integer) as y"),
+                    DB::raw("CAST(strftime('%m', created_at) as integer) as m"),
+                    DB::raw('COUNT(*) as total')
+                )
+                ->where('created_at', '>=', now()->subMonths(11)->startOfMonth())
+                ->groupBy('y', 'm')
+                ->orderBy('y')->orderBy('m')
+                ->get()
+                ->keyBy(fn($r) => $r->y . '-' . $r->m);
+        } else {
+            $trendRaw = Respondent::select(
+                    DB::raw('YEAR(created_at) as y'),
+                    DB::raw('MONTH(created_at) as m'),
+                    DB::raw('COUNT(*) as total')
+                )
+                ->where('created_at', '>=', now()->subMonths(11)->startOfMonth())
+                ->groupBy('y', 'm')
+                ->orderBy('y')->orderBy('m')
+                ->get()
+                ->keyBy(fn($r) => $r->y . '-' . $r->m);
+        }
 
         for ($i = 11; $i >= 0; $i--) {
             $dt  = now()->subMonths($i);

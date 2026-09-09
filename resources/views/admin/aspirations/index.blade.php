@@ -254,7 +254,7 @@
                         $hw = $a->health_and_welfare ?? [];
                         $sp = $a->special_protection ?? [];
                         $resp = $a->respondent;
-                        $age = !empty($resp?->dob) ? \Carbon\Carbon::parse($resp->dob)->age : null;
+                        $age = $resp?->age ?? (!empty($resp?->dob) ? \Carbon\Carbon::parse($resp->dob)->age : null);
                         $isFemale = in_array($resp?->gender, ['Perempuan', 'P']);
                         $genderLabel = $isFemale ? 'Perempuan' : (in_array($resp?->gender, ['Laki-laki', 'L']) ? 'Laki-laki' : ($resp?->gender ?? '-'));
                         $wish = $sp['wishes'] ?? $a->additional_notes ?? null;
@@ -265,7 +265,7 @@
                         <td class="px-4 py-3">
                             <div class="font-bold text-gray-900 text-sm">{{ $resp->name ?? '-' }}</div>
                             <div class="text-[11px] text-gray-500 font-mono mt-0.5">
-                                {{ $genderLabel }} &bull; {{ $age ? $age . ' Thn' : '-' }}
+                                {{ $genderLabel }} &bull; {{ is_numeric($age) ? $age . ' Thn' : '-' }}
                             </div>
                         </td>
                         <td class="px-4 py-3">
