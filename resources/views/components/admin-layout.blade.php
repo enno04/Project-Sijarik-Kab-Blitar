@@ -218,30 +218,47 @@
             });
         </script>
         
-        <!-- Global Delete Confirmation -->
+        <!-- Global Delete Confirmation (SweetAlert2) -->
         <script>
             document.addEventListener('DOMContentLoaded', function() {
-                const deleteForms = document.querySelectorAll('form.delete-form');
-                deleteForms.forEach(form => {
-                    form.addEventListener('submit', function(e) {
+                document.addEventListener('submit', function(e) {
+                    const form = e.target.closest('form.delete-form, form[data-confirm]');
+                    if (form && !form.dataset.confirmed) {
                         e.preventDefault();
                         const message = form.getAttribute('data-confirm') || 'Apakah Anda yakin ingin menghapus data ini?';
+                        const title = form.getAttribute('data-title') || 'Konfirmasi Hapus Data';
                         Swal.fire({
-                            title: 'Konfirmasi Hapus',
-                            text: message,
+                            title: title,
+                            html: `<div class="text-sm text-gray-600 mt-2 leading-relaxed">${message}</div>`,
                             icon: 'warning',
                             showCancelButton: true,
-                            confirmButtonColor: '#ef4444',
-                            cancelButtonColor: '#1C1917',
-                            confirmButtonText: 'Ya, Hapus!',
+                            confirmButtonColor: '#DC2626',
+                            cancelButtonColor: '#4B5563',
+                            confirmButtonText: 'Ya, Hapus Data!',
                             cancelButtonText: 'Batal',
-                            reverseButtons: true
+                            reverseButtons: true,
+                            focusCancel: true,
+                            customClass: {
+                                popup: 'rounded-2xl shadow-xl border border-gray-100',
+                                confirmButton: 'rounded-xl px-4 py-2 text-sm font-bold shadow-sm',
+                                cancelButton: 'rounded-xl px-4 py-2 text-sm font-bold shadow-sm'
+                            }
                         }).then((result) => {
                             if (result.isConfirmed) {
+                                form.dataset.confirmed = 'true';
+                                Swal.fire({
+                                    title: 'Menghapus data...',
+                                    text: 'Mohon tunggu sebentar.',
+                                    allowOutsideClick: false,
+                                    allowEscapeKey: false,
+                                    didOpen: () => {
+                                        Swal.showLoading();
+                                    }
+                                });
                                 form.submit();
                             }
                         });
-                    });
+                    }
                 });
             });
         </script>

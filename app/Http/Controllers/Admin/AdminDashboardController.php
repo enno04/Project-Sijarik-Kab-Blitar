@@ -16,9 +16,12 @@ class AdminDashboardController extends Controller
         $total = Respondent::count();
 
         // Status Pendidikan
-        $bersekolah  = Respondent::whereIn('education_status', ['Bersekolah', 'bersekolah'])->count();
-        $putus       = Respondent::whereIn('education_status', ['Putus sekolah', 'Putus Sekolah', 'putus sekolah'])->count();
-        $belumPernah = Respondent::whereIn('education_status', ['Belum pernah bersekolah', 'Belum Pernah Bersekolah', 'belum pernah bersekolah'])->count();
+        $bersekolah  = Respondent::where(function ($q) {
+            $q->where('education_status', 'like', '%bersekolah%')
+              ->where('education_status', 'not like', '%belum%');
+        })->count();
+        $putus       = Respondent::where('education_status', 'like', '%putus%')->count();
+        $belumPernah = Respondent::where('education_status', 'like', '%belum%')->count();
 
         $bersekolahPct  = $total > 0 ? round(($bersekolah  / $total) * 100) : 0;
         $putusPct       = $total > 0 ? round(($putus       / $total) * 100) : 0;
@@ -80,13 +83,50 @@ class AdminDashboardController extends Controller
             ->limit(4)
             ->get();
 
+        // Tren Pendaftaran: 12 bulan terakhir
+        $monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        $trendLabels = [];
+        $trendData   = [];
+        $trendRaw = Respondent::select(
+                DB::raw('YEAR(created_at) as y'),
+                DB::raw('MONTH(created_at) as m'),
+                DB::raw('COUNT(*) as total')
+            )
+            ->where('created_at', '>=', now()->subMonths(11)->startOfMonth())
+            ->groupBy('y', 'm')
+            ->orderBy('y')->orderBy('m')
+            ->get()
+            ->keyBy(fn($r) => $r->y . '-' . $r->m);
+
+        for ($i = 11; $i >= 0; $i--) {
+            $dt  = now()->subMonths($i);
+            $key = $dt->year . '-' . $dt->month;
+            $trendLabels[] = $monthNames[$dt->month - 1] . ' ' . $dt->year;
+            $trendData[]   = $trendRaw->has($key) ? (int) $trendRaw[$key]->total : 0;
+        }
+
+        $chartTrendLabels = json_encode($trendLabels);
+        $chartTrendData   = json_encode($trendData);
+
+        // Data chart distribusi status pendidikan
+        $chartEduLabels = json_encode(['Bersekolah', 'Putus Sekolah', 'Belum Pernah']);
+        $chartEduData   = json_encode([$bersekolah, $putus, $belumPernah]);
+
+        // Data chart sebaran kecamatan
+        $chartDistrictLabels = json_encode($districts->pluck('name')->map(fn($n) => 'Kec. ' . $n)->values());
+        $chartDistrictData   = json_encode($districts->pluck('total')->values());
+
         return view('admin.dashboard', compact(
             'total', 'bersekolahPct', 'putusPct', 'belumPernahPct',
+            'bersekolah', 'putus', 'belumPernah',
             'districts', 'maxDistrict',
             'malePct', 'femalePct',
             'age10Pct', 'age13Pct', 'age16Pct',
             'dropoutReasons',
-            'aktaPct', 'nyamanPct', 'kekerasanPct', 'recentAspirations'
+            'aktaPct', 'nyamanPct', 'kekerasanPct', 'recentAspirations',
+            'chartTrendLabels', 'chartTrendData',
+            'chartEduLabels', 'chartEduData',
+            'chartDistrictLabels', 'chartDistrictData'
         ));
     }
 }

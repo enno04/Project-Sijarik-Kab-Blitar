@@ -731,6 +731,168 @@ class AdminPersistenceTest extends TestCase
         $componentExact->call('nextStep');
         $this->assertEquals(1, $componentExact->get('step'));
     }
+
+    public function test_delete_respondent_redirects_to_index_list()
+    {
+        $district = District::first();
+        $village = Village::where('district_id', $district->id)->first();
+
+        $admin = \App\Models\User::firstOrCreate(
+            ['username' => 'testadmin'],
+            ['name' => 'Test Admin', 'email' => 'admin@test.com', 'password' => bcrypt('password')]
+        );
+
+        $respondent = Respondent::create([
+            'name' => 'Responden Untuk Dihapus',
+            'gender' => 'Laki-laki',
+            'dob' => '2015-01-01',
+            'district_id' => $district->id,
+            'village_id' => $village->id,
+            'education_status' => 'Sedang Bersekolah',
+        ]);
+
+        $aspiration = Aspiration::create([
+            'respondent_id' => $respondent->id,
+            'special_protection' => ['wish' => 'Semoga aman'],
+        ]);
+
+        // Simulasikan penghapusan dari halaman detail (referrer: show page)
+        $response = $this->actingAs($admin)
+            ->from(route('admin.respondents.show', $respondent))
+            ->delete(route('admin.respondents.destroy', $respondent));
+
+        // Pastikan me-redirect ke list responden, bukan back ke detail yang menyebabkan 404
+        $response->assertRedirect(route('admin.respondents.index'));
+        $response->assertSessionHas('success', 'Data responden berhasil dihapus.');
+
+        // Pastikan model benar-benar terhapus
+        $this->assertDatabaseMissing('respondents', ['id' => $respondent->id]);
+        $this->assertDatabaseMissing('aspirations', ['id' => $aspiration->id]);
+    }
+
+    public function test_delete_aspiration_redirects_to_index_list()
+    {
+        $district = District::first();
+        $village = Village::where('district_id', $district->id)->first();
+
+        $admin = \App\Models\User::firstOrCreate(
+            ['username' => 'testadmin'],
+            ['name' => 'Test Admin', 'email' => 'admin@test.com', 'password' => bcrypt('password')]
+        );
+
+        $respondent = Respondent::create([
+            'name' => 'Responden Untuk Dihapus Aspirasinya',
+            'gender' => 'Perempuan',
+            'dob' => '2016-02-02',
+            'district_id' => $district->id,
+            'village_id' => $village->id,
+            'education_status' => 'Sedang Bersekolah',
+        ]);
+
+        $aspiration = Aspiration::create([
+            'respondent_id' => $respondent->id,
+            'special_protection' => ['wish' => 'Semoga maju'],
+        ]);
+
+        // Simulasikan penghapusan dari halaman detail aspirasi (referrer: aspirations.show)
+        $response = $this->actingAs($admin)
+            ->from(route('admin.aspirations.show', $aspiration))
+            ->delete(route('admin.aspirations.destroy', $aspiration));
+
+        // Pastikan me-redirect ke list aspirasi, bukan back ke detail yang menyebabkan 404
+        $response->assertRedirect(route('admin.aspirations.index'));
+        $response->assertSessionHas('success', 'Data aspirasi berhasil dihapus.');
+
+        // Pastikan aspirasi terhapus
+        $this->assertDatabaseMissing('aspirations', ['id' => $aspiration->id]);
+    }
+
+    public function test_respondents_and_aspirations_pagination_and_complex_date_filters()
+    {
+        $district = District::first();
+        $village = Village::where('district_id', $district->id)->first();
+
+        $admin = \App\Models\User::firstOrCreate(
+            ['username' => 'testadmin'],
+            ['name' => 'Test Admin', 'email' => 'admin@test.com', 'password' => bcrypt('password')]
+        );
+
+        // Buat data responden dengan berbagai tanggal dan umur
+        $r1 = Respondent::create([
+            'name' => 'Anak Tahun Lalu',
+            'gender' => 'Laki-laki',
+            'dob' => '2015-05-10', // Umur ~11 tahun (6-12)
+            'district_id' => $district->id,
+            'village_id' => $village->id,
+            'education_status' => 'Bersekolah',
+            'created_at' => now()->subYear(),
+        ]);
+
+        $r2 = Respondent::create([
+            'name' => 'Anak Hari Ini',
+            'gender' => 'Perempuan',
+            'dob' => '2022-01-01', // Umur ~4 tahun (<6)
+            'district_id' => $district->id,
+            'village_id' => $village->id,
+            'education_status' => 'Belum pernah bersekolah',
+            'created_at' => now(),
+        ]);
+
+        Aspiration::create([
+            'respondent_id' => $r1->id,
+            'civil_rights' => ['has_akta' => 'Ya'],
+            'created_at' => now()->subYear(),
+        ]);
+
+        Aspiration::create([
+            'respondent_id' => $r2->id,
+            'civil_rights' => ['has_akta' => 'Tidak'],
+            'created_at' => now(),
+        ]);
+
+        // 1. Uji halaman responden index memuat filter dan kontrol paginasi
+        $resp = $this->actingAs($admin)->get(route('admin.respondents.index'));
+        $resp->assertOk();
+        $resp->assertSeeText('Filter Tanggal & Waktu', false);
+        $resp->assertSeeText('Data Per Halaman');
+        $resp->assertSeeText('Anak Hari Ini');
+        $resp->assertSeeText('Anak Tahun Lalu');
+
+        // 2. Uji filter pagination per_page = 10
+        $respPag = $this->actingAs($admin)->get(route('admin.respondents.index', ['per_page' => 10]));
+        $respPag->assertOk();
+        $this->assertEquals(10, $respPag->viewData('respondents')->perPage());
+
+        // 3. Uji filter tahun kuesioner sekarang
+        $respYear = $this->actingAs($admin)->get(route('admin.respondents.index', ['year' => now()->year]));
+        $respYear->assertOk();
+        $respYear->assertSeeText('Anak Hari Ini');
+        $respYear->assertDontSeeText('Anak Tahun Lalu');
+
+        // 4. Uji filter period = today
+        $respToday = $this->actingAs($admin)->get(route('admin.respondents.index', ['period' => 'today']));
+        $respToday->assertOk();
+        $respToday->assertSeeText('Anak Hari Ini');
+        $respToday->assertDontSeeText('Anak Tahun Lalu');
+
+        // 5. Uji filter kelompok usia under_6
+        $respAge = $this->actingAs($admin)->get(route('admin.respondents.index', ['age_group' => 'under_6']));
+        $respAge->assertOk();
+        $respAge->assertSeeText('Anak Hari Ini');
+        $respAge->assertDontSeeText('Anak Tahun Lalu');
+
+        // 6. Uji halaman aspirasi index memuat filter dan kontrol paginasi
+        $aspResp = $this->actingAs($admin)->get(route('admin.aspirations.index'));
+        $aspResp->assertOk();
+        $aspResp->assertSeeText('Filter Tanggal & Waktu', false);
+        $aspResp->assertSeeText('Data Per Halaman');
+
+        // 7. Uji filter tahun aspirasi
+        $aspYear = $this->actingAs($admin)->get(route('admin.aspirations.index', ['year' => now()->year]));
+        $aspYear->assertOk();
+        $aspYear->assertSeeText('Anak Hari Ini');
+        $aspYear->assertDontSeeText('Anak Tahun Lalu');
+    }
 }
 
 

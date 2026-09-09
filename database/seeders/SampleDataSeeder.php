@@ -37,7 +37,7 @@ class SampleDataSeeder extends Seeder
                 'name' => $name,
                 'gender' => $gender,
                 'dob' => Carbon::now()->subYears($age)->format('Y-m-d'),
-                'education_status' => 'Masih Bersekolah',
+                'education_status' => 'Bersekolah',
                 'education_type' => 'Formal',
                 'formal_level' => $age <= 12 ? 'SD' : ($age <= 15 ? 'SMP' : 'SMA'),
                 'school_name' => $school,

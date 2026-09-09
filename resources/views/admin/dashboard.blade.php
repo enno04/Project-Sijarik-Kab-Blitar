@@ -90,22 +90,15 @@
 
     {{-- 2. Demografi & Geografi --}}
     <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 mb-6">
-        {{-- Sebaran Kecamatan --}}
+        {{-- Sebaran Kecamatan — Bar Chart --}}
         <div class="xl:col-span-2 bg-white border border-[#EAE5D9] shadow-sm rounded-xl p-5">
-            <h3 class="text-sm font-bold font-serif text-[#1C1917] mb-4">Sebaran 6 Kecamatan Teratas</h3>
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-bold font-serif text-[#1C1917]">Sebaran 6 Kecamatan Teratas</h3>
+                <span class="text-[11px] font-mono text-gray-400 bg-gray-50 border border-gray-200 rounded-lg px-2 py-0.5">Top Kecamatan</span>
+            </div>
             @if($districts->count() > 0)
-            <div class="space-y-3">
-                @foreach($districts as $d)
-                <div>
-                    <div class="flex justify-between text-sm mb-1">
-                        <span class="text-gray-600">Kec. {{ $d->name }}</span>
-                        <span class="font-bold font-serif text-[#1C1917]">{{ $d->total }} anak</span>
-                    </div>
-                    <div class="h-2 bg-[#D4CFC6] rounded-full overflow-hidden">
-                        <div class="h-full bg-[#1E715B] rounded-full" style="width: {{ round(($d->total / $maxDistrict) * 100) }}%"></div>
-                    </div>
-                </div>
-                @endforeach
+            <div class="relative" style="height: 200px;">
+                <canvas id="chartDistrict"></canvas>
             </div>
             @else
             <div class="flex flex-col items-center justify-center py-10 text-gray-400">
@@ -172,6 +165,20 @@
         </div>
     </div>
 
+    {{-- 2b. Tren Pendaftaran 12 Bulan — Line Chart --}}
+    <div class="bg-white border border-[#EAE5D9] shadow-sm rounded-xl p-5 mb-6">
+        <div class="flex items-center justify-between mb-1">
+            <div>
+                <h3 class="text-sm font-bold font-serif text-[#1C1917]">Tren Pendaftaran Responden</h3>
+                <p class="text-xs text-gray-400 mt-0.5">Jumlah responden baru per bulan dalam 12 bulan terakhir</p>
+            </div>
+            <span class="text-[11px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-0.5">12 Bulan</span>
+        </div>
+        <div class="relative mt-3" style="height: 200px;">
+            <canvas id="chartTrend"></canvas>
+        </div>
+    </div>
+
     {{-- 3. Isu Strategis --}}
     <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 mb-6">
         {{-- Faktor Putus Sekolah --}}
@@ -197,22 +204,25 @@
             @endif
         </div>
 
-        {{-- Pemetaan Kekerasan --}}
+        {{-- Distribusi Status Pendidikan — Donut Chart --}}
         <div class="bg-white border border-[#EAE5D9] shadow-sm rounded-xl p-5">
-            <h3 class="text-sm font-bold font-serif text-[#1C1917] mb-4">Pemetaan Kekerasan Anak</h3>
-            <div class="space-y-4">
-                <div class="flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-full border-4 border-teal-200 flex items-center justify-center text-sm font-bold text-[#1C1917] flex-shrink-0">0%</div>
-                    <div>
-                        <div class="text-sm font-bold font-serif text-[#1C1917]">Kekerasan Psikis</div>
-                        <div class="text-xs text-gray-400">Bullying, diejek, dijauhi</div>
-                    </div>
+            <h3 class="text-sm font-bold font-serif text-[#1C1917] mb-4">Distribusi Status Pendidikan</h3>
+            <div class="flex flex-col items-center gap-3">
+                <div class="relative" style="height:140px; width:140px;">
+                    <canvas id="chartEdu"></canvas>
                 </div>
-                <div class="flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-full border-4 border-amber-200 flex items-center justify-center text-sm font-bold text-[#1C1917] flex-shrink-0">0%</div>
-                    <div>
-                        <div class="text-sm font-bold font-serif text-[#1C1917]">Kekerasan Fisik</div>
-                        <div class="text-xs text-gray-400">Dipukul, ditendang, dicubit</div>
+                <div class="w-full space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#1E715B]"></span>Bersekolah</span>
+                        <span class="font-bold text-gray-800">{{ $bersekolah }} <span class="text-gray-400 font-normal">({{ $bersekolahPct }}%)</span></span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-400"></span>Putus Sekolah</span>
+                        <span class="font-bold text-gray-800">{{ $putus }} <span class="text-gray-400 font-normal">({{ $putusPct }}%)</span></span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span>Belum Pernah</span>
+                        <span class="font-bold text-gray-800">{{ $belumPernah }} <span class="text-gray-400 font-normal">({{ $belumPernahPct }}%)</span></span>
                     </div>
                 </div>
             </div>
@@ -291,5 +301,148 @@
             </div>
         @endif
     </div>
+
+    {{-- Chart.js CDN + Inisialisasi --}}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Warna kustom
+        const green   = '#1E715B';
+        const greenLt = 'rgba(30,113,91,0.12)';
+        const rose    = '#f87171';
+        const amber   = '#fbbf24';
+        const gray200 = '#e5e7eb';
+        const textColor = '#6b7280';
+
+        Chart.defaults.font.family = "'Inter', 'ui-sans-serif', system-ui, sans-serif";
+        Chart.defaults.font.size   = 11;
+
+        // ── Chart 1: Tren Pendaftaran (Line) ────────────────────────────
+        const trendCtx = document.getElementById('chartTrend');
+        if (trendCtx) {
+            new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: {!! $chartTrendLabels !!},
+                    datasets: [{
+                        label: 'Responden Baru',
+                        data: {!! $chartTrendData !!},
+                        borderColor: green,
+                        backgroundColor: greenLt,
+                        borderWidth: 2.5,
+                        pointBackgroundColor: green,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        fill: true,
+                        tension: 0.4,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => ' ' + ctx.parsed.y + ' Responden'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: textColor }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            ticks: { color: textColor, precision: 0 },
+                            grid: { color: '#f3f4f6' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ── Chart 2: Distribusi Status Pendidikan (Doughnut) ────────────
+        const eduCtx = document.getElementById('chartEdu');
+        if (eduCtx) {
+            new Chart(eduCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: {!! $chartEduLabels !!},
+                    datasets: [{
+                        data: {!! $chartEduData !!},
+                        backgroundColor: [green, rose, amber],
+                        borderColor: '#ffffff',
+                        borderWidth: 3,
+                        hoverOffset: 6,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => ' ' + ctx.label + ': ' + ctx.parsed + ' anak'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ── Chart 3: Sebaran Kecamatan (Horizontal Bar) ─────────────────
+        const distCtx = document.getElementById('chartDistrict');
+        if (distCtx) {
+            new Chart(distCtx, {
+                type: 'bar',
+                data: {
+                    labels: {!! $chartDistrictLabels !!},
+                    datasets: [{
+                        label: 'Responden',
+                        data: {!! $chartDistrictData !!},
+                        backgroundColor: [
+                            'rgba(30,113,91,0.85)',
+                            'rgba(30,113,91,0.70)',
+                            'rgba(30,113,91,0.58)',
+                            'rgba(30,113,91,0.46)',
+                            'rgba(30,113,91,0.36)',
+                            'rgba(30,113,91,0.26)',
+                        ],
+                        borderRadius: 6,
+                        borderSkipped: false,
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => ' ' + ctx.parsed.x + ' anak'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: { color: textColor, precision: 0 },
+                            grid: { color: '#f3f4f6' }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { color: textColor }
+                        }
+                    }
+                }
+            });
+        }
+    });
+    </script>
 
 </x-admin-layout>

@@ -52,7 +52,7 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
                 <span>Cetak / Simpan PDF</span>
             </button>
-            <form action="{{ request()->routeIs('admin.aspirations.*') ? route('admin.aspirations.destroy', $respondent->aspiration) : route('admin.respondents.destroy', $respondent) }}" method="POST" class="inline delete-form" data-confirm="Apakah Anda yakin ingin menghapus data responden {{ $respondent->name }}? Seluruh data kuesioner dan aspirasi terkait akan dihapus permanen.">
+            <form action="{{ request()->routeIs('admin.aspirations.*') ? route('admin.aspirations.destroy', $respondent->aspiration) : route('admin.respondents.destroy', $respondent) }}" method="POST" class="inline delete-form" data-title="Hapus Data Responden?" data-confirm="Apakah Anda yakin ingin menghapus data responden <strong>{{ $respondent->name }}</strong>?<br><span class='text-xs text-rose-600 mt-1.5 block'>Tindakan ini permanen. Seluruh data kuesioner dan aspirasi terkait akan dihapus dari sistem.</span>">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="px-3.5 py-2.5 bg-rose-50 border border-rose-200 rounded-xl text-xs font-bold text-rose-700 hover:bg-rose-100 transition-all flex items-center gap-2 shadow-2xs cursor-pointer active:scale-95">
@@ -84,9 +84,9 @@
     <div class="sticky top-0 z-30 mb-6 pt-1 pb-2 bg-[#FDFCF8]/95 backdrop-blur-md print:hidden">
         <div class="bg-white/95 backdrop-blur-md border border-[#EAE5D9] rounded-2xl p-2.5 sm:p-3.5 shadow-md shadow-black/5 space-y-2.5">
             {{-- BARIS 1: INPUT SEARCH STABILO + KONTROL BUKA / TUTUP SEMUA --}}
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between sm:justify-start gap-2.5 sm:gap-3">
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3">
                 {{-- Kotak Pencarian --}}
-                <div class="relative flex-1 max-w-full sm:max-w-md lg:max-w-[495px] flex items-center gap-1.5">
+                <div class="relative w-full sm:w-[380px] md:w-[420px] max-w-full flex items-center gap-1.5">
                     <div class="relative w-full">
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
                             <svg class="w-4 h-4 text-[#1E715B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -135,31 +135,30 @@
                 </div>
 
                 {{-- Kontrol Buka/Tutup Semua Accordion --}}
-                <div class="flex items-center justify-center gap-2 shrink-0 w-full sm:w-auto self-center sm:self-auto">
+                <div class="flex items-center justify-center gap-2 shrink-0 w-full sm:w-auto">
                     <button type="button" 
                             @click="expandAll()" 
                             class="px-3 py-2 bg-[#FDFCF8] hover:bg-emerald-50 hover:text-[#1E715B] hover:border-emerald-300 text-gray-700 border border-[#EAE5D9] rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-2xs cursor-pointer active:scale-95">
                         <svg class="w-3.5 h-3.5 text-[#1E715B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="7 13 12 18 17 13"/><polyline points="7 6 12 11 17 6"/></svg>
-                        <span>Buka Semua</span>
+                        <span>Buka Semua Klaster</span>
                     </button>
                     <button type="button" 
                             @click="collapseAll()" 
                             class="px-3 py-2 bg-[#FDFCF8] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 text-gray-700 border border-[#EAE5D9] rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-2xs cursor-pointer active:scale-95">
                         <svg class="w-3.5 h-3.5 text-rose-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="17 11 12 6 7 11"/><polyline points="17 18 12 13 7 18"/></svg>
-                        <span>Tutup Semua</span>
+                        <span>Tutup Semua Klaster</span>
                     </button>
                 </div>
             </div>
 
             {{-- BARIS 2: SEGMENTED QUICK JUMP TABS --}}
-            <div class="flex items-center justify-between gap-2 pt-1 border-t border-gray-100">
-                <div class="hidden xl:flex items-center gap-1.5 pl-2.5 pr-2 py-1 bg-[#1E715B]/10 border border-[#1E715B]/20 rounded-xl text-[11px] font-mono font-bold text-[#1E715B] shrink-0">
-                    <svg class="w-3.5 h-3.5 text-[#1E715B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-                    <span>LOMPAT KE:</span>
-                </div>
+            <div class="pt-1.5 border-t border-gray-100 w-full overflow-x-auto no-scrollbar scroll-smooth flex">
+                <div class="flex items-center gap-1.5 mx-auto w-fit py-0.5 px-0.5 shrink-0">
+                    <div class="hidden lg:flex items-center gap-1.5 pl-2.5 pr-2 py-1 bg-[#1E715B]/10 border border-[#1E715B]/20 rounded-xl text-[11px] font-mono font-bold text-[#1E715B] shrink-0">
+                        <svg class="w-3.5 h-3.5 text-[#1E715B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                        <span>LOMPAT KE:</span>
+                    </div>
 
-                {{-- Segmented Scrollable Buttons --}}
-                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 px-0.5 flex-1 scroll-smooth">
                     {{-- 1. Profil --}}
                     <button type="button" @click="scrollTo('profil')" title="Klik untuk melompat ke Profil Responden"
                             :class="activeSection === 'profil' ? 'bg-[#1E715B] text-white shadow-xs font-bold border-[#1E715B]' : 'bg-white text-gray-700 hover:bg-emerald-50 hover:text-emerald-800 border-gray-200'"
@@ -224,13 +223,13 @@
                         <span>Suara Anak</span>
                     </button>
                     @endif
-                </div>
 
-                {{-- Button Back to Top --}}
-                <button type="button" @click="scrollToTop()" title="Kembali ke Bagian Paling Atas"
-                        class="flex items-center justify-center w-8 h-8 rounded-xl bg-[#FDFCF8] hover:bg-gray-100 text-gray-700 border border-[#EAE5D9] transition-all shrink-0 cursor-pointer active:scale-90 shadow-2xs">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m18 15-6-6-6 6"/></svg>
-                </button>
+                    {{-- Button Back to Top --}}
+                    <button type="button" @click="scrollToTop()" title="Kembali ke Bagian Paling Atas"
+                            class="flex items-center justify-center w-8 h-8 rounded-xl bg-[#FDFCF8] hover:bg-gray-100 text-gray-700 border border-[#EAE5D9] transition-all shrink-0 cursor-pointer active:scale-90 shadow-2xs ml-1">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m18 15-6-6-6 6"/></svg>
+                    </button>
+                </div>
             </div>
         </div>
     </div>

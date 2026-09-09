@@ -22,21 +22,25 @@ class UserController extends Controller
 
     public function store(Request $request)
     {
+        if (!auth()->user()->hasRole('Super Admin')) {
+            return redirect()->back()->with('error', 'Akses ditolak. Hanya Super Admin yang dapat menambah pengguna.');
+        }
+
         $request->validate([
-            'name' => 'required|string|max:255|unique:users,name',
-            'email' => 'nullable|email|unique:users,email',
+            'name'     => 'required|string|max:255|unique:users,name',
+            'email'    => 'nullable|email|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
         ], [
-            'name.required' => 'Username wajib diisi.',
-            'name.unique' => 'Username sudah terdaftar, gunakan username lain.',
-            'password.required' => 'Kata sandi wajib diisi.',
-            'password.min' => 'Kata sandi minimal 8 karakter.',
+            'name.required'      => 'Username wajib diisi.',
+            'name.unique'        => 'Username sudah terdaftar, gunakan username lain.',
+            'password.required'  => 'Kata sandi wajib diisi.',
+            'password.min'       => 'Kata sandi minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
 
         User::create([
-            'name' => trim($request->name),
-            'email' => $request->email ? trim($request->email) : null,
+            'name'     => trim($request->name),
+            'email'    => $request->email ? trim($request->email) : null,
             'password' => Hash::make($request->password),
         ]);
 
@@ -50,19 +54,23 @@ class UserController extends Controller
 
     public function update(Request $request, User $user)
     {
+        if (!auth()->user()->hasRole('Super Admin')) {
+            return redirect()->back()->with('error', 'Akses ditolak. Hanya Super Admin yang dapat mengubah data pengguna.');
+        }
+
         $request->validate([
-            'name' => 'required|string|max:255|unique:users,name,' . $user->id,
-            'email' => 'nullable|email|unique:users,email,' . $user->id,
+            'name'     => 'required|string|max:255|unique:users,name,' . $user->id,
+            'email'    => 'nullable|email|unique:users,email,' . $user->id,
             'password' => 'nullable|string|min:8|confirmed',
         ], [
-            'name.required' => 'Username wajib diisi.',
-            'name.unique' => 'Username sudah terdaftar, gunakan username lain.',
-            'password.min' => 'Kata sandi minimal 8 karakter.',
+            'name.required'      => 'Username wajib diisi.',
+            'name.unique'        => 'Username sudah terdaftar, gunakan username lain.',
+            'password.min'       => 'Kata sandi minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
 
         $user->update([
-            'name' => trim($request->name),
+            'name'  => trim($request->name),
             'email' => $request->email ? trim($request->email) : null,
             ...(filled($request->password) ? ['password' => Hash::make($request->password)] : []),
         ]);
@@ -72,6 +80,10 @@ class UserController extends Controller
 
     public function destroy(User $user)
     {
+        if (!auth()->user()->hasRole('Super Admin')) {
+            return redirect()->back()->with('error', 'Akses ditolak. Hanya Super Admin yang dapat menghapus pengguna.');
+        }
+
         if ($user->id === auth()->id()) {
             return back()->with('error', 'Tidak dapat menghapus akun sendiri.');
         }

@@ -13,22 +13,122 @@ class AspirationController extends Controller
     {
         $query = Aspiration::with('respondent.district', 'respondent.village');
 
+        // 1. Pencarian Teks Nama Responden
         if ($request->filled('search')) {
             $query->whereHas('respondent', fn($q) => $q->where('name', 'like', '%' . $request->search . '%'));
         }
 
+        // 2. Filter Wilayah Kecamatan
         if ($request->filled('district_id')) {
             $query->whereHas('respondent', fn($q) => $q->where('district_id', $request->district_id));
         }
 
+        // 3. Filter Kepemilikan Akta Kelahiran
         if ($request->filled('has_akta')) {
             $query->where('civil_rights->has_akta', $request->has_akta);
         }
 
-        $aspirations = $query->latest()->paginate(20)->withQueryString();
+        // 4. Filter Preset Periode Waktu Pengisian
+        if ($request->filled('period')) {
+            switch ($request->period) {
+                case 'today':
+                    $query->whereDate('created_at', now()->today());
+                    break;
+                case 'yesterday':
+                    $query->whereDate('created_at', now()->subDay()->toDateString());
+                    break;
+                case 'last_7_days':
+                    $query->where('created_at', '>=', now()->subDays(7)->startOfDay());
+                    break;
+                case 'last_30_days':
+                    $query->where('created_at', '>=', now()->subDays(30)->startOfDay());
+                    break;
+                case 'this_month':
+                    $query->whereYear('created_at', now()->year)->whereMonth('created_at', now()->month);
+                    break;
+                case 'last_month':
+                    $lastMonth = now()->subMonth();
+                    $query->whereYear('created_at', $lastMonth->year)->whereMonth('created_at', $lastMonth->month);
+                    break;
+                case 'this_year':
+                    $query->whereYear('created_at', now()->year);
+                    break;
+            }
+        }
+
+        // 5. Filter Spesifik Tahun Aspirasi (created_at)
+        if ($request->filled('year')) {
+            $query->whereYear('created_at', $request->year);
+        }
+
+        // 6. Filter Spesifik Bulan Aspirasi (created_at)
+        if ($request->filled('month')) {
+            $query->whereMonth('created_at', $request->month);
+        }
+
+        // 7. Filter Rentang Tanggal Pengisian (start_date & end_date)
+        if ($request->filled('start_date')) {
+            $query->whereDate('created_at', '>=', $request->start_date);
+        }
+        if ($request->filled('end_date')) {
+            $query->whereDate('created_at', '<=', $request->end_date);
+        }
+
+        // 8. Filter Kelompok Usia Responden
+        if ($request->filled('age_group')) {
+            $today = now()->startOfDay();
+            $query->whereHas('respondent', function ($q) use ($request, $today) {
+                switch ($request->age_group) {
+                    case 'under_6':
+                        $q->whereDate('dob', '>', $today->copy()->subYears(6)->toDateString());
+                        break;
+                    case '6_12':
+                        $q->whereDate('dob', '<=', $today->copy()->subYears(6)->toDateString())
+                          ->whereDate('dob', '>=', $today->copy()->subYears(12)->toDateString());
+                        break;
+                    case '13_15':
+                        $q->whereDate('dob', '<', $today->copy()->subYears(12)->toDateString())
+                          ->whereDate('dob', '>=', $today->copy()->subYears(15)->toDateString());
+                        break;
+                    case '16_18':
+                        $q->whereDate('dob', '<', $today->copy()->subYears(15)->toDateString())
+                          ->whereDate('dob', '>=', $today->copy()->subYears(18)->toDateString());
+                        break;
+                }
+            });
+        }
+
+        // 9. Fitur Pagination Per Page (10, 20, 50, 100)
+        $perPage = in_array((int) $request->per_page, [10, 20, 50, 100]) ? (int) $request->per_page : 20;
+
+        $aspirations = $query->latest()->paginate($perPage)->withQueryString();
         $districts = District::orderBy('name')->get();
 
-        return view('admin.aspirations.index', compact('aspirations', 'districts'));
+        // Ambil daftar tahun unik kuesioner dari database secara aman untuk MySQL & SQLite
+        $driver = \Illuminate\Support\Facades\DB::getDriverName();
+        if ($driver === 'sqlite') {
+            $availableYears = Aspiration::selectRaw("DISTINCT strftime('%Y', created_at) as year")
+                ->whereNotNull('created_at')
+                ->orderByDesc('year')
+                ->pluck('year')
+                ->map(fn($y) => (int)$y)
+                ->filter()
+                ->toArray();
+        } else {
+            $availableYears = Aspiration::selectRaw("DISTINCT YEAR(created_at) as year")
+                ->whereNotNull('created_at')
+                ->orderByDesc('year')
+                ->pluck('year')
+                ->map(fn($y) => (int)$y)
+                ->filter()
+                ->toArray();
+        }
+
+        if (!in_array((int) now()->year, $availableYears)) {
+            array_unshift($availableYears, (int) now()->year);
+        }
+
+        return view('admin.aspirations.index', compact('aspirations', 'districts', 'availableYears'));
     }
 
     public function show(Aspiration $aspiration)
@@ -40,7 +140,11 @@ class AspirationController extends Controller
 
     public function destroy(Aspiration $aspiration)
     {
+        if (!auth()->user()->hasRole('Super Admin')) {
+            return redirect()->back()->with('error', 'Akses ditolak. Hanya Super Admin yang dapat menghapus data aspirasi.');
+        }
+
         $aspiration->delete();
-        return back()->with('success', 'Data aspirasi berhasil dihapus.');
+        return redirect()->route('admin.aspirations.index')->with('success', 'Data aspirasi berhasil dihapus.');
     }
 }
