@@ -38,17 +38,24 @@ Jalankan instalasi dependensi tanpa paket pengujian (dev):
 composer install --optimize-autoloader --no-dev
 ```
 
-### 3. Salin file konfigurasi lingkungan (.env)
-Salin contoh konfigurasi lingkungan yang telah disediakan:
+### 3. Salin dan sesuaikan konfigurasi lingkungan (.env)
+Salin contoh konfigurasi lingkungan yang telah disediakan, lalu buka file menggunakan text editor `nano`:
 ```bash
 cp .env.example .env
+nano .env
 ```
-Buka file .env dan sesuaikan nilai variabel berikut:
-- APP_ENV=production
-- APP_DEBUG=false
-- APP_URL=https://alamat-domain-anda.blitarkab.go.id
-- Koneksi database: DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD
-- SESSION_SECURE_COOKIE=true (aktifkan jika situs menggunakan HTTPS)
+Sesuaikan nilai variabel-variabel berikut di dalam editor `nano`:
+- `APP_ENV=production`
+- `APP_DEBUG=false`
+- `APP_URL=https://sijarik.blitarkab.go.id`
+- `ASSET_URL=https://sijarik.blitarkab.go.id` *(Wajib HTTPS agar aset CSS, ikon, dan JS tidak terblokir Mixed Content oleh Reverse Proxy SSL dinas)*
+- `SESSION_SECURE_COOKIE=true`
+- Koneksi database: `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`
+
+> **Catatan Penting Pengaturan `.env`:**
+> - **Nonaktifkan Vite Dev Server:** Jika terdapat baris `VITE_DEV_SERVER_URL`, pastikan baris tersebut **dihapus atau dinonaktifkan** (diberi tanda `#`), agar browser klien selalu membaca berkas aset produksi dari folder `public/build`.
+> - **Petunjuk Tombol Nano:** Tekan tombol **Ctrl + O** lalu tekan **Enter** untuk menyimpan perubahan, kemudian tekan **Ctrl + X** untuk keluar dari editor nano.
+> - **Bersihkan Cache:** Setiap kali selesai mengedit file `.env`, selalu jalankan perintah `php artisan optimize:clear` agar perubahan konfigurasi langsung diterapkan.
 
 ### 4. Buat kunci enkripsi aplikasi
 ```bash
