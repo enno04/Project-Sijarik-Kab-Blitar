@@ -9,3 +9,16 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+/* Cegah auto-zoom di HP (iOS Safari & Android) saat mengetik / fokus ke form */
+@media screen and (max-width: 768px) {
+    input, select, textarea {
+        font-size: 16px !important;
+    }
+}
+
+/* Cegah double-tap zoom pada tombol dan elemen interaktif */
+button, a, label, input, select, textarea {
+    touch-action: manipulation;
+}
+

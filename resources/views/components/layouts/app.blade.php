@@ -2,13 +2,13 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full scroll-smooth">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
         <title>{{ $title ?? 'SI JARIK Kuesioner' }}</title>
         <x-favicon />
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800,900|merriweather:400,400i,700,700i,900&display=swap" rel="stylesheet" />
         @vite(['resources/css/app.css', 'resources/js/app.js'])
-                <style>
+        <style>
             html {
                 scroll-behavior: smooth !important;
             }
@@ -41,10 +41,19 @@
             [x-cloak] { display: none !important; }
             
             .input-smooth {
-                transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+                transition: border-color 0.2s ease, box-shadow 0.2s ease;
             }
-            .input-smooth:focus {
-                transform: scale(1.005);
+
+            /* Cegah auto-zoom di HP (iOS Safari & Android) saat mengetik / memilih opsi */
+            @media screen and (max-width: 768px) {
+                input, select, textarea {
+                    font-size: 16px !important;
+                }
+            }
+
+            /* Cegah double-tap zoom pada tombol dan opsi */
+            button, a, label, input, select, textarea {
+                touch-action: manipulation;
             }
 
             /* Izinkan background page tetap dapat di-scroll saat SweetAlert aktif */
@@ -66,6 +75,11 @@
         @livewireScripts
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         <script>
+            // Cegah gesture pinch zoom di iOS Safari agar layar tetap statis
+            document.addEventListener('gesturestart', function(e) {
+                e.preventDefault();
+            });
+
             document.addEventListener('DOMContentLoaded', () => {
                 const nav = document.getElementById('questionnaire-nav');
                 const handleNavScroll = () => {

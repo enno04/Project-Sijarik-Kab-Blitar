@@ -2,7 +2,7 @@
 <html lang="id" class="scroll-smooth">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
     <title>SI JARIK - Sistem Jaring Aspirasi Anak Kabupaten Blitar</title>
     <x-favicon />
     
@@ -20,6 +20,14 @@
             width: 100% !important;
             scroll-behavior: smooth;
             touch-action: pan-y;
+        }
+        @media screen and (max-width: 768px) {
+            input, select, textarea {
+                font-size: 16px !important;
+            }
+        }
+        button, a, label, input, select, textarea {
+            touch-action: manipulation;
         }
         body {
             background-color: #FDFCF8;
