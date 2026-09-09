@@ -82,6 +82,14 @@ class QuestionnaireForm extends Component
             }
         }
 
+        if (!empty($this->dob)) {
+            $minDob = now()->subYears(19)->startOfYear()->format('Y-m-d');
+            $maxDob = now()->subYears(10)->endOfYear()->format('Y-m-d');
+            if ($this->dob < $minDob || $this->dob > $maxDob) {
+                $this->dob = null;
+            }
+        }
+
         $this->profile = array_merge([
             'education_status' => '',
             'education_type' => '',
@@ -883,14 +891,15 @@ class QuestionnaireForm extends Component
     {
         $minDob = now()->subYears(19)->startOfYear()->format('Y-m-d');
         $maxDob = now()->subYears(10)->endOfYear()->format('Y-m-d');
-        $this->validateOnly('dob', [
-            'dob' => ['required', 'date', 'after_or_equal:' . $minDob, 'before_or_equal:' . $maxDob],
-        ], [
-            'dob.required' => 'Tanggal lahir wajib diisi.',
-            'dob.date' => 'Format tanggal lahir tidak valid.',
-            'dob.after_or_equal' => 'Usia responden maksimal 18 tahun (Kelahiran minimal tahun ' . now()->subYears(19)->year . ').',
-            'dob.before_or_equal' => 'Usia responden minimal 10 tahun (Kelahiran maksimal tahun ' . now()->subYears(10)->year . '). Harap pilih tahun lahir yang sesuai.',
-        ]);
+
+        if (!empty($value)) {
+            if ($value < $minDob || $value > $maxDob) {
+                $this->addError('dob', 'Usia responden harus dalam rentang 10 - 18 tahun (Kelahiran tahun ' . now()->subYears(19)->year . ' - ' . now()->subYears(10)->year . ').');
+            } else {
+                $this->resetErrorBag('dob');
+            }
+        }
+
         $this->saveFormDataToSession();
         $this->validateDuplicateRealtime();
     }
@@ -1518,6 +1527,14 @@ class QuestionnaireForm extends Component
 
     {
         if ($this->validateStep()) {
+            // Validasi DOB sebelum simpan untuk mencegah anomali tahun di luar rentang usia 10 - 18 thn
+            $minDob = now()->subYears(19)->startOfYear()->format('Y-m-d');
+            $maxDob = now()->subYears(10)->endOfYear()->format('Y-m-d');
+            if (empty($this->dob) || $this->dob < $minDob || $this->dob > $maxDob) {
+                $this->dispatch('show-error', message: 'Tanggal lahir responden harus dalam rentang usia 10 - 18 tahun (Kelahiran tahun ' . now()->subYears(19)->year . ' - ' . now()->subYears(10)->year . ').');
+                return;
+            }
+
             // === DUPLICATE SUBMISSION CHECK ===
             // Generate a unique hash from: name (lowercase, trimmed) + dob + village_id
             $uniqueHash = hash('sha256',
@@ -1625,6 +1642,14 @@ class QuestionnaireForm extends Component
         foreach (['name', 'dob', 'gender', 'district_id', 'village_id'] as $f) {
             // Jangan hapus pesan error jika terdeteksi duplikasi responden!
             if ($isDuplicate && in_array($f, ['name', 'village_id', 'district_id'])) {
+                continue;
+            }
+            if ($f === 'dob') {
+                $minDob = now()->subYears(19)->startOfYear()->format('Y-m-d');
+                $maxDob = now()->subYears(10)->endOfYear()->format('Y-m-d');
+                if (!empty($this->dob) && $this->dob >= $minDob && $this->dob <= $maxDob) {
+                    $errorBag->forget('dob');
+                }
                 continue;
             }
             if (!empty($this->{$f})) {

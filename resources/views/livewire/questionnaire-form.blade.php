@@ -203,6 +203,9 @@
         step: @entangle('step').live,
         name: @entangle('name').live,
         dob: @entangle('dob').live,
+        dob_day: '',
+        dob_month: '',
+        dob_year: '',
         gender: @entangle('gender').live,
         district_id: @entangle('district_id').live,
         village_id: @entangle('village_id').live,
@@ -215,6 +218,54 @@
         health_and_welfare: @entangle('health_and_welfare').live,
         education_and_culture: @entangle('education_and_culture').live,
         special_protection: @entangle('special_protection').live,
+        initDob() {
+            if (this.dob && typeof this.dob === 'string' && this.dob.includes('-')) {
+                const parts = this.dob.split('-');
+                if (parts.length === 3) {
+                    const y = parseInt(parts[0], 10);
+                    const minYear = {{ now()->subYears(19)->year }};
+                    const maxYear = {{ now()->subYears(10)->year }};
+                    if (y < minYear || y > maxYear) {
+                        this.dob = '';
+                        this.dob_year = '';
+                        this.dob_month = '';
+                        this.dob_day = '';
+                        try { localStorage.removeItem('_x_dob'); } catch(e) {}
+                        return;
+                    }
+                    this.dob_year = parts[0];
+                    this.dob_month = parts[1].padStart(2, '0');
+                    this.dob_day = parts[2].padStart(2, '0');
+                }
+            }
+        },
+        updateDob() {
+            if (this.dob_day && this.dob_month && this.dob_year) {
+                const y = parseInt(this.dob_year, 10);
+                const m = parseInt(this.dob_month, 10);
+                const maxDays = new Date(y, m, 0).getDate();
+                let d = parseInt(this.dob_day, 10);
+                if (d > maxDays) {
+                    d = maxDays;
+                    this.dob_day = String(d).padStart(2, '0');
+                }
+                this.dob = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            } else {
+                this.dob = '';
+            }
+        },
+        formatDobDisplay(val) {
+            if (!val || typeof val !== 'string' || !val.includes('-')) return '';
+            const parts = val.split('-');
+            if (parts.length !== 3) return '';
+            const months = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            const day = parseInt(parts[2], 10);
+            const month = months[parseInt(parts[1], 10)] || '';
+            const year = parseInt(parts[0], 10);
+            const currentYear = {{ now()->year }};
+            const age = currentYear - year;
+            return `${day} ${month} ${year} (${age} tahun)`;
+        },
         hasPhysicalYes() {
             const pv = this.special_protection?.physical_violence || {};
             return Object.values(pv).some(v => v === 'Ya');
@@ -223,7 +274,24 @@
             const psv = this.special_protection?.psychological_violence || {};
             return Object.values(psv).some(v => v === 'Ya');
         }
-    }">
+    }"
+    x-init="
+        initDob();
+        $watch('dob', val => {
+            if (!val) {
+                dob_day = '';
+                dob_month = '';
+                dob_year = '';
+            } else if (typeof val === 'string' && val.includes('-')) {
+                const p = val.split('-');
+                if (p.length === 3) {
+                    dob_year = p[0];
+                    dob_month = p[1].padStart(2, '0');
+                    dob_day = p[2].padStart(2, '0');
+                }
+            }
+        });
+    ">
             <!-- STEP 1: PROFIL RESPONDEN -->
             <div x-show="step === 1" style="{{ $step === 1 ? '' : 'display: none;' }}">
                 <div class="mb-6 border-b border-[#EAE5D9] pb-4">
@@ -265,14 +333,73 @@
                         </div>
                         <div>
                             <label class="block text-sm font-bold text-gray-800 mb-2">2. Tanggal Lahir</label>
-                            <input type="date" wire:model.live="dob" 
-                                min="{{ now()->subYears(19)->startOfYear()->format('Y-m-d') }}" 
-                                max="{{ now()->subYears(10)->endOfYear()->format('Y-m-d') }}" 
-                                class="w-full min-w-0 max-w-full px-3.5 sm:px-4 py-2.5 sm:py-3 bg-[#FDFCF8] border rounded-sm focus:outline-none focus:ring-1 transition-all @error('dob') border-red-500 focus:border-red-500 focus:ring-red-500 @else border-[#EAE5D9] focus:border-[#1E715B] focus:ring-[#1E715B] @enderror">
+                            
+                            {{-- Dropdown Tanggal, Bulan, Tahun (Anti-Bug iOS Safari/Chrome WebKit) --}}
+                            <div class="grid grid-cols-12 gap-1.5 sm:gap-2">
+                                {{-- 1. Hari (1 - 31) --}}
+                                <div class="col-span-3 sm:col-span-3">
+                                    <select x-model="dob_day" 
+                                            @change="updateDob()" 
+                                            class="w-full min-w-0 max-w-full px-1.5 sm:px-3 py-2.5 sm:py-3 bg-[#FDFCF8] border rounded-sm focus:outline-none focus:ring-1 transition-all text-xs sm:text-sm text-gray-800 cursor-pointer @error('dob') border-red-500 focus:border-red-500 focus:ring-red-500 @else border-[#EAE5D9] focus:border-[#1E715B] focus:ring-[#1E715B] @enderror">
+                                        <option value="">Hari</option>
+                                        @for($d = 1; $d <= 31; $d++)
+                                            <option value="{{ sprintf('%02d', $d) }}">{{ $d }}</option>
+                                        @endfor
+                                    </select>
+                                </div>
+
+                                {{-- 2. Bulan (Januari - Desember) --}}
+                                <div class="col-span-5 sm:col-span-5">
+                                    <select x-model="dob_month" 
+                                            @change="updateDob()" 
+                                            class="w-full min-w-0 max-w-full px-1.5 sm:px-3 py-2.5 sm:py-3 bg-[#FDFCF8] border rounded-sm focus:outline-none focus:ring-1 transition-all text-xs sm:text-sm text-gray-800 cursor-pointer @error('dob') border-red-500 focus:border-red-500 focus:ring-red-500 @else border-[#EAE5D9] focus:border-[#1E715B] focus:ring-[#1E715B] @enderror">
+                                        <option value="">Bulan</option>
+                                        @php
+                                            $monthsList = [
+                                                '01' => 'Januari', '02' => 'Februari', '03' => 'Maret',
+                                                '04' => 'April', '05' => 'Mei', '06' => 'Juni',
+                                                '07' => 'Juli', '08' => 'Agustus', '09' => 'September',
+                                                '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
+                                            ];
+                                        @endphp
+                                        @foreach($monthsList as $mCode => $mName)
+                                            <option value="{{ $mCode }}">{{ $mName }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                {{-- 3. Tahun (Hanya 2007 s/d 2016 -> Rentang Usia 10 - 18 Tahun) --}}
+                                <div class="col-span-4 sm:col-span-4">
+                                    <select x-model="dob_year" 
+                                            @change="updateDob()" 
+                                            class="w-full min-w-0 max-w-full px-1 sm:px-2.5 py-2.5 sm:py-3 bg-[#FDFCF8] border rounded-sm focus:outline-none focus:ring-1 transition-all text-xs sm:text-sm text-gray-800 cursor-pointer @error('dob') border-red-500 focus:border-red-500 focus:ring-red-500 @else border-[#EAE5D9] focus:border-[#1E715B] focus:ring-[#1E715B] @enderror">
+                                        <option value="">Tahun</option>
+                                        @php
+                                            $maxYear = now()->subYears(10)->year;
+                                            $minYear = now()->subYears(19)->year;
+                                        @endphp
+                                        @for($y = $maxYear; $y >= $minYear; $y--)
+                                            <option value="{{ $y }}">{{ $y }}</option>
+                                        @endfor
+                                    </select>
+                                </div>
+                            </div>
+
+                            {{-- Livewire Hidden Field to keep data synchronized --}}
+                            <input type="hidden" wire:model.live="dob" :value="dob">
+
+                            {{-- Live Badge Preview Konfirmasi Tanggal Lahir & Usia --}}
+                            <div x-show="dob" x-cloak class="mt-2 text-xs text-[#1E715B] font-semibold flex items-center gap-1.5 bg-[#1E715B]/5 border border-[#1E715B]/20 px-2.5 py-1.5 rounded-sm">
+                                <x-lucide-check-circle-2 class="w-3.5 h-3.5 text-[#1E715B] shrink-0" />
+                                <span>Terpilih: <strong x-text="formatDobDisplay(dob)"></strong></span>
+                            </div>
+
                             @error('dob') 
                                 <span class="text-xs text-red-500 mt-2 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> 
                             @else
-                                <p class="text-[10px] mt-2 text-gray-400 font-mono uppercase tracking-wide">Pilih rentang usia 10 - 18 thn (Kelahiran {{ now()->subYears(19)->year }} - {{ now()->subYears(10)->year }}).</p>
+                                <p x-show="!dob" class="text-[10px] mt-2 text-gray-400 font-mono uppercase tracking-wide">
+                                    Pilih rentang usia 10 - 18 thn (Kelahiran {{ now()->subYears(19)->year }} - {{ now()->subYears(10)->year }}).
+                                </p>
                             @enderror
                         </div>
                     </div>

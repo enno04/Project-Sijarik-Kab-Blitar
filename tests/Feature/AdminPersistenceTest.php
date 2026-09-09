@@ -893,6 +893,33 @@ class AdminPersistenceTest extends TestCase
         $aspYear->assertSeeText('Anak Hari Ini');
         $aspYear->assertDontSeeText('Anak Tahun Lalu');
     }
+
+    public function test_date_of_birth_validation_and_boundary_checks()
+    {
+        $district = District::first();
+        $village = Village::where('district_id', $district->id)->first();
+
+        // 1. Tahun masa depan / luar batas (misal: 2026 jika sekarang usia < 10)
+        $test = Livewire::test(QuestionnaireForm::class)
+            ->set('name', 'Anak Tes DOB')
+            ->set('gender', 'L')
+            ->set('district_id', $district->id)
+            ->set('village_id', $village->id)
+            ->set('profile.education_status', 'Belum pernah bersekolah')
+            ->set('profile.reason_never_school', 'Belum cukup umur')
+            ->set('dob', '2026-09-30');
+
+        $test->assertHasErrors(['dob']);
+
+        // 2. Tahun valid (misal: 2014 / usia 12 tahun)
+        $test->set('dob', '2014-05-15');
+        $test->assertHasNoErrors(['dob']);
+        $this->assertTrue($test->instance()->validateStep());
+
+        // 3. Tahun terlalu tua (misal: 2000 / usia 26 tahun)
+        $test->set('dob', '2000-01-01');
+        $test->assertHasErrors(['dob']);
+    }
 }
 
 
