@@ -213,8 +213,16 @@
         early_marriage_prevention: @entangle('early_marriage_prevention').live,
         child_friendly_public_space: @entangle('child_friendly_public_space').live,
         health_and_welfare: @entangle('health_and_welfare').live,
-        education_and_culture: @entangle('education_and_culture').live,
-        special_protection: @entangle('special_protection').live,
+        education_and_culture: @entangle('education_and_culture'),
+        special_protection: @entangle('special_protection'),
+        hasPhysicalYes() {
+            const pv = this.special_protection?.physical_violence || {};
+            return Object.values(pv).some(v => v === 'Ya');
+        },
+        hasPsychYes() {
+            const psv = this.special_protection?.psychological_violence || {};
+            return Object.values(psv).some(v => v === 'Ya');
+        }
     }">
             <!-- STEP 1: PROFIL RESPONDEN -->
             <div x-show="step === 1" style="{{ $step === 1 ? '' : 'display: none;' }}">

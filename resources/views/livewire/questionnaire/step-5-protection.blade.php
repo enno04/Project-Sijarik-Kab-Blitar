@@ -32,7 +32,7 @@
                 <div class="grid grid-cols-2 gap-3 max-w-xs">
                     @foreach(['Ya', 'Tidak'] as $opt)
                     <label class="flex items-center justify-center p-2.5 bg-white border border-[#EAE5D9] rounded-sm cursor-pointer hover:bg-[#FDFCF8] has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50 has-[:checked]:font-bold text-center transition-all">
-                        <input type="radio" wire:model.live="education_and_culture.comfortable_at_school" value="{{ $opt }}" class="sr-only">
+                        <input type="radio" wire:model="education_and_culture.comfortable_at_school" value="{{ $opt }}" class="sr-only">
                         <span class="text-sm text-gray-800">{{ $opt }}</span>
                     </label>
                     @endforeach
@@ -58,7 +58,7 @@
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                     @foreach($schoolFacilities as $sf)
                     <label class="flex items-center justify-center p-2.5 bg-white border border-[#EAE5D9] rounded-sm cursor-pointer hover:bg-[#FDFCF8] has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50 has-[:checked]:font-bold text-center transition-all">
-                        <input type="radio" wire:model.live="education_and_culture.school_facility_to_improve" value="{{ $sf }}" class="sr-only">
+                        <input type="radio" wire:model="education_and_culture.school_facility_to_improve" value="{{ $sf }}" class="sr-only">
                         <span class="text-xs sm:text-sm text-gray-800">{{ $sf }}</span>
                     </label>
                     @endforeach
@@ -72,7 +72,12 @@
                 <div class="grid grid-cols-2 gap-3 max-w-xs">
                     @foreach(['Ya', 'Tidak'] as $opt)
                     <label class="flex items-center justify-center p-2.5 bg-white border border-[#EAE5D9] rounded-sm cursor-pointer hover:bg-[#FDFCF8] has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50 has-[:checked]:font-bold text-center transition-all">
-                        <input type="radio" wire:model.live="education_and_culture.gadget_allowed" value="{{ $opt }}" class="sr-only" @click="'{{ $opt }}' === 'Ya' ? scrollToRevealed('block-gadget-ownership') : null">
+                        <input type="radio" 
+                               wire:model="education_and_culture.gadget_allowed" 
+                               @change="education_and_culture.gadget_allowed = '{{ $opt }}'"
+                               value="{{ $opt }}" 
+                               class="sr-only" 
+                               @click="'{{ $opt }}' === 'Ya' ? scrollToRevealed('block-gadget-ownership') : null">
                         <span class="text-sm text-gray-800">{{ $opt }}</span>
                     </label>
                     @endforeach
@@ -85,7 +90,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         @foreach(['Milik Sendiri', 'Pinjam Orang tua', 'Milik bersama dengan saudara/orang tua'] as $own)
                         <label class="flex items-center gap-2 p-2 bg-white border border-indigo-100 rounded-sm text-xs cursor-pointer hover:bg-indigo-100/50 has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-100">
-                            <input type="radio" wire:model.live="education_and_culture.gadget_ownership" value="{{ $own }}" class="w-3.5 h-3.5 text-indigo-600">
+                            <input type="radio" wire:model="education_and_culture.gadget_ownership" value="{{ $own }}" class="w-3.5 h-3.5 text-indigo-600">
                             <span class="text-gray-800">{{ $own }}</span>
                         </label>
                         @endforeach
@@ -159,7 +164,7 @@
                                     <label class="flex flex-col items-center justify-center p-2 rounded cursor-pointer group">
                                         <input type="radio" 
                                                name="gadget_impact_{{ $slugKey }}"
-                                               wire:model.live="education_and_culture.gadget_impact_explained.{{ $subjKey }}" 
+                                               wire:model="education_and_culture.gadget_impact_explained.{{ $subjKey }}" 
                                                value="{{ $col }}" 
                                                class="w-4 h-4 sm:w-4.5 sm:h-4.5 text-indigo-600 focus:ring-indigo-600 border-gray-300 cursor-pointer">
                                         <span class="sr-only">{{ $subjLabel }} - {{ $col }}</span>
@@ -201,7 +206,7 @@
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     @foreach($leisureActs as $la)
                     <label class="flex items-center justify-center p-2 bg-white border border-[#EAE5D9] rounded-sm cursor-pointer hover:bg-[#FDFCF8] has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50 text-center transition-all">
-                        <input type="radio" wire:model.live="education_and_culture.frequent_leisure_activity" value="{{ $la }}" class="sr-only">
+                        <input type="radio" wire:model="education_and_culture.frequent_leisure_activity" value="{{ $la }}" class="sr-only">
                         <span class="text-xs text-gray-800">{{ $la }}</span>
                     </label>
                     @endforeach
@@ -226,7 +231,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     @foreach($gadgetUses as $gu)
                     <label class="flex items-center gap-2.5 p-2 bg-white border border-[#EAE5D9] rounded-sm cursor-pointer hover:bg-[#FDFCF8] has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50 transition-all">
-                        <input type="radio" wire:model.live="education_and_culture.gadget_main_usage" value="{{ $gu }}" class="w-3.5 h-3.5 text-indigo-600" @click="'{{ $gu }}' === 'Main game online' ? scrollToRevealed('block-game-genres') : null">
+                        <input type="radio" wire:model="education_and_culture.gadget_main_usage" @change="if (!education_and_culture) education_and_culture = {}; education_and_culture.gadget_main_usage = '{{ $gu }}'" value="{{ $gu }}" class="w-3.5 h-3.5 text-indigo-600" @click="'{{ $gu }}' === 'Main game online' ? scrollToRevealed('block-game-genres') : null">
                         <span class="text-xs sm:text-sm text-gray-800">{{ $gu }}</span>
                     </label>
                     @endforeach
@@ -252,7 +257,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         @foreach($gameGenres as $gg)
                         <label class="flex items-center gap-2 p-2 bg-white border border-purple-100 rounded-sm text-xs cursor-pointer hover:bg-purple-100/50 has-[:checked]:border-purple-600 has-[:checked]:bg-purple-100">
-                            <input type="checkbox" wire:model.live="education_and_culture.game_genres" value="{{ $gg }}" class="w-3.5 h-3.5 rounded text-purple-600">
+                            <input type="checkbox" wire:model="education_and_culture.game_genres" value="{{ $gg }}" class="w-3.5 h-3.5 rounded text-purple-600">
                             <span class="text-gray-800">{{ $gg }}</span>
                         </label>
                         @endforeach
@@ -281,7 +286,7 @@
                 <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
                     @foreach($govActs as $ga)
                     <label class="flex items-center justify-center p-2.5 bg-white border border-[#EAE5D9] rounded-sm cursor-pointer hover:bg-[#FDFCF8] has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50 has-[:checked]:font-bold text-center transition-all">
-                        <input type="radio" wire:model.live="education_and_culture.gov_activity_desired" value="{{ $ga }}" class="sr-only">
+                        <input type="radio" wire:model="education_and_culture.gov_activity_desired" value="{{ $ga }}" class="sr-only">
                         <span class="text-xs sm:text-sm text-gray-800">{{ $ga }}</span>
                     </label>
                     @endforeach
@@ -305,7 +310,7 @@
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                     @foreach(['Selalu', 'Sering', 'Kadang-kadang', 'Tidak pernah'] as $safe)
                     <label class="flex items-center justify-center p-2.5 bg-white border border-[#EAE5D9] rounded-sm cursor-pointer hover:bg-[#FDFCF8] has-[:checked]:border-rose-600 has-[:checked]:bg-rose-50 has-[:checked]:font-bold text-center transition-all">
-                        <input type="radio" wire:model.live="special_protection.feel_safe" value="{{ $safe }}" class="sr-only">
+                        <input type="radio" wire:model="special_protection.feel_safe" value="{{ $safe }}" class="sr-only">
                         <span class="text-xs sm:text-sm text-gray-800">{{ $safe }}</span>
                     </label>
                     @endforeach
@@ -329,7 +334,7 @@
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                     @foreach($unsafePlaces as $up)
                     <label class="flex items-center justify-center p-2.5 bg-white border border-[#EAE5D9] rounded-sm cursor-pointer hover:bg-[#FDFCF8] has-[:checked]:border-rose-600 has-[:checked]:bg-rose-50 has-[:checked]:font-bold text-center transition-all">
-                        <input type="radio" wire:model.live="special_protection.unsafe_place" value="{{ $up }}" class="sr-only">
+                        <input type="radio" wire:model="special_protection.unsafe_place" value="{{ $up }}" class="sr-only">
                         <span class="text-xs sm:text-sm text-gray-800">{{ $up }}</span>
                     </label>
                     @endforeach
@@ -343,7 +348,7 @@
                 <div class="grid grid-cols-2 gap-3 max-w-xs">
                     @foreach(['Ya', 'Tidak'] as $opt)
                     <label class="flex items-center justify-center p-2.5 bg-white border border-[#EAE5D9] rounded-sm cursor-pointer hover:bg-[#FDFCF8] has-[:checked]:border-rose-600 has-[:checked]:bg-rose-50 has-[:checked]:font-bold text-center transition-all">
-                        <input type="radio" wire:model.live="special_protection.has_gadget_rules" value="{{ $opt }}" class="sr-only">
+                        <input type="radio" wire:model="special_protection.has_gadget_rules" value="{{ $opt }}" class="sr-only">
                         <span class="text-sm text-gray-800">{{ $opt }}</span>
                     </label>
                     @endforeach
@@ -357,7 +362,7 @@
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                     @foreach(['kurang dari 1 jam sehari', '1-2 jam sehari', '2-5 jam sehari', 'lebih dari 5 jam sehari'] as $dur)
                     <label class="flex items-center justify-center p-2.5 bg-white border border-[#EAE5D9] rounded-sm cursor-pointer hover:bg-[#FDFCF8] has-[:checked]:border-rose-600 has-[:checked]:bg-rose-50 has-[:checked]:font-bold text-center transition-all">
-                        <input type="radio" wire:model.live="special_protection.gadget_usage_duration" value="{{ $dur }}" class="sr-only">
+                        <input type="radio" wire:model="special_protection.gadget_usage_duration" value="{{ $dur }}" class="sr-only">
                         <span class="text-xs sm:text-sm text-gray-800">{{ $dur }}</span>
                     </label>
                     @endforeach
@@ -430,7 +435,7 @@
                                     <label class="flex flex-col items-center justify-center p-2 rounded cursor-pointer group">
                                         <input type="radio" 
                                                name="gadget_accompanied_{{ $slugKey }}"
-                                               wire:model.live="special_protection.gadget_accompanied.{{ $subjKey }}" 
+                                               wire:model="special_protection.gadget_accompanied.{{ $subjKey }}" 
                                                value="{{ $col }}" 
                                                class="w-4 h-4 sm:w-4.5 sm:h-4.5 text-rose-600 focus:ring-rose-600 border-gray-300 cursor-pointer">
                                         <span class="sr-only">{{ $subjLabel }} - {{ $col }}</span>
@@ -529,7 +534,7 @@
                                     <label class="flex flex-col items-center justify-center p-1.5 rounded cursor-pointer group">
                                         <input type="radio" 
                                                name="net_exp_{{ $slugItem }}"
-                                               wire:model.live="special_protection.internet_experiences.{{ $expItem }}" 
+                                               wire:model="special_protection.internet_experiences.{{ $expItem }}" 
                                                value="Ya" 
                                                class="w-4 h-4 sm:w-4.5 sm:h-4.5 text-rose-600 focus:ring-rose-600 border-gray-300 cursor-pointer">
                                         <span class="sr-only">{{ $expItem }} - Ya</span>
@@ -539,7 +544,7 @@
                                     <label class="flex flex-col items-center justify-center p-1.5 rounded cursor-pointer group">
                                         <input type="radio" 
                                                name="net_exp_{{ $slugItem }}"
-                                               wire:model.live="special_protection.internet_experiences.{{ $expItem }}" 
+                                               wire:model="special_protection.internet_experiences.{{ $expItem }}" 
                                                value="Tidak" 
                                                class="w-4 h-4 sm:w-4.5 sm:h-4.5 text-emerald-600 focus:ring-emerald-600 border-gray-300 cursor-pointer">
                                         <span class="sr-only">{{ $expItem }} - Tidak</span>
@@ -558,7 +563,7 @@
                 <div class="grid grid-cols-2 gap-3 max-w-xs">
                     @foreach(['Ya', 'Tidak'] as $opt)
                     <label class="flex items-center justify-center p-2.5 bg-white border border-[#EAE5D9] rounded-sm cursor-pointer hover:bg-[#FDFCF8] has-[:checked]:border-rose-600 has-[:checked]:bg-rose-50 has-[:checked]:font-bold text-center transition-all">
-                        <input type="radio" wire:model.live="special_protection.experienced_violence" value="{{ $opt }}" class="sr-only" @click="'{{ $opt }}' === 'Ya' ? scrollToRevealed('block-violence-details') : null">
+                        <input type="radio" wire:model="special_protection.experienced_violence" @change="if (!special_protection) special_protection = {}; special_protection.experienced_violence = '{{ $opt }}'" value="{{ $opt }}" class="sr-only" @click="'{{ $opt }}' === 'Ya' ? scrollToRevealed('block-violence-details') : null">
                         <span class="text-sm text-gray-800">{{ $opt }}</span>
                     </label>
                     @endforeach
@@ -622,6 +627,7 @@
                                                 <span class="text-xs sm:text-sm text-gray-800 font-medium">{{ $pl }}</span>
                                                 @if(!empty($pVal))
                                                 <button type="button" 
+                                                        @click="if (special_protection.physical_violence) special_protection.physical_violence['{{ $pl }}'] = ''"
                                                         wire:click="$set('special_protection.physical_violence.{{ $pl }}', '')"
                                                         class="text-[10px] text-gray-400 hover:text-rose-600 underline cursor-pointer shrink-0"
                                                         title="Kosongkan">
@@ -634,7 +640,8 @@
                                             <label class="flex flex-col items-center justify-center p-1 rounded cursor-pointer">
                                                 <input type="radio" 
                                                        name="phy_{{ $pSlug }}"
-                                                       wire:model.live="special_protection.physical_violence.{{ $pl }}" 
+                                                       wire:model="special_protection.physical_violence.{{ $pl }}" 
+                                                       @change="if (!special_protection.physical_violence) special_protection.physical_violence = {}; special_protection.physical_violence['{{ $pl }}'] = 'Ya'"
                                                        value="Ya" 
                                                        class="w-4 h-4 text-rose-600 focus:ring-rose-600 border-gray-300 cursor-pointer">
                                                 <span class="sr-only">{{ $pl }} - Ya</span>
@@ -644,7 +651,8 @@
                                             <label class="flex flex-col items-center justify-center p-1 rounded cursor-pointer">
                                                 <input type="radio" 
                                                        name="phy_{{ $pSlug }}"
-                                                       wire:model.live="special_protection.physical_violence.{{ $pl }}" 
+                                                       wire:model="special_protection.physical_violence.{{ $pl }}" 
+                                                       @change="if (!special_protection.physical_violence) special_protection.physical_violence = {}; special_protection.physical_violence['{{ $pl }}'] = 'Tidak'"
                                                        value="Tidak" 
                                                        class="w-4 h-4 text-gray-600 focus:ring-gray-600 border-gray-300 cursor-pointer">
                                                 <span class="sr-only">{{ $pl }} - Tidak</span>
@@ -658,11 +666,11 @@
                     </div>
 
                     {{-- 9. Jika jawabannya Ananda "Ya" pada no 8, siapa yang paling sering melakukannya ? --}}
-                    @php
-                        $hasPhysicalYes = $this->hasPhysicalViolenceYes();
-                    @endphp
-                    @if($hasPhysicalYes)
-                    <div id="block-violence-actors" class="pt-4 border-t border-rose-200 animate-in fade-in">
+                    <div id="block-violence-actors" 
+                         x-show="hasPhysicalYes()" 
+                         x-cloak 
+                         x-transition.opacity.duration.250ms 
+                         class="pt-4 border-t border-rose-200">
                         <label class="block text-xs sm:text-sm font-bold text-rose-900 mb-1">9. Jika jawabannya Ananda "Ya" pada no 8, siapa yang paling sering melakukannya ?</label>
                         <p class="text-xs text-gray-500 mb-3 italic">Jawaban Boleh Lebih Dari Satu</p>
                         @php
@@ -680,13 +688,12 @@
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                             @foreach($violenceActors as $va)
                             <label class="flex items-center gap-2 p-2.5 bg-white border border-rose-200 rounded-sm text-xs cursor-pointer hover:bg-rose-100/50 has-[:checked]:border-rose-600 has-[:checked]:bg-rose-100 has-[:checked]:font-bold transition-all">
-                                <input type="checkbox" wire:model.live="special_protection.violence_actors" value="{{ $va }}" class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500">
+                                <input type="checkbox" wire:model="special_protection.violence_actors" value="{{ $va }}" class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500">
                                 <span class="text-gray-800">{{ $va }}</span>
                             </label>
                             @endforeach
                         </div>
                     </div>
-                    @endif
 
                     {{-- 10. Apakah Ananda pernah mengalami hal-hal sebagai berikut? --}}
                     <div class="pt-4 border-t border-rose-200">
@@ -740,6 +747,7 @@
                                                 <span class="text-xs sm:text-sm text-gray-800 font-medium">{{ $psl }}</span>
                                                 @if(!empty($psyVal))
                                                 <button type="button" 
+                                                        @click="if (special_protection.psychological_violence) special_protection.psychological_violence['{{ $psl }}'] = ''"
                                                         wire:click="$set('special_protection.psychological_violence.{{ $psl }}', '')"
                                                         class="text-[10px] text-gray-400 hover:text-rose-600 underline cursor-pointer shrink-0"
                                                         title="Kosongkan">
@@ -752,7 +760,8 @@
                                             <label class="flex flex-col items-center justify-center p-1 rounded cursor-pointer">
                                                 <input type="radio" 
                                                        name="psy_{{ $psySlug }}"
-                                                       wire:model.live="special_protection.psychological_violence.{{ $psl }}" 
+                                                       wire:model="special_protection.psychological_violence.{{ $psl }}" 
+                                                       @change="if (!special_protection.psychological_violence) special_protection.psychological_violence = {}; special_protection.psychological_violence['{{ $psl }}'] = 'Ya'"
                                                        value="Ya" 
                                                        class="w-4 h-4 text-rose-600 focus:ring-rose-600 border-gray-300 cursor-pointer">
                                                 <span class="sr-only">{{ $psl }} - Ya</span>
@@ -762,7 +771,8 @@
                                             <label class="flex flex-col items-center justify-center p-1 rounded cursor-pointer">
                                                 <input type="radio" 
                                                        name="psy_{{ $psySlug }}"
-                                                       wire:model.live="special_protection.psychological_violence.{{ $psl }}" 
+                                                       wire:model="special_protection.psychological_violence.{{ $psl }}" 
+                                                       @change="if (!special_protection.psychological_violence) special_protection.psychological_violence = {}; special_protection.psychological_violence['{{ $psl }}'] = 'Tidak'"
                                                        value="Tidak" 
                                                        class="w-4 h-4 text-gray-600 focus:ring-gray-600 border-gray-300 cursor-pointer">
                                                 <span class="sr-only">{{ $psl }} - Tidak</span>
@@ -776,11 +786,11 @@
                     </div>
 
                     {{-- 11. Jika jawabannya Ananda "Ya" pada no 10 siapa yang melakukannya ? --}}
-                    @php
-                        $hasPsychYes = $this->hasPsychologicalViolenceYes();
-                    @endphp
-                    @if($hasPsychYes)
-                    <div id="block-psychological-actors" class="pt-4 border-t border-rose-200 animate-in fade-in">
+                    <div id="block-psychological-actors" 
+                         x-show="hasPsychYes()" 
+                         x-cloak 
+                         x-transition.opacity.duration.250ms 
+                         class="pt-4 border-t border-rose-200">
                         <label class="block text-xs sm:text-sm font-bold text-rose-900 mb-1">11. Jika jawabannya Ananda "Ya" pada no 10 siapa yang melakukannya ?</label>
                         <p class="text-xs text-gray-500 mb-3 italic">Jawaban Boleh Lebih Dari Satu</p>
                         @php
@@ -798,13 +808,12 @@
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                             @foreach($psychActors as $pa)
                             <label class="flex items-center gap-2 p-2.5 bg-white border border-rose-200 rounded-sm text-xs cursor-pointer hover:bg-rose-100/50 has-[:checked]:border-rose-600 has-[:checked]:bg-rose-100 has-[:checked]:font-bold transition-all">
-                                <input type="checkbox" wire:model.live="special_protection.psychological_actors" value="{{ $pa }}" class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500">
+                                <input type="checkbox" wire:model="special_protection.psychological_actors" value="{{ $pa }}" class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500">
                                 <span class="text-gray-800">{{ $pa }}</span>
                             </label>
                             @endforeach
                         </div>
                     </div>
-                    @endif
 
                 </div>
             </div>
@@ -829,7 +838,8 @@
                     @foreach($situations as $sit)
                     <label class="flex items-start gap-3 p-2.5 bg-white border border-[#EAE5D9] rounded-sm cursor-pointer hover:bg-[#FDFCF8] has-[:checked]:border-rose-600 has-[:checked]:bg-rose-50 transition-all">
                         <input type="radio" 
-                               wire:model.live="special_protection.current_situation" 
+                               wire:model="special_protection.current_situation" 
+                               @change="if (!special_protection) special_protection = {}; special_protection.current_situation = '{{ $sit }}'"
                                value="{{ $sit }}" 
                                class="mt-0.5 w-4 h-4 text-rose-600"
                                @click="'{{ $sit }}' === 'Kondisi di atas tidak menggambarkan kondisi saya' ? scrollToRevealed('block-custom-situation') : null">
@@ -849,7 +859,7 @@
                     <label class="block text-xs sm:text-sm font-bold text-amber-900">
                         Kondisi di atas tidak menggambarkan kondisi saya. Kondisi saya saat ini:
                     </label>
-                    <textarea wire:model.live.debounce.300ms="special_protection.current_situation_custom" 
+                    <textarea wire:model="special_protection.current_situation_custom" 
                               rows="3" 
                               class="w-full p-3 bg-white border border-amber-300 rounded-sm focus:outline-none focus:border-amber-600 text-xs sm:text-sm text-gray-800 placeholder-gray-400" 
                               placeholder="Tuliskan secara singkat situasi atau kondisi yang Ananda alami saat ini..."></textarea>
@@ -884,7 +894,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     @foreach($reporters as $rep)
                     <label class="flex items-center gap-2 p-2 bg-white border border-[#EAE5D9] rounded-sm cursor-pointer hover:bg-[#FDFCF8] has-[:checked]:border-rose-600 has-[:checked]:bg-rose-50 transition-all text-xs">
-                        <input type="radio" wire:model.live="special_protection.report_to" value="{{ $rep }}" class="w-3.5 h-3.5 text-rose-600">
+                        <input type="radio" wire:model="special_protection.report_to" value="{{ $rep }}" class="w-3.5 h-3.5 text-rose-600">
                         <span class="text-gray-800">{{ $rep }}</span>
                     </label>
                     @endforeach
@@ -895,7 +905,7 @@
             {{-- 14. Apa harapan Ananda untuk perbaikan perlindungan anak di Kabupaten Blitar ? --}}
             <div class="pt-6 border-t border-[#EAE5D9] p-3 rounded-sm @error('special_protection.wishes') bg-rose-50/50 border border-red-300 @enderror">
                 <label class="block text-sm font-bold text-gray-900 mb-2">14. Apa harapan Ananda untuk perbaikan perlindungan anak di Kabupaten Blitar ? <span class="text-rose-600">*</span></label>
-                <textarea wire:model.live.debounce.300ms="special_protection.wishes" rows="4" class="w-full p-4 bg-[#FDFCF8] border @error('special_protection.wishes') border-red-500 @else border-[#EAE5D9] @enderror rounded-sm focus:outline-none focus:border-[#1E715B] text-sm text-gray-800 placeholder-gray-400" placeholder="Tuliskan harapan Ananda di sini..."></textarea>
+                <textarea wire:model="special_protection.wishes" rows="4" class="w-full p-4 bg-[#FDFCF8] border @error('special_protection.wishes') border-red-500 @else border-[#EAE5D9] @enderror rounded-sm focus:outline-none focus:border-[#1E715B] text-sm text-gray-800 placeholder-gray-400" placeholder="Tuliskan harapan Ananda di sini..."></textarea>
                 @error('special_protection.wishes') <span class="text-xs text-red-500 mt-2 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3.5 h-3.5"/> {{ $message }}</span> @enderror
             </div>
         </div>

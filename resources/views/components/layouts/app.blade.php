@@ -75,10 +75,30 @@
         @livewireScripts
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         <script>
+            // Cegah multi-touch pinch-to-zoom (2 jari) di layar HP
+            document.addEventListener('touchstart', function(e) {
+                if (e.touches && e.touches.length > 1) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+
             // Cegah gesture pinch zoom di iOS Safari agar layar tetap statis
-            document.addEventListener('gesturestart', function(e) {
-                e.preventDefault();
-            });
+            document.addEventListener('gesturestart', function(e) { e.preventDefault(); });
+            document.addEventListener('gesturechange', function(e) { e.preventDefault(); });
+            document.addEventListener('gestureend', function(e) { e.preventDefault(); });
+
+            // Cegah double tap to zoom yang tidak disengaja tanpa mengganggu klik input/tombol
+            let lastTouchEnd = 0;
+            document.addEventListener('touchend', function(e) {
+                const now = Date.now();
+                if (now - lastTouchEnd <= 300) {
+                    const isInteractive = e.target && e.target.closest && e.target.closest('button, a, label, input, select, textarea, [role="button"]');
+                    if (!isInteractive) {
+                        e.preventDefault();
+                    }
+                }
+                lastTouchEnd = now;
+            }, { passive: false });
 
             document.addEventListener('DOMContentLoaded', () => {
                 const nav = document.getElementById('questionnaire-nav');
