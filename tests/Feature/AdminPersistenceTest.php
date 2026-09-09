@@ -920,6 +920,41 @@ class AdminPersistenceTest extends TestCase
         $test->set('dob', '2000-01-01');
         $test->assertHasErrors(['dob']);
     }
+
+    public function test_year_boundaries_adapt_automatically_in_future_years()
+    {
+        $district = District::first();
+        $village = Village::where('district_id', $district->id)->first();
+
+        // Simulasikan website berjalan di tahun 2027
+        \Carbon\Carbon::setTestNow('2027-06-15');
+
+        try {
+            $test = Livewire::test(QuestionnaireForm::class)
+                ->set('name', 'Anak Masa Depan')
+                ->set('gender', 'P')
+                ->set('district_id', $district->id)
+                ->set('village_id', $village->id)
+                ->set('profile.education_status', 'Belum pernah bersekolah')
+                ->set('profile.reason_never_school', 'Belum cukup umur');
+
+            // Di tahun 2027:
+            // Kelahiran 2017 -> Usia 10 tahun (VALID)
+            $test->set('dob', '2017-03-20');
+            $test->assertHasNoErrors(['dob']);
+            $this->assertTrue($test->instance()->validateStep());
+
+            // Kelahiran 2007 -> Di tahun 2027 sudah 20 tahun (INVALID / > 18 tahun)
+            $test->set('dob', '2007-01-01');
+            $test->assertHasErrors(['dob']);
+
+            // Di tahun 2027, dropdown HTML otomatis memuat tahun 2017 dan batas minimal 2008
+            $test->assertSee('value="2017"', false);
+            $test->assertDontSee('value="2006"', false);
+        } finally {
+            \Carbon\Carbon::setTestNow();
+        }
+    }
 }
 
 

@@ -1,4 +1,12 @@
 import Alpine from 'alpinejs';
 
-window.Alpine = Alpine;
-Alpine.start();
+if (!window.Alpine) {
+    window.Alpine = Alpine;
+}
+
+if (!window.__alpine_started) {
+    window.__alpine_started = true;
+    if (!document.querySelector('script[src*="alpinejs"]')) {
+        Alpine.start();
+    }
+}

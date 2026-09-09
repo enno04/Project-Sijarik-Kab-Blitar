@@ -1,5 +1,6 @@
 <x-admin-layout title="Data Wilayah">
-    <div x-data="{ activeTab: '{{ request('tab', 'kecamatan') }}' }">
+    <div x-data="{ activeTab: '{{ request('tab', 'kecamatan') }}' }"
+         x-init="$watch('activeTab', () => { const m = document.querySelector('main'); if (m) m.scrollTo({ top: 0, behavior: 'instant' }); })">
         <div class="mb-5">
             <h2 class="text-xl font-bold font-serif text-[#1C1917]">Data Wilayah</h2>
             <p class="text-sm text-gray-500 mt-1">Kelola data terpusat untuk seluruh kecamatan dan desa/kelurahan di Kabupaten Blitar.</p>

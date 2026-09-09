@@ -30,12 +30,29 @@
         button, a, label, input, select, textarea {
             touch-action: manipulation;
         }
+        /* Mobile Scroll & Touch Optimization */
+        html, body {
+            height: 100%;
+            height: 100dvh;
+        }
+        canvas {
+            touch-action: pan-y !important;
+        }
+        .overflow-x-auto {
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-x: contain;
+            touch-action: pan-y;
+        }
+        main {
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+        }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
-<body class="bg-[#FDFCF8] text-[#1C1917] min-h-screen overflow-hidden" x-data="{ sidebarOpen: false }">
+<body class="bg-[#FDFCF8] text-[#1C1917] min-h-screen min-h-[100dvh] overflow-hidden" x-data="{ sidebarOpen: false }">
 
-<div class="flex h-screen w-full relative z-10">
+<div class="flex h-screen h-[100dvh] max-h-[100dvh] w-full relative z-10 overflow-hidden">
     <!-- Polkadot Pattern Background for the main container -->
     <div class="absolute inset-0 bg-pattern z-0 pointer-events-none"></div>
 
@@ -140,20 +157,20 @@
     <div class="fixed inset-0 z-40 bg-black/60 lg:hidden" x-show="sidebarOpen" @click="sidebarOpen = false" x-transition></div>
 
     <!-- Main Content -->
-    <div class="flex flex-1 flex-col overflow-hidden relative z-10">
+    <div class="flex flex-1 flex-col overflow-hidden relative z-10 min-w-0 h-full">
         <!-- Topbar -->
-        <header class="flex h-16 md:h-20 items-center justify-between border-b border-[#EAE5D9] bg-[#FDFCF8] px-6 lg:px-10">
+        <header class="flex h-16 md:h-20 items-center justify-between border-b border-[#EAE5D9] bg-[#FDFCF8] px-4 sm:px-6 lg:px-10 shrink-0">
             <div class="flex items-center gap-4">
                 <button class="lg:hidden p-2 border border-[#EAE5D9] rounded-xl bg-white shadow-sm" @click="sidebarOpen = true">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                 </button>
-                <h1 class="text-xl md:text-2xl font-bold font-serif text-[#1C1917]">{{ $title ?? 'Dashboard' }}</h1>
+                <h1 class="text-xl md:text-2xl font-bold font-serif text-[#1C1917] truncate">{{ $title ?? 'Dashboard' }}</h1>
             </div>
             <div class="flex items-center gap-4">
                 
                 <div class="relative" x-data="{ userMenuOpen: false }">
                     <button @click="userMenuOpen = !userMenuOpen" @click.away="userMenuOpen = false" class="flex items-center gap-3 px-2 py-1.5 rounded-full hover:bg-gray-100 transition-colors focus:outline-none">
-                        <div class="text-right">
+                        <div class="text-right hidden sm:block">
                             <div class="text-sm font-bold text-gray-900 leading-none">{{ auth()->user()?->roles?->first()?->name ?? auth()->user()?->name ?? 'Administrator' }}</div>
                         </div>
                         <div class="w-9 h-9 rounded-full shadow-sm border border-[#EAE5D9] bg-white flex items-center justify-center text-[#1E715B]">
@@ -185,8 +202,12 @@
         </header>
 
         <!-- Page Content -->
-        <main class="flex-1 overflow-y-auto p-6 lg:p-10 relative">
-            {{ $slot }}
+        <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-10 pb-36 sm:pb-32 lg:pb-12 relative overscroll-contain" style="-webkit-overflow-scrolling: touch;">
+            <div class="max-w-7xl mx-auto w-full">
+                {{ $slot }}
+                <!-- Safe Bottom Spacer for Mobile Browser Navigation Bars -->
+                <div class="h-16 lg:hidden" aria-hidden="true"></div>
+            </div>
         </main>
     </div>
 </div>

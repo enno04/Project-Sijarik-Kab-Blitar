@@ -23,7 +23,8 @@
     @endif
 
     {{-- Tab System dengan Alpine.js --}}
-    <div x-data="{ activeTab: '{{ session('_old_input') || $errors->any() ? (collect(['hero_title','hero_subtitle'])->intersect($errors->keys())->isNotEmpty() ? 'hero' : (collect(['fokus_01_title','fokus_02_title','latar_belakang_title','alur_01_title','cta_desc'])->intersect($errors->keys())->isNotEmpty() ? 'konten' : (collect(['contact_email','footer_text'])->intersect($errors->keys())->isNotEmpty() ? 'kontak' : 'kuesioner'))) : 'kuesioner' }}' }">
+    <div x-data="{ activeTab: '{{ session('_old_input') || $errors->any() ? (collect(['hero_title','hero_subtitle'])->intersect($errors->keys())->isNotEmpty() ? 'hero' : (collect(['fokus_01_title','fokus_02_title','latar_belakang_title','alur_01_title','cta_desc'])->intersect($errors->keys())->isNotEmpty() ? 'konten' : (collect(['contact_email','footer_text'])->intersect($errors->keys())->isNotEmpty() ? 'kontak' : 'kuesioner'))) : 'kuesioner' }}' }"
+         x-init="$watch('activeTab', () => { const m = document.querySelector('main'); if (m) m.scrollTo({ top: 0, behavior: 'instant' }); })">
 
         {{-- Tab Navigation --}}
         <div class="flex items-center gap-1 mb-5 bg-white border border-gray-200 rounded-xl p-1 shadow-xs overflow-x-auto">
