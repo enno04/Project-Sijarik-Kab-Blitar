@@ -13,7 +13,7 @@
                 scroll-behavior: smooth !important;
             }
             html, body {
-                overflow-x: hidden !important;
+                overflow-x: clip !important;
                 max-width: 100vw !important;
                 width: 100% !important;
                 scroll-behavior: smooth !important;
@@ -51,14 +51,35 @@
             body.swal2-shown:not(.swal2-no-backdrop):not(.swal2-toast-shown) {
                 overflow-y: auto !important;
             }
+
+            /* Floating Nav Active Scroll Elevation */
+            #questionnaire-nav.scrolled {
+                box-shadow: 0 8px 24px -4px rgba(28, 25, 23, 0.08), 0 2px 6px -2px rgba(28, 25, 23, 0.04) !important;
+                border-bottom-color: #D4CFC6 !important;
+                background-color: rgba(255, 255, 255, 0.98) !important;
+            }
         </style>
         @livewireStyles
     </head>
-    <body class="antialiased min-h-screen flex flex-col selection:bg-[#1E715B] selection:text-white w-full max-w-full overflow-x-hidden m-0 p-0">
+    <body class="antialiased min-h-screen flex flex-col selection:bg-[#1E715B] selection:text-white w-full max-w-full overflow-x-clip m-0 p-0">
         {{ $slot }}
         @livewireScripts
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const nav = document.getElementById('questionnaire-nav');
+                const handleNavScroll = () => {
+                    if (!nav) return;
+                    if (window.scrollY > 15) {
+                        nav.classList.add('scrolled');
+                    } else {
+                        nav.classList.remove('scrolled');
+                    }
+                };
+                window.addEventListener('scroll', handleNavScroll, { passive: true });
+                handleNavScroll();
+            });
+
             document.addEventListener('livewire:initialized', () => {
                 function findFirstErrorElement() {
                     // Cari container langkah formulir yang sedang aktif dan terlihat di layar

@@ -15,7 +15,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         html, body {
-            overflow-x: hidden !important;
+            overflow-x: clip !important;
             max-width: 100% !important;
             width: 100% !important;
             scroll-behavior: smooth;
@@ -86,6 +86,21 @@
         .reveal-delay-2 { transition-delay: 0.2s; }
         .reveal-delay-3 { transition-delay: 0.3s; }
         .reveal-delay-4 { transition-delay: 0.4s; }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Floating Nav Active Scroll Elevation */
+        #main-nav.scrolled {
+            box-shadow: 0 8px 24px -4px rgba(28, 25, 23, 0.08), 0 2px 6px -2px rgba(28, 25, 23, 0.04);
+            border-bottom-color: #D4CFC6;
+            background-color: rgba(242, 236, 228, 0.98);
+        }
     </style>
     <script>
         function toggleMobileMenu() {
@@ -213,10 +228,10 @@
     </script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
-<body class="antialiased min-h-screen flex flex-col selection:bg-[#1E715B] selection:text-white w-full max-w-full overflow-x-hidden m-0 p-0">
+<body class="antialiased min-h-screen flex flex-col selection:bg-[#1E715B] selection:text-white w-full max-w-full overflow-x-clip m-0 p-0">
 
     <!-- Top Navigation -->
-    <nav class="w-full bg-[#F2ECE4]/95 backdrop-blur-md border-b border-[#EAE5D9] sticky top-0 z-50">
+    <nav id="main-nav" class="w-full bg-[#F2ECE4]/95 backdrop-blur-md border-b border-[#EAE5D9] sticky top-0 z-50 transition-all duration-300">
         <div class="max-w-5xl mx-auto px-4 md:px-6 py-2.5 flex justify-between items-center relative">
             <!-- Left Side: Bappeda Logo and Text -->
             <div class="flex items-center gap-2.5 md:gap-3.5 shrink-0 overflow-hidden">
@@ -494,14 +509,19 @@
                 </div>
 
                 @if(\App\Models\SiteSetting::get('questionnaire_status', true))
-                <a href="/kuesioner" class="group inline-flex items-center justify-center gap-2 sm:gap-3 px-5 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base bg-[#1E715B] text-white font-bold hover:bg-[#155a47] transition-all rounded-sm shadow-md whitespace-nowrap w-full sm:w-auto">
-                    Buka Kuesioner Sekarang
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="group-hover:translate-x-1 transition-transform"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                <a href="/kuesioner" class="group relative inline-flex items-center justify-center gap-3 px-6 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base bg-[#1E715B] text-white font-extrabold rounded-sm border-2 border-[#1C1917] shadow-[4px_4px_0px_0px_#1C1917] hover:shadow-[2px_2px_0px_0px_#1C1917] hover:translate-x-[2px] hover:translate-y-[2px] active:translate-x-[4px] active:translate-y-[4px] active:shadow-none hover:bg-[#155a47] transition-all duration-200 whitespace-nowrap w-full sm:w-auto cursor-pointer">
+                    <span class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 animate-pulse shrink-0"></span>
+                        <span>Buka Kuesioner Sekarang</span>
+                    </span>
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/15 group-hover:bg-white/25 transition-colors shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="group-hover:translate-x-0.5 transition-transform duration-200"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </span>
                 </a>
                 @else
-                <div class="inline-flex items-center justify-center gap-2 sm:gap-3 px-5 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base bg-gray-200 text-gray-500 font-bold rounded-sm border-2 border-gray-300 w-full sm:w-auto cursor-not-allowed">
-                    Kuesioner Ditutup
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <div class="inline-flex items-center justify-center gap-3 px-6 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base bg-gray-200 text-gray-500 font-bold rounded-sm border-2 border-gray-400 shadow-[3px_3px_0px_0px_#1C1917] w-full sm:w-auto cursor-not-allowed">
+                    <span>Kuesioner Ditutup</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                 </div>
                 @endif
             </div>
@@ -530,6 +550,18 @@
         document.addEventListener('DOMContentLoaded', () => {
             const fabWrapper = document.getElementById('mobile-fab-wrapper');
             const ctaSection = document.getElementById('mulai-isi');
+            const mainNav = document.getElementById('main-nav');
+
+            const handleNavScroll = () => {
+                if (!mainNav) return;
+                if (window.scrollY > 15) {
+                    mainNav.classList.add('scrolled');
+                } else {
+                    mainNav.classList.remove('scrolled');
+                }
+            };
+            window.addEventListener('scroll', handleNavScroll, { passive: true });
+            handleNavScroll();
 
             if (fabWrapper && ctaSection) {
                 window.addEventListener('scroll', () => {

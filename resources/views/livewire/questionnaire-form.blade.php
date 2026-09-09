@@ -72,7 +72,7 @@
     }, true);
 </script>
     <!-- Top Nav -->
-    <nav class="w-full bg-white/95 backdrop-blur-md border-b border-[#EAE5D9] sticky top-0 z-50 shadow-sm">
+    <nav id="questionnaire-nav" class="w-full bg-white/95 backdrop-blur-md border-b border-[#EAE5D9] sticky top-0 z-50 shadow-xs transition-all duration-300">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex justify-between items-center">
             <div class="flex items-center gap-2 sm:gap-3">
                 <img src="{{ asset('logos/bappeda.png') }}" alt="Bappeda" class="h-7 sm:h-9 w-auto object-contain">
