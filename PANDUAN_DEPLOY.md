@@ -10,7 +10,7 @@
 
 ### Step 1 — Push dari komputer lokal ke GitHub
 ```bash
-# Di komputer lokal (PowerShell / terminal VS Code)
+# Di komputer lokal (PowerShell/terminal Anda)
 git add .
 git commit -m "Deskripsi perubahan"
 git push origin main
@@ -33,7 +33,7 @@ git pull origin main
 ```
 
 ✅ Jika berhasil, lanjut ke Step 4.  
-❌ Jika ada error conflict/permission, lihat bagian **Troubleshooting** di bawah.
+❌ Jika ada error, lihat bagian **Troubleshooting** di bawah.
 
 ---
 
@@ -63,27 +63,25 @@ Buka `https://sijarik.blitarkab.go.id` dan tekan **Ctrl+Shift+R** (hard refresh)
 ## 🔧 TROUBLESHOOTING
 
 ### ❌ Error: "Your local changes would be overwritten by merge"
-Jika server menolak pull karena ada perubahan lokal di server:
 ```bash
 # Buang semua perubahan lokal server (pakai versi GitHub)
 cd ~/sijarik/app
 git fetch origin main
 git reset --hard origin/main
 ```
-> ⚠️ File `.env` AMAN — tidak akan tertimpa karena sudah di `.gitignore`.
+> ⚠️ File `.env` AMAN — tidak akan tertimpa karena sudah di `.gitignore`
 
 ---
 
-### ❌ Error: Permission denied saat git pull / reset
-Jika file/folder di-lock oleh root/Docker:
+### ❌ Error: Permission denied saat git pull/reset
 ```bash
-# Fix permission folder penting
+# Fix permission semua folder penting
 sudo chmod -R 755 ~/sijarik/app
 sudo chmod -R 777 ~/sijarik/app/storage
 sudo chmod -R 777 ~/sijarik/app/bootstrap/cache
 sudo chmod -R 755 ~/sijarik/app/public
 
-# Lalu ulangi reset/pull
+# Lalu pull lagi
 cd ~/sijarik/app
 git fetch origin main
 git reset --hard origin/main
@@ -93,6 +91,7 @@ git reset --hard origin/main
 
 ### ❌ Error: File untracked would be overwritten
 ```bash
+# Hapus file yang mengganggu lalu reset
 cd ~/sijarik/app
 git clean -fd
 git reset --hard origin/main
@@ -100,22 +99,21 @@ git reset --hard origin/main
 
 ---
 
-### ❌ Web Error 500 (Target class [view] does not exist / Permission denied)
-Ini terjadi jika PHP di container tidak bisa menulis ke cache:
+### ❌ Web Error 500 (This page isn't working)
 ```bash
-# Berikan permission tulis penuh ke bootstrap/cache & storage
+# Fix permission bootstrap/cache dan storage
 sudo chmod -R 777 ~/sijarik/app/bootstrap/cache
 sudo chmod -R 777 ~/sijarik/app/storage
 
-# Bersihkan cache
+# Clear cache
 cd ~/sijarik
 docker compose exec php-server php artisan optimize:clear
 
-# Restart container
+# Restart
 docker compose restart
 ```
 
-Cek detail error jika masih berlanjut:
+Cek log untuk detail error:
 ```bash
 cd ~/sijarik
 docker compose exec php-server tail -50 /var/www/html/storage/logs/laravel.log
@@ -123,23 +121,20 @@ docker compose exec php-server tail -50 /var/www/html/storage/logs/laravel.log
 
 ---
 
-### ❌ CSS tidak terload (blocked:mixed-content) atau Peringatan "Form is not secure" saat login
-Ini terjadi karena server dinas memakai **Reverse Proxy SSL**, sehingga request masuk ke PHP sebagai HTTP.
-Pastikan file `.env` di server memiliki konfigurasi berikut:
+### ❌ CSS tidak terload (tampilan berantakan/mentahan)
+Biasanya karena **mixed-content** (HTTP vs HTTPS). Pastikan `.env` punya:
 ```bash
 nano ~/sijarik/app/.env
 ```
-Pastikan baris berikut aktif dan benar:
-```ini
+Wajib ada:
+```
 APP_URL=https://sijarik.blitarkab.go.id
 ASSET_URL=https://sijarik.blitarkab.go.id
 APP_DEBUG=false
 ```
-*(Hapus atau beri komentar `#` pada baris `VITE_DEV_SERVER_URL` jika ada)*
+Simpan: **Ctrl+X → Y → Enter**
 
-Simpan di nano: **Ctrl+O → Enter**, lalu **Ctrl+X**.
-
-Lalu bersihkan cache dan restart:
+Lalu:
 ```bash
 cd ~/sijarik
 docker compose exec php-server php artisan optimize:clear
@@ -152,18 +147,18 @@ docker compose restart
 
 | Perintah | Fungsi |
 |----------|--------|
-| `docker compose ps` | Cek status container yang berjalan |
-| `docker compose logs nginx --tail=30` | Lihat 30 baris log terakhir Nginx |
-| `docker compose logs php-server --tail=30` | Lihat 30 baris log terakhir PHP |
-| `docker compose down` | Mematikan container |
-| `docker compose up -d` | Menyalakan kembali container di background |
-| `docker compose restart` | Restart container |
-| `cat ~/sijarik/app/.env` | Membaca isi file .env server |
-| `cat ~/sijarik/app/public/build/manifest.json` | Memeriksa manifest aset Vite |
+| `docker compose ps` | Lihat status container |
+| `docker compose logs nginx --tail=30` | Log nginx |
+| `docker compose logs php-server --tail=30` | Log PHP |
+| `docker compose down` | Matikan semua container |
+| `docker compose up -d` | Jalankan semua container |
+| `docker compose restart` | Restart semua container |
+| `cat ~/sijarik/app/.env` | Lihat isi .env |
+| `cat ~/sijarik/app/public/build/manifest.json` | Cek manifest Vite |
 
 ---
 
-## 🔐 KONFIGURASI `.env` PRODUCTION (Rekomendasi)
+## 🔐 KONFIGURASI `.env` PRODUCTION (Wajib)
 
 ```ini
 APP_NAME="SI JARIK Kabupaten Blitar"
@@ -174,4 +169,25 @@ ASSET_URL=https://sijarik.blitarkab.go.id
 LOG_LEVEL=error
 SESSION_ENCRYPT=true
 SESSION_SECURE_COOKIE=true
+```
+
+---
+
+## ⚡ RINGKASAN CEPAT (Normal Update)
+
+```bash
+# 1. Di komputer lokal — push ke GitHub
+git add . && git commit -m "update" && git push origin main
+
+# 2. SSH ke server
+ssh orang@192.168.216.18 -p 23422
+
+# 3. Pull & deploy
+cd ~/sijarik/app
+git pull origin main
+cd ~/sijarik
+docker compose exec php-server php artisan migrate --force
+docker compose exec php-server php artisan optimize:clear
+docker compose exec php-server php artisan optimize
+docker compose restart
 ```
