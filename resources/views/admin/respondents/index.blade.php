@@ -352,6 +352,10 @@
                                     Detail
                                 </a>
                                 @if(auth()->user()?->hasRole('Super Admin'))
+                                <a href="{{ route('admin.respondents.edit', $r) }}" 
+                                   class="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg text-emerald-800 font-bold text-[11px] transition shadow-2xs" title="Edit Data Responden">
+                                    Edit
+                                </a>
                                 <form action="{{ route('admin.respondents.destroy', $r) }}" method="POST" class="inline delete-form" data-title="Hapus Data Responden?" data-confirm="Apakah Anda yakin ingin menghapus data responden <strong>{{ $r->name }}</strong>?<br><span class='text-xs text-rose-600 mt-1 block'>Tindakan ini permanen. Seluruh data kuesioner dan aspirasi terkait akan dihapus.</span>">
                                     @csrf
                                     @method('DELETE')

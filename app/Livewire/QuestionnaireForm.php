@@ -881,6 +881,16 @@ class QuestionnaireForm extends Component
 
     public function updatedDob($value)
     {
+        $minDob = now()->subYears(19)->startOfYear()->format('Y-m-d');
+        $maxDob = now()->subYears(10)->endOfYear()->format('Y-m-d');
+        $this->validateOnly('dob', [
+            'dob' => ['required', 'date', 'after_or_equal:' . $minDob, 'before_or_equal:' . $maxDob],
+        ], [
+            'dob.required' => 'Tanggal lahir wajib diisi.',
+            'dob.date' => 'Format tanggal lahir tidak valid.',
+            'dob.after_or_equal' => 'Usia responden maksimal 18 tahun (Kelahiran minimal tahun ' . now()->subYears(19)->year . ').',
+            'dob.before_or_equal' => 'Usia responden minimal 10 tahun (Kelahiran maksimal tahun ' . now()->subYears(10)->year . '). Harap pilih tahun lahir yang sesuai.',
+        ]);
         $this->saveFormDataToSession();
         $this->validateDuplicateRealtime();
     }
@@ -1078,7 +1088,8 @@ class QuestionnaireForm extends Component
             'name.min' => 'Nama lengkap minimal terdiri dari 2 karakter.',
             'dob.required' => 'Tanggal lahir wajib diisi.',
             'dob.date' => 'Format tanggal lahir tidak valid.',
-            'dob.before_or_equal' => 'Tanggal lahir tidak boleh melebihi tanggal hari ini.',
+            'dob.after_or_equal' => 'Usia responden maksimal 18 tahun (Kelahiran minimal tahun ' . now()->subYears(19)->year . ').',
+            'dob.before_or_equal' => 'Usia responden minimal 10 tahun (Kelahiran maksimal tahun ' . now()->subYears(10)->year . '). Harap pilih tahun lahir yang sesuai.',
             'gender.required' => 'Jenis kelamin wajib dipilih.',
             'district_id.required' => 'Kecamatan wajib dipilih.',
             'village_id.required' => 'Desa/Kelurahan wajib dipilih.',
@@ -1177,9 +1188,12 @@ class QuestionnaireForm extends Component
                     return false;
                 }
 
+                $minDob = now()->subYears(19)->startOfYear()->format('Y-m-d');
+                $maxDob = now()->subYears(10)->endOfYear()->format('Y-m-d');
+
                 $rules = [
                     'name' => ['required', 'regex:/^[a-zA-Z\s]+$/', 'min:2'],
-                    'dob' => ['required', 'date', 'before_or_equal:today'],
+                    'dob' => ['required', 'date', 'after_or_equal:' . $minDob, 'before_or_equal:' . $maxDob],
                     'gender' => 'required',
                     'district_id' => 'required',
                     'village_id' => 'required',

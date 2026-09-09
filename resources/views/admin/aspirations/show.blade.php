@@ -52,6 +52,11 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
                 <span>Cetak / Simpan PDF</span>
             </button>
+            @if(auth()->user()?->hasRole('Super Admin'))
+            <a href="{{ route('admin.respondents.edit', $respondent) }}" class="px-3.5 py-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-bold text-[#1E715B] hover:bg-emerald-100 transition-all flex items-center gap-2 shadow-2xs cursor-pointer active:scale-95">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                <span>Edit Data</span>
+            </a>
             <form action="{{ request()->routeIs('admin.aspirations.*') ? route('admin.aspirations.destroy', $respondent->aspiration) : route('admin.respondents.destroy', $respondent) }}" method="POST" class="inline delete-form" data-title="Hapus Data Responden?" data-confirm="Apakah Anda yakin ingin menghapus data responden <strong>{{ $respondent->name }}</strong>?<br><span class='text-xs text-rose-600 mt-1.5 block'>Tindakan ini permanen. Seluruh data kuesioner dan aspirasi terkait akan dihapus dari sistem.</span>">
                 @csrf
                 @method('DELETE')
@@ -60,6 +65,7 @@
                     <span>Hapus Data</span>
                 </button>
             </form>
+            @endif
         </div>
     </div>
 
