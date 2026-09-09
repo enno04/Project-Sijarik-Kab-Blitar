@@ -663,6 +663,7 @@
                     </div>
 
                     {{-- 9. Jika jawabannya Ananda "Ya" pada no 8, siapa yang paling sering melakukannya ? --}}
+                    @if($this->hasPhysicalViolenceYes())
                     <div id="block-violence-actors" 
                          x-show="hasPhysicalYes()" 
                          x-cloak 
@@ -691,6 +692,7 @@
                             @endforeach
                         </div>
                     </div>
+                    @endif
 
                     {{-- 10. Apakah Ananda pernah mengalami hal-hal sebagai berikut? --}}
                     <div class="pt-4 border-t border-rose-200">
@@ -781,6 +783,7 @@
                     </div>
 
                     {{-- 11. Jika jawabannya Ananda "Ya" pada no 10 siapa yang melakukannya ? --}}
+                    @if($this->hasPsychologicalViolenceYes())
                     <div id="block-psychological-actors" 
                          x-show="hasPsychYes()" 
                          x-cloak 
@@ -809,6 +812,7 @@
                             @endforeach
                         </div>
                     </div>
+                    @endif
 
                 </div>
             </div>
@@ -898,8 +902,8 @@
 
             {{-- 14. Apa harapan Ananda untuk perbaikan perlindungan anak di Kabupaten Blitar ? --}}
             <div class="pt-6 border-t border-[#EAE5D9] p-3 rounded-sm @error('special_protection.wishes') bg-rose-50/50 border border-red-300 @enderror">
-                <label class="block text-sm font-bold text-gray-900 mb-2">14. Apa harapan Ananda untuk perbaikan perlindungan anak di Kabupaten Blitar ? <span class="text-rose-600">*</span></label>
-                <textarea wire:model.live.debounce.300ms="special_protection.wishes" rows="4" class="w-full p-4 bg-[#FDFCF8] border @error('special_protection.wishes') border-red-500 @else border-[#EAE5D9] @enderror rounded-sm focus:outline-none focus:border-[#1E715B] text-sm text-gray-800 placeholder-gray-400" placeholder="Tuliskan harapan Ananda di sini..."></textarea>
+                <label class="block text-sm font-bold text-gray-900 mb-2">14. Apa harapan Ananda untuk perbaikan perlindungan anak di Kabupaten Blitar ? <span class="text-xs text-gray-500 font-normal font-sans">(Opsional)</span></label>
+                <textarea wire:model.live.debounce.300ms="special_protection.wishes" rows="4" class="w-full p-4 bg-[#FDFCF8] border @error('special_protection.wishes') border-red-500 @else border-[#EAE5D9] @enderror rounded-sm focus:outline-none focus:border-[#1E715B] text-sm text-gray-800 placeholder-gray-400" placeholder="Tuliskan harapan Ananda di sini (opsional)..."></textarea>
                 @error('special_protection.wishes') <span class="text-xs text-red-500 mt-2 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3.5 h-3.5"/> {{ $message }}</span> @enderror
             </div>
         </div>

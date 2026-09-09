@@ -438,14 +438,10 @@ class AdminPersistenceTest extends TestCase
 
         $this->assertTrue($test->instance()->validateStep());
 
-        // 7. Test wishes (No. 14) is mandatory
+        // 7. Test wishes (No. 14) is optional/nullable
         $test->set('special_protection.wishes', '');
-        try {
-            $test->call('validateStep');
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            // Expected
-        }
-        $test->assertHasErrors(['special_protection.wishes']);
+        $this->assertTrue($test->instance()->validateStep());
+        $test->assertHasNoErrors(['special_protection.wishes']);
     }
 
     public function test_submit_with_unanswered_questions_fails_and_dispatches_error()
@@ -741,6 +737,8 @@ class AdminPersistenceTest extends TestCase
             ['username' => 'testadmin'],
             ['name' => 'Test Admin', 'email' => 'admin@test.com', 'password' => bcrypt('password')]
         );
+        $role = \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'Super Admin']);
+        $admin->assignRole($role);
 
         $respondent = Respondent::create([
             'name' => 'Responden Untuk Dihapus',
@@ -779,6 +777,8 @@ class AdminPersistenceTest extends TestCase
             ['username' => 'testadmin'],
             ['name' => 'Test Admin', 'email' => 'admin@test.com', 'password' => bcrypt('password')]
         );
+        $role = \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'Super Admin']);
+        $admin->assignRole($role);
 
         $respondent = Respondent::create([
             'name' => 'Responden Untuk Dihapus Aspirasinya',

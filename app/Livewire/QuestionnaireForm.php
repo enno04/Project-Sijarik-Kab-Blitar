@@ -1008,7 +1008,7 @@ class QuestionnaireForm extends Component
             if (!$matrixCheck($ec['gadget_impact_explained'] ?? null)) return false;
             if (!$matrixCheck($sp['gadget_accompanied'] ?? null)) return false;
 
-            if (empty($sp['feel_safe']) || empty($sp['unsafe_place']) || empty($sp['has_gadget_rules']) || empty($sp['gadget_usage_duration']) || empty($sp['experienced_violence']) || empty($sp['current_situation']) || empty($sp['report_to']) || empty(trim($sp['wishes'] ?? ''))) return false;
+            if (empty($sp['feel_safe']) || empty($sp['unsafe_place']) || empty($sp['has_gadget_rules']) || empty($sp['gadget_usage_duration']) || empty($sp['experienced_violence']) || empty($sp['current_situation']) || empty($sp['report_to'])) return false;
 
             // Q6: Internet experiences (semua 9 item wajib dijawab Ya atau Tidak)
             $netItems = [
@@ -1358,7 +1358,7 @@ class QuestionnaireForm extends Component
                     'special_protection.experienced_violence' => 'required',
                     'special_protection.current_situation' => 'required',
                     'special_protection.report_to' => 'required',
-                    'special_protection.wishes' => 'required|min:3',
+                    'special_protection.wishes' => 'nullable',
                 ];
 
                 $netItems = [
@@ -1409,7 +1409,8 @@ class QuestionnaireForm extends Component
             ]);
             $this->setErrorBag($e->validator ? $e->validator->getMessageBag() : $e->getMessageBag());
             $this->dispatch('scroll-to-first-error');
-            $this->dispatch('show-error', message: 'Terdapat isian wajib yang belum Anda pilih atau lengkapi pada halaman ini. Silakan periksa tanda merah.');
+            $firstErrorMessage = $e->validator ? $e->validator->getMessageBag()->first() : $e->getMessageBag()->first();
+            $this->dispatch('show-error', message: $firstErrorMessage ?: 'Terdapat isian wajib yang belum Anda pilih atau lengkapi pada halaman ini. Silakan periksa tanda merah.');
             throw $e;
         }
     }
