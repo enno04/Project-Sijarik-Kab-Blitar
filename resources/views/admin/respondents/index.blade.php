@@ -251,7 +251,7 @@
     {{-- Table Khusus Profil Demografi --}}
     <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-xs">
         <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left border-collapse">
+            <table class="w-full min-w-[750px] text-xs text-left border-collapse">
                 <thead class="bg-[#FDFCF8] border-b border-gray-200 font-mono text-gray-500 uppercase">
                     <tr>
                         <th class="px-4 py-3.5 w-12 text-center">No</th>

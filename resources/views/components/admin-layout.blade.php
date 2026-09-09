@@ -41,7 +41,7 @@
         .overflow-x-auto {
             -webkit-overflow-scrolling: touch;
             overscroll-behavior-x: contain;
-            touch-action: pan-y;
+            touch-action: auto;
         }
         main {
             -webkit-overflow-scrolling: touch;
@@ -202,11 +202,9 @@
         </header>
 
         <!-- Page Content -->
-        <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-10 pb-36 sm:pb-32 lg:pb-12 relative overscroll-contain" style="-webkit-overflow-scrolling: touch;">
+        <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-10 pb-8 sm:pb-6 lg:pb-10 relative overscroll-contain" style="-webkit-overflow-scrolling: touch;">
             <div class="max-w-7xl mx-auto w-full">
                 {{ $slot }}
-                <!-- Safe Bottom Spacer for Mobile Browser Navigation Bars -->
-                <div class="h-16 lg:hidden" aria-hidden="true"></div>
             </div>
         </main>
     </div>
