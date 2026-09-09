@@ -16,9 +16,9 @@ class AdminDashboardController extends Controller
         $total = Respondent::count();
 
         // Status Pendidikan
-        $bersekolah  = Respondent::where('education_status', 'Bersekolah')->count();
-        $putus       = Respondent::where('education_status', 'Putus Sekolah')->count();
-        $belumPernah = Respondent::where('education_status', 'Belum pernah bersekolah')->count();
+        $bersekolah  = Respondent::whereIn('education_status', ['Bersekolah', 'bersekolah'])->count();
+        $putus       = Respondent::whereIn('education_status', ['Putus sekolah', 'Putus Sekolah', 'putus sekolah'])->count();
+        $belumPernah = Respondent::whereIn('education_status', ['Belum pernah bersekolah', 'Belum Pernah Bersekolah', 'belum pernah bersekolah'])->count();
 
         $bersekolahPct  = $total > 0 ? round(($bersekolah  / $total) * 100) : 0;
         $putusPct       = $total > 0 ? round(($putus       / $total) * 100) : 0;
@@ -36,8 +36,8 @@ class AdminDashboardController extends Controller
         $maxDistrict = $districts->max('total') ?: 1;
 
         // Gender
-        $males   = Respondent::where('gender', 'Laki-laki')->count();
-        $females = Respondent::where('gender', 'Perempuan')->count();
+        $males   = Respondent::whereIn('gender', ['Laki-laki', 'L'])->count();
+        $females = Respondent::whereIn('gender', ['Perempuan', 'P'])->count();
         $malePct   = $total > 0 ? round(($males   / $total) * 100) : 0;
         $femalePct = $total > 0 ? round(($females / $total) * 100) : 0;
 
@@ -67,7 +67,7 @@ class AdminDashboardController extends Controller
         $aktaCount = \App\Models\Aspiration::where('civil_rights->has_akta', 'Ya')->count();
         $aktaPct = $totalAspirations > 0 ? round(($aktaCount / $totalAspirations) * 100) : 0;
 
-        $nyamanCount = \App\Models\Aspiration::where('family_environment->feel_comfortable', 'Ya')->count();
+        $nyamanCount = \App\Models\Aspiration::whereIn('family_environment->feel_comfortable', ['Sangat nyaman', 'Nyaman', 'Ya'])->count();
         $nyamanPct = $totalAspirations > 0 ? round(($nyamanCount / $totalAspirations) * 100) : 0;
 
         $kekerasanCount = \App\Models\Aspiration::where('special_protection->experienced_violence', 'Ya')->count();

@@ -64,15 +64,18 @@
                         $hw = $a->health_and_welfare ?? [];
                         $sp = $a->special_protection ?? [];
                         $resp = $a->respondent;
-                        $age = !empty($resp->dob) ? \Carbon\Carbon::parse($resp->dob)->age : null;
+                        $age = !empty($resp?->dob) ? \Carbon\Carbon::parse($resp->dob)->age : null;
+                        $isFemale = in_array($resp?->gender, ['Perempuan', 'P']);
+                        $genderLabel = $isFemale ? 'Perempuan' : (in_array($resp?->gender, ['Laki-laki', 'L']) ? 'Laki-laki' : ($resp?->gender ?? '-'));
                         $wish = $sp['wishes'] ?? $a->additional_notes ?? null;
+                        $hasAkta = strtolower(trim($cr['has_akta'] ?? ''));
                     @endphp
                     <tr class="hover:bg-[#FDFCF8] transition-colors">
                         <td class="px-4 py-3 text-center text-gray-400 font-mono">{{ $aspirations->firstItem() + $loop->index }}</td>
                         <td class="px-4 py-3">
                             <div class="font-bold text-gray-900 text-sm">{{ $resp->name ?? '-' }}</div>
                             <div class="text-[11px] text-gray-500 font-mono mt-0.5">
-                                {{ $resp->gender ?? '-' }} &bull; {{ $age ? $age . ' Thn' : '-' }}
+                                {{ $genderLabel }} &bull; {{ $age ? $age . ' Thn' : '-' }}
                             </div>
                         </td>
                         <td class="px-4 py-3">
@@ -80,12 +83,12 @@
                             <div class="text-[11px] text-gray-500 font-mono">Kec. {{ $resp->district->name ?? '-' }}</div>
                         </td>
                         <td class="px-4 py-3">
-                            @if(($cr['has_akta'] ?? '') === 'Ya')
+                            @if($hasAkta === 'ya')
                                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-mono font-bold text-[10px] border border-emerald-200">
                                     <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
                                     Ada
                                 </span>
-                            @elseif(($cr['has_akta'] ?? '') === 'Tidak')
+                            @elseif($hasAkta === 'tidak')
                                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-mono font-bold text-[10px] border border-rose-200">
                                     Belum Ada
                                 </span>

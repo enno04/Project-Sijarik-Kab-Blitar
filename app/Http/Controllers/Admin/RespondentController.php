@@ -11,7 +11,7 @@ class RespondentController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Respondent::with('district', 'village');
+        $query = Respondent::with('district', 'village', 'aspiration');
 
         if ($request->filled('search')) {
             $query->where('name', 'like', '%' . $request->search . '%');
@@ -20,7 +20,7 @@ class RespondentController extends Controller
             $query->where('district_id', $request->district_id);
         }
         if ($request->filled('education_status')) {
-            $query->where('education_status', $request->education_status);
+            $query->whereRaw('LOWER(TRIM(education_status)) = ?', [strtolower(trim($request->education_status))]);
         }
 
         $respondents = $query->latest()->paginate(20)->withQueryString();

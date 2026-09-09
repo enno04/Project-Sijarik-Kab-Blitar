@@ -258,6 +258,8 @@
                         $resp = $item->respondent;
                         $wishes = $item->special_protection['wishes'] ?? '';
                         $age = !empty($resp?->dob) ? \Carbon\Carbon::parse($resp->dob)->age : null;
+                        $isFemaleResp = in_array($resp?->gender, ['Perempuan', 'P']);
+                        $genderLabelResp = $isFemaleResp ? 'Perempuan' : (in_array($resp?->gender, ['Laki-laki', 'L']) ? 'Laki-laki' : ($resp?->gender ?? ''));
                     @endphp
                     <div class="p-4 rounded-xl bg-[#FDFCF8] border border-[#EAE5D9] flex flex-col justify-between hover:border-[#1E715B]/40 transition">
                         <div>
@@ -272,7 +274,7 @@
                             </p>
                         </div>
                         <div class="flex items-center justify-between pt-2 border-t border-[#EAE5D9]/60 text-[11px] text-gray-400">
-                            <span>{{ $age ? $age . ' thn &bull; ' : '' }}{{ $resp?->gender ?? '' }}</span>
+                            <span>{{ $age ? $age . ' thn &bull; ' : '' }}{{ $genderLabelResp }}</span>
                             <a href="{{ route('admin.aspirations.show', $item->id) }}" class="text-[#1E715B] font-bold hover:underline flex items-center gap-0.5">
                                 Detail
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>

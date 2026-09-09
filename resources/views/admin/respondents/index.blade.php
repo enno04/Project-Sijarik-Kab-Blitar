@@ -59,6 +59,16 @@
                     @forelse($respondents as $r)
                     @php
                         $age = !empty($r->dob) ? \Carbon\Carbon::parse($r->dob)->age : null;
+                        $isFemale = in_array($r->gender, ['Perempuan', 'P']);
+                        $genderLabel = $isFemale ? 'Perempuan' : (in_array($r->gender, ['Laki-laki', 'L']) ? 'Laki-laki' : ($r->gender ?? '-'));
+                        $statusLower = strtolower(trim($r->education_status ?? ''));
+                        
+                        $lastLvl = !empty($r->last_level) ? $r->last_level : ($r->aspiration?->education_and_culture['profile_status']['last_level'] ?? null);
+                        $lastGrd = !empty($r->last_grade) ? $r->last_grade : ($r->aspiration?->education_and_culture['profile_status']['last_class'] ?? null);
+                        $schoolNm = !empty($r->school_name) ? $r->school_name : ($r->aspiration?->education_and_culture['profile_status']['school_name'] ?? null);
+                        $nonFormal = !empty($r->non_formal_level) ? $r->non_formal_level : ($r->aspiration?->education_and_culture['profile_status']['equality_program'] ?? null);
+                        $formalLvl = !empty($r->formal_level) ? $r->formal_level : ($r->aspiration?->education_and_culture['profile_status']['formal_level'] ?? null);
+                        $eduType = !empty($r->education_type) ? $r->education_type : ($r->aspiration?->education_and_culture['profile_status']['education_type'] ?? null);
                     @endphp
                     <tr class="hover:bg-[#FDFCF8] transition-colors">
                         <td class="px-4 py-3 text-center text-gray-400 font-mono">{{ $respondents->firstItem() + $loop->index }}</td>
@@ -68,7 +78,7 @@
                         <td class="px-4 py-3">
                             <div class="font-medium text-gray-800">{{ $age ? $age . ' Tahun' : '-' }}</div>
                             <div class="text-[11px] text-gray-500 font-mono">
-                                {{ $r->gender ?? '-' }} &bull; {{ !empty($r->dob) ? \Carbon\Carbon::parse($r->dob)->format('d/m/Y') : '-' }}
+                                {{ $genderLabel }} &bull; {{ !empty($r->dob) ? \Carbon\Carbon::parse($r->dob)->format('d/m/Y') : '-' }}
                             </div>
                         </td>
                         <td class="px-4 py-3">
@@ -77,13 +87,50 @@
                         </td>
                         <td class="px-4 py-3">
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold border
-                                {{ $r->education_status === 'Bersekolah' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : ($r->education_status === 'Putus sekolah' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-gray-100 text-gray-700 border-gray-200') }}">
-                                {{ $r->education_status }}
+                                {{ (str_contains($statusLower, 'bersekolah') || (str_contains($statusLower, 'sekolah') && !str_contains($statusLower, 'putus') && !str_contains($statusLower, 'belum')))
+                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
+                                    : (str_contains($statusLower, 'putus') 
+                                        ? 'bg-rose-50 text-rose-700 border-rose-200' 
+                                        : 'bg-amber-50 text-amber-700 border-amber-200') }}">
+                                {{ $r->education_status ?? '-' }}
                             </span>
                         </td>
                         <td class="px-4 py-3">
-                            <div class="font-medium text-gray-800">{{ $r->formal_level ?? $r->non_formal_level ?? '-' }}</div>
-                            <div class="text-[11px] text-gray-500 font-mono">{{ $r->education_type ?? '-' }}</div>
+                            @if(str_contains($statusLower, 'putus'))
+                                <div class="font-bold text-gray-900">
+                                    {{ $lastLvl ?: '-' }}
+                                    @if($lastGrd)
+                                        <span class="text-xs text-gray-500 font-normal">({{ $lastGrd }})</span>
+                                    @endif
+                                </div>
+                                <div class="text-[11px] font-mono text-rose-600 font-semibold flex items-center gap-1 mt-0.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                    <span>Putus Sekolah</span>
+                                </div>
+                            @elseif(str_contains($statusLower, 'belum'))
+                                <div class="font-medium text-gray-400 italic">
+                                    Belum Pernah
+                                </div>
+                                <div class="text-[11px] font-mono text-amber-600 font-semibold flex items-center gap-1 mt-0.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                    <span>Tidak Bersekolah</span>
+                                </div>
+                            @else
+                                @php
+                                    $lvl = $formalLvl ?: ($nonFormal ?: ($lastLvl ?: '-'));
+                                    $typ = $eduType ?: ($nonFormal ? 'Pendidikan Kesetaraan' : 'Formal');
+                                @endphp
+                                <div class="font-bold text-gray-900">
+                                    {{ $lvl }}
+                                </div>
+                                <div class="text-[11px] text-gray-500 font-mono flex items-center gap-1.5 mt-0.5 truncate max-w-[220px]" title="{{ $schoolNm ? $typ . ' • ' . $schoolNm : $typ }}">
+                                    <span>{{ $typ }}</span>
+                                    @if($schoolNm)
+                                        <span class="text-gray-300">&bull;</span>
+                                        <span class="text-gray-700 font-sans font-medium truncate">{{ $schoolNm }}</span>
+                                    @endif
+                                </div>
+                            @endif
                         </td>
                         <td class="px-4 py-3 text-gray-500 font-mono text-[11px] whitespace-nowrap">
                             {{ $r->created_at->translatedFormat('d M Y') }}

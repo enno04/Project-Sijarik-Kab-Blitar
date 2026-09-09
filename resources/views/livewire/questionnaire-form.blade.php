@@ -258,13 +258,13 @@
                         <div>
                             <label class="block text-sm font-bold text-gray-800 mb-2">2. Tanggal Lahir</label>
                             <input type="date" wire:model.live="dob" 
-                                min="{{ now()->subYears(18)->format('Y-m-d') }}" 
-                                max="{{ now()->subYears(10)->format('Y-m-d') }}" 
+                                min="{{ now()->subYears(19)->startOfYear()->format('Y-m-d') }}" 
+                                max="{{ now()->subYears(10)->endOfYear()->format('Y-m-d') }}" 
                                 class="w-full min-w-0 max-w-full px-3.5 sm:px-4 py-2.5 sm:py-3 bg-[#FDFCF8] border rounded-sm focus:outline-none focus:ring-1 transition-all @error('dob') border-red-500 focus:border-red-500 focus:ring-red-500 @else border-[#EAE5D9] focus:border-[#1E715B] focus:ring-[#1E715B] @enderror">
                             @error('dob') 
                                 <span class="text-xs text-red-500 mt-2 flex items-center gap-1 font-bold"><x-lucide-alert-circle class="w-3 h-3"/> {{ $message }}</span> 
                             @else
-                                <p class="text-[10px] mt-2 text-gray-400 font-mono uppercase tracking-wide">Pilih rentang usia 10 - 18 thn.</p>
+                                <p class="text-[10px] mt-2 text-gray-400 font-mono uppercase tracking-wide">Pilih rentang usia 10 - 18 thn (Kelahiran {{ now()->subYears(19)->year }} - {{ now()->subYears(10)->year }}).</p>
                             @enderror
                         </div>
                     </div>

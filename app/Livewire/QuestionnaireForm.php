@@ -1400,7 +1400,7 @@ class QuestionnaireForm extends Component
 
     public function findDuplicateRespondent()
     {
-        if (empty($this->name)) {
+        if (empty($this->name) || empty($this->dob) || empty($this->district_id) || empty($this->village_id)) {
             return null;
         }
 
@@ -1409,40 +1409,29 @@ class QuestionnaireForm extends Component
             return null;
         }
 
-        $cleanDob = !empty($this->dob) ? trim($this->dob) : null;
-        $districtId = $this->district_id;
-        $villageId = $this->village_id;
+        $cleanDob = trim($this->dob);
+        $districtId = (int) $this->district_id;
+        $villageId = (int) $this->village_id;
 
-        // Harus ada data pendamping: tanggal lahir ATAU wilayah tempat tinggal
-        if (empty($cleanDob) && empty($villageId) && empty($districtId)) {
-            return null;
+        // 1. Cek query database yang benar-benar sama persis: nama, tanggal lahir, kecamatan, dan desa
+        $existing = Respondent::whereRaw('LOWER(TRIM(name)) = ?', [$cleanName])
+            ->whereDate('dob', $cleanDob)
+            ->where('district_id', $districtId)
+            ->where('village_id', $villageId)
+            ->first();
+
+        if ($existing) {
+            return $existing;
         }
 
-        // 1. Cek jika session_hash cocok persis
-        if (!empty($cleanDob) && !empty($villageId)) {
-            $uniqueHash = hash('sha256', $cleanName . '|' . $cleanDob . '|' . $villageId);
-            $byHash = Respondent::where('session_hash', $uniqueHash)->first();
-            if ($byHash) {
-                return $byHash;
-            }
+        // 2. Cek session_hash jika ada, tetapi pastikan kecamatan dan desa tetap persis sama
+        $uniqueHash = hash('sha256', $cleanName . '|' . $cleanDob . '|' . $villageId);
+        $byHash = Respondent::where('session_hash', $uniqueHash)->first();
+        if ($byHash && (int)$byHash->district_id === $districtId && (int)$byHash->village_id === $villageId) {
+            return $byHash;
         }
 
-        // 2. Cek query berdasarkan nama yang sama persis
-        $query = Respondent::whereRaw('LOWER(TRIM(name)) = ?', [$cleanName]);
-
-        $query->where(function ($q) use ($villageId, $districtId, $cleanDob) {
-            if (!empty($villageId)) {
-                $q->where('village_id', $villageId);
-            } elseif (!empty($districtId)) {
-                $q->where('district_id', $districtId);
-            }
-
-            if (!empty($cleanDob)) {
-                $q->orWhere('dob', $cleanDob);
-            }
-        });
-
-        return $query->first();
+        return null;
     }
 
     public function checkDuplicateRespondent()
@@ -1526,20 +1515,33 @@ class QuestionnaireForm extends Component
                 return;
             }
 
+            $educationStatus = $this->profile['education_status'] ?? '';
+            $educationType   = ($educationStatus === 'Bersekolah') ? (!empty($this->profile['education_type']) ? $this->profile['education_type'] : null) : null;
+            $formalLevel     = ($educationStatus === 'Bersekolah' && $educationType === 'Formal') ? (!empty($this->profile['formal_level']) ? $this->profile['formal_level'] : null) : null;
+            $schoolName      = ($educationStatus === 'Bersekolah' && $educationType === 'Formal') ? (!empty($this->profile['school_name']) ? $this->profile['school_name'] : null) : null;
+            $nonFormalLevel  = ($educationStatus === 'Bersekolah' && $educationType === 'Pendidikan Kesetaraan') ? (!empty($this->profile['equality_program']) ? $this->profile['equality_program'] : null) : null;
+            
+            $reasonNeverSchool = ($educationStatus === 'Belum pernah bersekolah') ? (!empty($this->profile['reason_never_school']) ? $this->profile['reason_never_school'] : null) : null;
+            
+            $lastLevel     = ($educationStatus === 'Putus sekolah') ? (!empty($this->profile['last_level']) ? $this->profile['last_level'] : null) : null;
+            $lastGrade     = ($educationStatus === 'Putus sekolah') ? (!empty($this->profile['last_class']) ? $this->profile['last_class'] : null) : null;
+            $reasonDropout = ($educationStatus === 'Putus sekolah') ? (!empty($this->profile['reason_dropout']) ? $this->profile['reason_dropout'] : null) : null;
+
             $respondent = Respondent::create([
                 'name'                => $this->name,
                 'dob'                 => $this->dob,
                 'gender'              => $this->gender,
                 'district_id'         => $this->district_id,
                 'village_id'          => $this->village_id,
-                'education_status'    => $this->profile['education_status'] ?? '',
-                'education_type'      => $this->profile['education_type'] ?? null,
-                'formal_level'        => $this->profile['formal_level'] ?? null,
-                'non_formal_level'    => $this->profile['equality_program'] ?? null,
-                'reason_never_school' => $this->profile['reason_never_school'] ?? null,
-                'last_level'          => $this->profile['last_level'] ?? null,
-                'last_grade'          => $this->profile['last_class'] ?? null,
-                'reason_dropout'      => $this->profile['reason_dropout'] ?? null,
+                'education_status'    => $educationStatus,
+                'education_type'      => $educationType,
+                'formal_level'        => $formalLevel,
+                'school_name'         => $schoolName,
+                'non_formal_level'    => $nonFormalLevel,
+                'reason_never_school' => $reasonNeverSchool,
+                'last_level'          => $lastLevel,
+                'last_grade'          => $lastGrade,
+                'reason_dropout'      => $reasonDropout,
                 'session_hash'        => $uniqueHash,
             ]);
 

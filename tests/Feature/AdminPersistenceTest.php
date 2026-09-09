@@ -674,35 +674,62 @@ class AdminPersistenceTest extends TestCase
         $component->assertHasNoErrors(['name', 'village_id']);
     }
 
-    public function test_duplicate_respondent_detection_matching_by_village_and_name_even_with_diff_month()
+    public function test_duplicate_respondent_detection_requires_exact_name_dob_district_and_village()
     {
         $district = District::first();
-        $village = Village::where('district_id', $district->id)->first();
+        $village1 = Village::where('district_id', $district->id)->first();
+        $village2 = Village::where('district_id', $district->id)->where('id', '!=', $village1->id)->first();
+        if (!$village2) {
+            $village2 = Village::create([
+                'district_id' => $district->id,
+                'name' => 'Desa Uji Dua'
+            ]);
+        }
 
-        // Responden terdaftar dengan tanggal lahir 2016-06-05
+        // Responden terdaftar di Desa 1 dengan tanggal lahir 2016-06-05
         Respondent::create([
             'name' => 'Enno Penas',
             'dob' => '2016-06-05',
             'gender' => 'L',
             'district_id' => $district->id,
-            'village_id' => $village->id,
+            'village_id' => $village1->id,
             'education_status' => 'Bersekolah',
-            'session_hash' => hash('sha256', 'enno penas|2016-06-05|' . $village->id),
+            'session_hash' => hash('sha256', 'enno penas|2016-06-05|' . $village1->id),
         ]);
 
-        // Input nama yang sama di desa yang sama, meskipun tgl lahir 2016-09-05 (bulan 9)
-        $component = Livewire::test(QuestionnaireForm::class)
+        // 1. Kasus: Nama, tgl lahir, dan kecamatan sama, TAPI DESA BERBEDA -> BUKAN DUPLIKAT
+        $componentDiffVillage = Livewire::test(QuestionnaireForm::class)
             ->set('name', 'Enno Penas')
             ->set('district_id', $district->id)
-            ->set('village_id', $village->id)
+            ->set('village_id', $village2->id)
+            ->set('dob', '2016-06-05');
+
+        $componentDiffVillage->assertNotDispatched('show-duplicate-error');
+        $componentDiffVillage->assertHasNoErrors(['name', 'village_id']);
+
+        // 2. Kasus: Nama, kecamatan, dan desa sama, TAPI TGL LAHIR BERBEDA -> BUKAN DUPLIKAT
+        $componentDiffDob = Livewire::test(QuestionnaireForm::class)
+            ->set('name', 'Enno Penas')
+            ->set('district_id', $district->id)
+            ->set('village_id', $village1->id)
             ->set('dob', '2016-09-05');
 
-        $component->assertDispatched('show-duplicate-error');
-        $component->assertHasErrors(['name', 'village_id']);
+        $componentDiffDob->assertNotDispatched('show-duplicate-error');
+        $componentDiffDob->assertHasNoErrors(['name', 'village_id']);
+
+        // 3. Kasus: Nama, tanggal lahir, kecamatan, DAN desa BENAR-BENAR SAMA -> DUPLIKAT
+        $componentExact = Livewire::test(QuestionnaireForm::class)
+            ->set('name', 'Enno Penas')
+            ->set('district_id', $district->id)
+            ->set('village_id', $village1->id)
+            ->set('dob', '2016-06-05');
+
+        $componentExact->assertDispatched('show-duplicate-error');
+        $componentExact->assertHasErrors(['name', 'village_id']);
 
         // Gagal lanjut ke langkah berikutnya
-        $component->call('nextStep');
-        $this->assertEquals(1, $component->get('step'));
+        $componentExact->call('nextStep');
+        $this->assertEquals(1, $componentExact->get('step'));
     }
 }
 
