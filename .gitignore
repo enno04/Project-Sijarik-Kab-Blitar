@@ -24,3 +24,5 @@ Thumbs.db
 /storage/framework/views/*.php
 /scratch
 /PANDUAN_DEPLOY.md
+~$*
+*.tmp
