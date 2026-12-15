@@ -70,7 +70,8 @@ COPY . .
 COPY --from=assets /app/public/build ./public/build
 
 # Finalize Composer autoloader & package discovery
-RUN composer dump-autoload --optimize --no-dev --no-interaction
+RUN rm -f bootstrap/cache/*.php \
+    && composer dump-autoload --optimize --no-dev --no-interaction
 
 # Configure Apache VirtualHost
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
