@@ -11,8 +11,10 @@ sed -i "s/\${PORT}/${PORT}/g" /etc/apache2/sites-available/000-default.conf
 # Ensure storage symlink exists
 php artisan storage:link --force || true
 
-# Clear any stale caches before running migrations
-php artisan optimize:clear
+# Clear file-based caches before running migrations (do not touch database cache yet)
+php artisan config:clear
+php artisan route:clear
+php artisan view:clear
 
 # Run database migrations
 echo "Running database migrations..."
